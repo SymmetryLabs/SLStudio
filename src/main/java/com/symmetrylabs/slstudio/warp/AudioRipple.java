@@ -20,8 +20,9 @@ import processing.core.PVector;
  * bass.
  *
  * Reads the Audio Brain. With Trigger = Beat the rings follow the Brain's
- * steady beat clock, so they keep coming (gently, at idle strength) through
- * audio dropouts. Trigger = Kick follows real drum hits only.
+ * steady beat clock. With no audio the ripples fade out (Rest = 0, default);
+ * raise Rest to keep gentle ripples going through silence. Trigger = Kick
+ * follows real drum hits only.
  */
 public class AudioRipple extends SLWarp {
 
@@ -47,6 +48,10 @@ public class AudioRipple extends SLWarp {
         new CompoundParameter("Width", 0.15, 0.02, 0.5)
         .setDescription("Thickness of each ring");
 
+    private final CompoundParameter rest = (CompoundParameter)
+        new CompoundParameter("Rest", 0, 0, 1)
+        .setDescription("Ripple strength kept when there is no audio (0 = no ripples without audio)");
+
     private final CompoundParameter cxParam = new CompoundParameter("cx", model.cx, model.xMin, model.xMax);
     private final CompoundParameter cyParam = new CompoundParameter("cy", model.cy, model.yMin, model.yMax);
     private final CompoundParameter czParam = new CompoundParameter("cz", model.cz, model.zMin, model.zMax);
@@ -69,6 +74,7 @@ public class AudioRipple extends SLWarp {
         addParameter("swell", this.swell);
         addParameter("speed", this.speed);
         addParameter("width", this.width);
+        addParameter("rest", this.rest);
         addParameter("cx", this.cxParam);
         addParameter("cy", this.cyParam);
         addParameter("cz", this.czParam);
@@ -99,7 +105,9 @@ public class AudioRipple extends SLWarp {
         if (fire) {
             // Louder bass = stronger ring; during dropouts the Brain's idle bass keeps it gentle
             this.ringR[this.nextRing] = 0;
-            this.ringAmp[this.nextRing] = 0.35f + 0.65f * b.bass.getValuef();
+            float r = this.rest.getValuef();
+            float presence = r + (1 - r) * b.confidence.getValuef();
+            this.ringAmp[this.nextRing] = (0.35f + 0.65f * b.bass.getValuef()) * presence;
             this.nextRing = (this.nextRing + 1) % MAX_RINGS;
         }
 
@@ -119,7 +127,9 @@ public class AudioRipple extends SLWarp {
         }
 
         float pushV = this.push.getValuef();
-        float swellV = this.swell.getValuef() * b.bass.getValuef();
+        float restV = this.rest.getValuef();
+        float swellV = this.swell.getValuef() * b.bass.getValuef()
+            * (restV + (1 - restV) * b.confidence.getValuef());
         float w = this.width.getValuef();
         float ox = this.cxParam.getValuef();
         float oy = this.cyParam.getValuef();

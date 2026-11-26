@@ -19,6 +19,12 @@ import heronarts.lx.parameter.EnumParameter;
  * - Sat:    colour washes out when quiet, saturates when loud
  * - Spread: the level ripples outward from the centre instead of the whole
  *           model moving at once
+ * - Rest:   breathing kept when there is no audio. At 0 (default) the effect
+ *           fades out with the Brain's confidence, so with no audio the pattern
+ *           looks exactly as it would without the effect.
+ *
+ * Moderately loud music and above counts as full brightness; only quiet
+ * passages dip, so Depth means "how much quiet parts dim".
  */
 public class AudioBreathe extends SLEffect {
 
@@ -44,6 +50,13 @@ public class AudioBreathe extends SLEffect {
         new CompoundParameter("Spread", 0, 0, 1)
         .setDescription("Ripple the level outward from the centre (0 = all at once)");
 
+    public final CompoundParameter rest = (CompoundParameter)
+        new CompoundParameter("Rest", 0, 0, 1)
+        .setDescription("How much breathing continues when there is no audio (0 = pattern untouched)");
+
+    // Levels at or above this count as full brightness, so normal music doesn't dim
+    private static final float FULL_AT = 0.6f;
+
     private static final int HISTORY = 90; // ~1.5 s at 60 fps
     private final float[] history = new float[HISTORY];
     private int head = 0;
@@ -58,6 +71,7 @@ public class AudioBreathe extends SLEffect {
         addParameter("colour", this.colour);
         addParameter("sat", this.sat);
         addParameter("spread", this.spread);
+        addParameter("rest", this.rest);
     }
 
     private AudioBrain findBrain() {
@@ -100,8 +114,11 @@ public class AudioBreathe extends SLEffect {
         this.head = (this.head + 1) % HISTORY;
         this.history[this.head] = lvl;
 
-        float amt = (float) enabledAmount;
-        if (amt <= 0) {
+        // Fade out with the Brain's confidence: no audio = pattern untouched (unless Rest)
+        float restV = this.rest.getValuef();
+        float presence = restV + (1 - restV) * b.confidence.getValuef();
+        float amt = (float) enabledAmount * presence;
+        if (amt <= 0.001f) {
             return;
         }
         float dep = this.depth.getValuef() * amt;
@@ -120,6 +137,7 @@ public class AudioBreathe extends SLEffect {
                 int back = (int) (this.dist[i] * spr * (HISTORY - 1));
                 l = this.history[(this.head - back + HISTORY) % HISTORY];
             }
+            l = Math.min(1, l / FULL_AT);
             int c = this.colors[i];
             float bright = 1 - dep * (1 - l);
             if (!hsb) {
