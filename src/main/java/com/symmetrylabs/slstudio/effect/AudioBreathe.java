@@ -4,7 +4,6 @@ import heronarts.lx.LX;
 import heronarts.lx.audio.AudioBrain;
 import heronarts.lx.color.LXColor;
 import heronarts.lx.model.LXPoint;
-import heronarts.lx.modulator.LXModulator;
 import heronarts.lx.parameter.CompoundParameter;
 import heronarts.lx.parameter.EnumParameter;
 
@@ -62,23 +61,10 @@ public class AudioBreathe extends SLEffect {
     }
 
     private AudioBrain findBrain() {
-        if (this.brain != null && this.lx.engine.modulation.getModulators().contains(this.brain)) {
-            return this.brain;
+        if (this.brain == null || !this.lx.engine.modulation.getModulators().contains(this.brain)) {
+            this.brain = AudioBrain.find(this.lx);
         }
-        this.brain = null;
-        for (LXModulator m : this.lx.engine.modulation.getModulators()) {
-            if (m instanceof AudioBrain) {
-                return this.brain = (AudioBrain) m;
-            }
-        }
-        // None yet: add one so the effect just works
-        if (!this.lx.engine.audio.enabled.isOn()) {
-            this.lx.engine.audio.enabled.setValue(true);
-        }
-        AudioBrain b = new AudioBrain("Brain", this.lx);
-        this.lx.engine.modulation.addModulator(b);
-        b.start();
-        return this.brain = b;
+        return this.brain;
     }
 
     private float level(AudioBrain b) {

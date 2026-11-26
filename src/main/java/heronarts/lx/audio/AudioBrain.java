@@ -294,6 +294,25 @@ public class AudioBrain extends LXModulator implements LXNormalizedParameter {
         }
     }
 
+    /**
+     * Returns the project's first Audio Brain, adding one (and enabling audio
+     * input) if there is none. Call from the engine thread.
+     */
+    public static AudioBrain find(LX lx) {
+        for (LXModulator m : lx.engine.modulation.getModulators()) {
+            if (m instanceof AudioBrain) {
+                return (AudioBrain) m;
+            }
+        }
+        if (!lx.engine.audio.enabled.isOn()) {
+            lx.engine.audio.enabled.setValue(true);
+        }
+        AudioBrain b = new AudioBrain("Brain", lx);
+        lx.engine.modulation.addModulator(b);
+        b.start();
+        return b;
+    }
+
     private static float db(float x) {
         return (float) (20 * Math.log10(x + 1e-9));
     }
