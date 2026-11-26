@@ -24,8 +24,8 @@ public class Explosions extends LXPattern {
     // See com.symmetrylabs.slstudio.pattern.explosions.L8onUtil.pde for the definition.
     private List<L8onExplosion> explosions = new ArrayList<L8onExplosion>();
     private final SinLFO saturationModulator = new SinLFO(80.0, 100.0, 200000);
-    private BoundedParameter numExplosionsParameter = new BoundedParameter("Number", 4.0, 1.0, 20.0);
-    private BoundedParameter brightnessParameter = new BoundedParameter("Bright", 50, 10, 80);
+    private CompoundParameter numExplosionsParameter = new CompoundParameter("Number", 4.0, 1.0, 20.0);
+    private CompoundParameter brightnessParameter = new CompoundParameter("Bright", 50, 10, 80);
 
     private static final double GAIN_DEFAULT = 6;
     private static final double MODULATION_RANGE = 1;
@@ -33,7 +33,7 @@ public class Explosions extends LXPattern {
     private BandGate audioModulatorFull;
     private CompoundParameter rateParameter = new CompoundParameter("Rate", 8000.0, 8000.0, 750.0);
 
-    private BoundedParameter blurParameter = new BoundedParameter("Blur", 0.69);
+    private CompoundParameter blurParameter = new CompoundParameter("Blur", 0.69);
     private L8onBlurLayer blurLayer = new L8onBlurLayer(lx, this, blurParameter);
 
     private Random pointRandom = new Random();

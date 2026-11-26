@@ -60,6 +60,10 @@ public class LXTriggerModulation extends LXParameterModulation {
                         } else {
                             this.target.toggle();
                         }
+                    } else if (this.targetMomentary) {
+                        // Release momentary targets when the source releases,
+                        // otherwise they stay stuck on
+                        this.target.setValue(false);
                     }
                 } else {
                     this.target.setValue(this.source.getValue());
