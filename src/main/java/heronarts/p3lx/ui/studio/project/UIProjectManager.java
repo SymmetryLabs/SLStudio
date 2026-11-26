@@ -66,7 +66,7 @@ public class UIProjectManager extends UICollapsibleSection {
         lx.addProjectListener(new LX.ProjectListener() {
             public void projectChanged(Project project, ProjectListener.Change change) {
                 UIProjectManager.this.project = project;
-                fileLabel.setLabel(project != null ? project.getName() : "<New Project>");
+                fileLabel.setLabel((project != null && project.getName() != null) ? project.getName() : "<New Project>");
             }
         });
 
@@ -74,7 +74,7 @@ public class UIProjectManager extends UICollapsibleSection {
             @Override
             public void onToggle(boolean on) {
                 if (on) {
-                    if (project != null) {
+                    if (project != null && project.getRoot() != null) {
                         lx.saveProject(project);
                     } else {
                         ui.applet.selectOutput("Select a file to save to:", "onSave", ui.applet.saveFile(DEFAULT_PROJECT_NAME), UIProjectManager.this);
@@ -92,7 +92,7 @@ public class UIProjectManager extends UICollapsibleSection {
                 if (on) {
                     ui.applet.selectOutput(
                         "Select a file to save to:", "onSave",
-                        ui.applet.saveFile(project != null ? project.getRoot().toString() : DEFAULT_PROJECT_NAME),
+                        ui.applet.saveFile((project != null && project.getRoot() != null) ? project.getRoot().toString() : DEFAULT_PROJECT_NAME),
                         UIProjectManager.this);
                 }
             }
