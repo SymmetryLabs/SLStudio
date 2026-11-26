@@ -32,6 +32,8 @@ import java.util.LinkedList;
 import java.util.Map;
 
 import heronarts.lx.audio.BandGate;
+import heronarts.lx.audio.AudioBrain;
+import heronarts.p3lx.ui.studio.modulation.UIAudioBrain;
 import heronarts.lx.modulator.LXModulator;
 import heronarts.lx.modulator.MacroKnobs;
 import heronarts.lx.modulator.MultiStageEnvelope;
@@ -53,6 +55,7 @@ public class UIRegistry {
         registerModulatorUI(VariableLFO.class, UIVariableLFO.class);
         registerModulatorUI(MultiStageEnvelope.class, UIMultiStageEnvelope.class);
         registerModulatorUI(BandGate.class, UIBandGate.class);
+        registerModulatorUI(AudioBrain.class, UIAudioBrain.class);
         registerModulatorUI(MacroKnobs.class, UIMacroKnobs.class);
     }
 

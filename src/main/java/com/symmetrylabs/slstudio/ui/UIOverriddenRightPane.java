@@ -427,6 +427,26 @@ public class UIOverriddenRightPane extends UIPane {
             @Override
             public void onToggle(boolean on) {
                 if (on) {
+                    if (!lx.engine.audio.enabled.isOn()) {
+                        lx.engine.audio.enabled.setValue(true);
+                    }
+                    heronarts.lx.audio.AudioBrain brain = new heronarts.lx.audio.AudioBrain("Brain", lx);
+                    lx.engine.modulation.addModulator(brain);
+                    brain.start();
+                }
+            }
+        }
+            .setLabel("Brain")
+            .setMomentary(true)
+            .setInactiveColor(ui.theme.getDeviceBackgroundColor())
+            .setBorderRounding(4)
+            .setDescription("Add an Audio Brain: smoothed, auto-gained audio with a steady beat clock that survives dropouts")
+            .addToContainer(bar);
+
+        new UIButton(0, 0, ADD_BUTTON_WIDTH, 16) {
+            @Override
+            public void onToggle(boolean on) {
+                if (on) {
                     MacroKnobs macroKnobs = new MacroKnobs("Macro " + macroCount++);
                     lx.engine.modulation.addModulator(macroKnobs);
                     macroKnobs.start();
