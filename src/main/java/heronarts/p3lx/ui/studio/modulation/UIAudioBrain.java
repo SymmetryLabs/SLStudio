@@ -74,11 +74,22 @@ public class UIAudioBrain extends UIModulator {
             .setParameter(brain.syncTempo)
             .setLabel("Sync")
             .addToContainer(knobs);
+        new heronarts.p3lx.ui.component.UIButton(0, 8, 36, 16)
+            .setParameter(brain.beat)
+            .setLabel("Beat")
+            .setDescription("Trigger source: fires on each flywheel beat (trigger-map mode: click to map)")
+            .addToContainer(knobs);
+        new heronarts.p3lx.ui.component.UIButton(0, 8, 36, 16)
+            .setParameter(brain.onset)
+            .setLabel("Kick")
+            .setDescription("Trigger source: fires on each detected onset (trigger-map mode: click to map)")
+            .addToContainer(knobs);
     }
 
     @Override
     public UIModulationSource getModulationSourceUI() {
-        return this.energyMeter;
+        // null = Map button opens the source picker, so any meter can be chosen
+        return null;
     }
 
     class UIOutMeter extends UI2dComponent implements UIModulationSource {

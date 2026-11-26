@@ -63,6 +63,17 @@ public class AudioBrain extends LXModulator implements LXNormalizedParameter {
     public final NormalizedParameter phase = out("Phase", "Ramp 0-1 across each beat");
     public final NormalizedParameter confidence = out("Conf", "How much the audio is trusted right now");
 
+    /** Trigger sources: true for one frame on each beat / onset. */
+    public final BooleanParameter beat =
+        new BooleanParameter("Beat")
+        .setDescription("Fires on each flywheel beat (keeps going through dropouts)")
+        .setMode(BooleanParameter.Mode.MOMENTARY);
+
+    public final BooleanParameter onset =
+        new BooleanParameter("Kick")
+        .setDescription("Fires on each detected onset (only while audio is present)")
+        .setMode(BooleanParameter.Mode.MOMENTARY);
+
     /** Detected tempo in BPM (read-only display). */
     public final BoundedParameter bpm = (BoundedParameter)
         new BoundedParameter("BPM", 120, 60, 200)
@@ -118,6 +129,8 @@ public class AudioBrain extends LXModulator implements LXNormalizedParameter {
         addParameter("phase", this.phase);
         addParameter("confidence", this.confidence);
         addParameter("bpm", this.bpm);
+        addParameter("beat", this.beat);
+        addParameter("onset", this.onset);
     }
 
     @Override
@@ -233,6 +246,8 @@ public class AudioBrain extends LXModulator implements LXNormalizedParameter {
         this.kick.setValue(this.kickEnv * c * c);
         this.phase.setValue(this.flyPhase);
         this.confidence.setValue(c);
+        this.beat.setValue(beat);
+        this.onset.setValue(onset);
 
         return this.energy.getValue();
     }

@@ -56,7 +56,9 @@ public class UIButton extends UI2dComponent implements UIControlTarget, UITrigge
     private PImage activeIcon = null;
     private PImage inactiveIcon = null;
 
-    private boolean triggerable = false;
+    // null = automatic: any button bound to a BooleanParameter that belongs to
+    // a component (so the mapping can be saved) can be a trigger source/target.
+    private Boolean triggerable = null;
     protected boolean enabled = true;
 
     private EnumParameter<? extends Object> enumParameter = null;
@@ -343,12 +345,22 @@ public class UIButton extends UI2dComponent implements UIControlTarget, UITrigge
 
     @Override
     public BooleanParameter getTriggerSource() {
-        return this.triggerable ? this.booleanParameter : null;
+        return isTriggerable() ? this.booleanParameter : null;
     }
 
     @Override
     public BooleanParameter getTriggerTarget() {
-        return this.triggerable ? this.booleanParameter : null;
+        return isTriggerable() ? this.booleanParameter : null;
+    }
+
+    private boolean isTriggerable() {
+        if (this.booleanParameter == null) {
+            return false;
+        }
+        if (this.triggerable != null) {
+            return this.triggerable;
+        }
+        return this.booleanParameter.getComponent() != null;
     }
 
 }

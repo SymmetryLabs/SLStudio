@@ -482,6 +482,12 @@ public abstract class UIObject extends UIEventHandler implements LXLoopTask {
                 throw new IllegalStateException("isModulationSourceMapping() was true but the element is not a modulation or trigger source: " + this);
             }
             return;
+        } else if (this.ui.modulationTargetMapping && (this instanceof UIModulationSource)
+                && ((UIModulationSource) this).getModulationSource() != null
+                && !isModulationSource() && !isModulationTargetMapping()) {
+            // Already picking a target: clicking a different source switches to it
+            this.ui.mapModulationSource((UIModulationSource) this);
+            return;
         } else if (isModulationTargetMapping() && !isModulationSource()) {
             LXNormalizedParameter source = this.ui.getModulationSource().getModulationSource();
             CompoundParameter target = ((UIModulationTarget)this).getModulationTarget();
