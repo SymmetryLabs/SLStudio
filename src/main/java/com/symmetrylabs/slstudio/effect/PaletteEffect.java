@@ -80,7 +80,7 @@ public class PaletteEffect extends SLEffect {
     public void load(LX lx, JsonObject obj) {
         super.load(lx, obj);
         if (obj.has(KEY_PALETTE_NAME)) {
-            String pname = obj.get(KEY_PALETTE_NAME).getAsString();
+            String pname = com.symmetrylabs.slstudio.palettes.PaletteLibrary.resolveAlias(obj.get(KEY_PALETTE_NAME).getAsString());
             String[] palettes = paletteLibrary.getNames();
             for (int i = 0; i < palettes.length; i++) {
                 if (palettes[i].equals(pname)) {

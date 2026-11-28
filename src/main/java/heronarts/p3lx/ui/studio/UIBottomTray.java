@@ -182,6 +182,11 @@ public class UIBottomTray extends UI2dContext {
         if (this.rightSection == null) {
             return;
         }
+        float clamped = Math.max(-maxMixerScroll(), Math.min(0, this.mixerScroll));
+        if (clamped != this.mixerScroll) {
+            this.mixerScroll = clamped;
+            this.mixer.setX(PADDING + clamped);
+        }
         if (this.deviceBelow) {
             this.rightSection.setX(PADDING + TOGGLE_W + 2);
             this.rightSection.setY(PADDING + this.mixer.getHeight() + PADDING);
@@ -204,7 +209,7 @@ public class UIBottomTray extends UI2dContext {
     @Override
     public void onDraw(UI ui, PGraphics pg) {
         pg.stroke(ui.theme.getPrimaryColor());
-        float channelX = PADDING + UIMixer.PADDING + UIMixer.STRIP_SPACING * lx.engine.getFocusedLook().focusedChannel.getValuei() + UIMixerStripControls.WIDTH/2;
+        float channelX = this.mixer.getX() + UIMixer.PADDING + UIMixer.STRIP_SPACING * lx.engine.getFocusedLook().focusedChannel.getValuei() + UIMixerStripControls.WIDTH/2;
         pg.strokeWeight(2);
         if (this.deviceBelow) {
             // Connector from the focused channel strip down to the device row below
@@ -224,6 +229,31 @@ public class UIBottomTray extends UI2dContext {
             pg.line(Math.min(channelX, binX)+1, this.height-b, Math.max(channelX, binX)-1, this.height-b);
         }
         pg.strokeWeight(1);
+    }
+
+    // Horizontal scroll offset of the mixer row (<= 0), so many channels
+    // plus the master strip can be reached when they overflow the window.
+    private float mixerScroll = 0;
+
+    private float maxMixerScroll() {
+        return Math.max(0, this.mixer.getWidth() - (getContentWidth() - 2*PADDING));
+    }
+
+    private void setMixerScroll(float s) {
+        this.mixerScroll = Math.max(-maxMixerScroll(), Math.min(0, s));
+        this.mixer.setX(PADDING + this.mixerScroll);
+        if (!this.deviceBelow) {
+            reflow();
+        }
+        redraw();
+    }
+
+    @Override
+    public void onMouseWheel(processing.event.MouseEvent e, float mx, float my, float delta) {
+        if (my <= this.mixer.getY() + this.mixer.getHeight() + PADDING) {
+            consumeMouseWheelEvent();
+            setMixerScroll(this.mixerScroll - delta * 4);
+        }
     }
 
     @Override

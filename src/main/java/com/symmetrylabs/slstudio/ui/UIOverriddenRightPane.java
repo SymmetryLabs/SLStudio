@@ -343,6 +343,7 @@ public class UIOverriddenRightPane extends UIPane {
             ui.setBackgroundColor(LXColor.gray(p.getValue() * 100));
         });
 
+        new UIAutomationPanel(ui, lx, 0, 0, this.utility.getContentWidth()).addToContainer(utility);
         new UICuePanel(lx, ui, 0, 0, this.utility.getContentWidth()).addToContainer(utility);
     }
 

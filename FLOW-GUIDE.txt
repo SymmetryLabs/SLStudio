@@ -1,0 +1,329 @@
+FLOW / SL STUDIO - FIELD GUIDE
+==============================
+Everything added in November 2026, how to set it up, and how to use it.
+Written to be read offline in the alley.
+
+Branch: flow-show (has everything). ftwayne has everything except the audio
+features.
+
+
+------------------------------------------------------------------------
+1. SETTING UP THIS FOLDER ON THE SHOW COMPUTER
+------------------------------------------------------------------------
+
+Your existing SL Studio folder is left untouched. This is a separate copy so
+you can always go back to the one you know works.
+
+ 1. Copy this whole folder somewhere OUTSIDE OneDrive, for example
+    C:\FLOW\SLStudio-new  (short path, no OneDrive, no spaces is best).
+
+ 2. From your OLD SL Studio folder, copy these into the new one,
+    replacing the ones here (yours have the on-site mapping):
+      data\mikey-mapping.json
+      data\mikey-groups.json
+      .lxproject   (tells SL Studio which project to open; it is a tiny
+                    text file holding the project's path)
+    Also copy your saved project files (*.lxp) if they live inside the old
+    folder, and make sure .lxproject points at the right one. If the project
+    opens empty, just File > Open your .lxp once and Save; it remembers it.
+
+    A .show file containing "mikey" is already included, so SL Studio opens
+    the FLOW show directly.
+
+ 3. First run: double-click flow-watchdog.bat (or run  gradlew.bat run --offline
+    in a command window in this folder). The first build takes a few minutes.
+    If it fails, nothing is lost: your old folder still works.
+
+ 4. Things already set for the alley (check if something doesn't light up):
+      - PixLite address: 169.254.25.250
+        (in src\main\java\com\symmetrylabs\shows\mikey\MikeyShow.java)
+      - Java: gradle.properties points to C:\Program Files\Java\jdk-17.0.19
+        If Java was installed somewhere else, edit that line.
+
+ If the build complains about missing dependencies with --offline, run once
+ without --offline while you have internet (gradlew.bat run).
+
+
+------------------------------------------------------------------------
+2. RUNNING CONTINUOUSLY (RECOMMENDED SETUP, NO AUDIO NEEDED)
+------------------------------------------------------------------------
+
+Visitors only spend 30-60 seconds walking through in winter, so any 30
+seconds should look good. Two looping layers give endless variety for very
+little setup.
+
+ CHANNEL 1 "BASE"  - blend Normal, fader full
+   Auto-Cycle ON, Cycle Time 5 min, Transitions ON, Trans Time 20-30 s
+   Patterns: Aurora, Swell, Tidal Light, RiverConfluence, Droplet (Base 0.2)
+   Give them some Floor (0.1-0.2): this layer keeps the alley from feeling dark.
+
+ CHANNEL 2 "ACCENT" - blend Lighten (or Add), fader 50-70%
+   Auto-Cycle ON, Cycle Time 7 min, Transitions ON, Trans Time 10-20 s
+   Patterns: Volley, Stardust, Fireflies, Meteors (Rate 3-5)
+   Set Floor/Glow to 0 on these so they only add bright moments.
+   Because 5 and 7 minutes differ, the pairings keep changing (~35 min
+   before the same combination repeats).
+
+ MASTER: Ambient (Level ~0.15) + Accent with the string groups ticked.
+
+ SPOTS: their own channel with a steady warm wash.
+
+ Tips:
+   - Keep one colour family across the base (blues/teals/violet) and one
+     warm accent hue, so every transition looks intentional.
+   - Untick a pattern's "Cycle" switch to keep it out of the rotation.
+   - Banks: they run several patterns at once inside one channel, but they
+     have no level fader. Use channels when you want to set how strong a
+     layer is.
+   - Save the project. Auto-cycle settings are stored in it, so after a
+     restart it comes back looping.
+
+ ADVATEK SHOWTIME (most robust for leaving it unattended)
+   Record ~35 min of the setup above to the PixLite's microSD and let the
+   controller play it with no computer at all.
+   - Update the T8-S firmware with Advatek Assistant first and confirm
+     SHOWTime appears (it was "pending update" at launch).
+   - Start and end the recording on a calm moment so the loop point hides.
+   - Unplug and replug the controller to confirm playback resumes alone.
+   - If SHOWTime has no time-of-day schedule, a smart plug/timer on the
+     controller's power works (it boots straight into playback).
+   - Keep the PC + watchdog as a backup.
+
+
+------------------------------------------------------------------------
+3. CRASH RECOVERY: flow-watchdog.bat
+------------------------------------------------------------------------
+
+ Starts SL Studio and restarts it 10 seconds after it closes or crashes.
+ SL Studio reopens the last show and project by itself.
+ Every start/restart is written to watchdog.log in this folder.
+
+ Start automatically with Windows:
+   Win+R, type  shell:startup , put a SHORTCUT to flow-watchdog.bat there.
+ Survive power cuts: Windows auto-login + BIOS "power on after AC loss".
+
+ To stop for maintenance: close the black "FLOW watchdog" window FIRST,
+ then close SL Studio (otherwise it restarts it).
+
+ Limitation: it catches crashes/exits, not a frozen window.
+
+
+------------------------------------------------------------------------
+4. EFFECTS
+------------------------------------------------------------------------
+
+ AMBIENT  (guaranteed minimum light level)
+   Lifts anything darker than Level towards a soft ambient colour; anything
+   brighter is untouched, so peaks and movement keep full contrast.
+   Put it on the MASTER.
+     Level   minimum brightness (start 0.15-0.25; above ~0.35 washes out)
+     Hue/Sat colour of the ambient light (default pale warm white)
+     NoStr   ON = strings are left alone so they never outline the edges
+     The effect's amount works as a master dimmer for the ambient light.
+
+ ACCENT  (AccentFilter)
+   Turns chosen groups into accent lighting for ANY pattern: on those strips
+   only bright moments (crests, sparkles) show; the dim wash is removed.
+   Made for the strings, which look bad as a solid outline.
+     g1-g8   which groups are accents (same numbers as the GROUPS tab;
+             the river strings are groups 6, 7, 8)
+     Thresh  how bright a pixel must be to show
+     Soft    how gradually accents fade in above Thresh
+     Level   overall brightness of the accent strips
+   Nothing ticked = does nothing. Put it on the master or on one channel.
+
+ AUDIO BREATHE  (needs Audio Brain; see section 6)
+   Makes any pattern breathe with the music.
+     Source  Energy / Bass / Mid / Treble / Pulse
+     Depth   how much it dims when quiet
+     Colour  hue drift with the level
+     Sat     washes colour out when quiet
+     Spread  ripples the level outward from the centre
+     Rest    how much breathing continues with no audio
+             (0 = pattern untouched when the audio drops out)
+   With no audio it does nothing, so it is safe to leave on.
+
+ AUDIO RIPPLE  (a warp; needs Audio Brain)
+   Rings of displacement push outward through the pattern on each beat.
+     Trigger Beat = steady clock (survives dropouts), Kick = real hits
+     Push    ring strength       Swell  whole-space breathing with bass
+     Speed   ring speed          Width  ring thickness
+     Rest    ripple kept with no audio (0 = none)
+     cx/cy/cz  centre point (markers show in the 3D view)
+
+
+------------------------------------------------------------------------
+5. NEW PATTERNS (all in the mikey show)
+------------------------------------------------------------------------
+
+ Every FLOW pattern has a "Strings" knob (string brightness relative to bars)
+ and most have a Floor/Glow/Base knob (minimum brightness on bars and spots).
+ Strings never get the floor glow, so they don't outline the edges.
+
+ CALM / BASE LAYER
+ -----------------
+ AURORA - slow three-colour curtains drifting along the alley; brighter folds
+   move through the colour; strings shimmer with fine rays. Brightest of the
+   set, always pretty.
+     Speed, Scale (band size), Folds, Shimmer, HueA/B/C, Sat, Floor
+
+ SWELL - slow breathing light, like an ocean swell. Humps of light roll along,
+   compress (tighter, brighter, warmer) and release (wide, soft).
+     Breath (sec per breath), Travel, Length, Compress, Depth (dim on
+     release), Shimmer, Hue, Warm, Sat, Floor
+
+ TIDAL LIGHT - two tides wash in from the north and south ends and meet at a
+   drifting point that glows a third colour. Strings get only crests and the
+   collision.
+     Period, Reach, Drift, Meet, Soft, Ripple, Clash, SouthHue, NorthHue,
+     MeetHue, Sat, Floor
+
+ DROPLET - drops land along the alley and rings of light ripple out in layers.
+   New drops land away from live ones so both ends get a turn.
+     Rate (per minute), Count (drops at once), Speed, Rings, Spacing, Width,
+     Reach, Splash, Base (0 = dark outside the ripples, higher = moving base
+     layer), Hue, Shift (inner->outer ring hue), BaseHue, Sat
+     Moody: Base 0, Count 2, Rate 6.  Busy: Base 0.2, Count 3-4, Rate 15.
+     If rings break up on the bars, raise Width.
+
+ RIVERCONFLUENCE - surges flowing along the alley: two rivers in the south
+   (St Joe west, St Mary east) merging into the Maumee in the north.
+
+ ACCENT / MOVEMENT LAYER
+ -----------------------
+ STARDUST - a soft band sweeps up and down the alley leaving a twinkling
+   sprinkle that fades. Pace and angle sway so it never feels mechanical.
+     Speed, Width, Trail (sec), Density, Twinkle, Sway, Hue, Tint, Sat,
+     Glow, Strings
+
+ VOLLEY - the two walls talk. One wall plays a short motif (bars lighting in
+   turn), the opposite wall answers in its own colour. In the north (west
+   bars only) the strings answer. Sometimes both walls ripple in a chorus.
+     Beat, Gap (pause before answer), Rest (between exchanges), Motif (max
+     hits), Decay, Chorus (chance), CallHue, AnsHue, ChoHue, Sat, Floor
+
+ METEORS - fast streaks with a hot pale head and a glittering tail, down the
+   west bars, centre strings or east bars, sometimes full width. Occasional
+   showers of several.
+     Rate, Speed, Tail, Head, Glitter, Wide (full-width chance), Shower,
+     Dir (0 south, 1 north, 0.5 both), Hue, HueVar, Sat, Floor
+     Use low Rate (3-5) over a calm base. If streaks look like a jumpy
+     bar-to-bar chase, raise Head or Tail.
+
+ FIREFLIES (experimental) - each bar is a firefly blinking at its own pace.
+   They nudge their neighbours, so scattered blinking becomes waves rolling
+   down the alley, then the whole alley flashing as one, then they scatter.
+   A built-in "moment" every Loop.
+     Period, Spread, Sync (pull strength), Loop (seconds per scatter->unison
+     cycle, 0 = constant), Radius, Density, Flash, Hue, Cool, Sat, Floor,
+     NightHue
+
+ RESONANCE (experimental) - real wave physics: the alley is a plucked string.
+   Waves run from each pluck, bounce off the ends (flipping colour) and pass
+   through each other. Hum adds standing waves that change note by themselves.
+     Rate, Speed, Damping (low = long ringing), Width, Hum, Note (0 = auto),
+     Change, Gain, CrestHue, TrghHue, Sat, Floor
+   Try it on the lights before putting it in a rotation.
+
+ OTHERS ADDED EARLIER
+   BarJewels      hard-edged colour blocks hopping along (Set, Step, Fade...)
+   TidalInterference  two wave trains interfering (palette, speeds, moire)
+   TexturePellow  yellow-to-pink drifting texture (stand-in so old Volume
+                  projects load)
+
+
+------------------------------------------------------------------------
+6. AUDIO BRAIN (when the speakers/mic are working)
+------------------------------------------------------------------------
+
+ What it is: one modulator that listens to the audio input and produces
+ stable, musical signals. When audio drops out it fades to gentle idle
+ motion instead of freezing or going frantic.
+
+ Add it: in the modulation bar (right pane) click "Brain". It switches audio
+ input on by itself. One Brain per project is enough.
+
+ Outputs (each is a meter you can map from):
+   Energy      overall loudness, auto-levelled (main one)
+   Bass/Mid/Treble  frequency bands, auto-levelled
+   Pulse       swells on each hit then decays
+   Kick        sharp hit envelope
+   Phase       0->1 ramp locked to the tempo (good for sweeps)
+   Confidence  1 = steady audio, falls towards 0 when audio drops out
+ Triggers (buttons you can map to other buttons):
+   Beat  fires every beat from the tempo flywheel; KEEPS GOING through
+         dropouts, so it is the safe one for shows
+   Kick  fires on real detected hits only
+ Display: BPM it is locked to.
+
+ Knobs:
+   Smooth  how slowly levels fall (ms). Higher = calmer
+   Sens    how easily hits are detected
+   Decay   how long Pulse/Kick fade after a hit
+   Idle    level of the gentle motion used when audio is gone
+   Sync    push the BPM to the global LX tempo
+
+ Mapping:
+   1. Click "Map" on the Brain. Then click the output meter you want
+      (Energy, Bass, Kick...). Clicking a different meter switches source.
+   2. Click the knob you want it to control (any knob that can be
+      modulated; Explosions' Number/Bright/Blur now can).
+   3. To fire a pattern trigger (e.g. Diamonds' trigger): Map, click Beat or
+      Kick, then click the pattern's trigger button. Momentary buttons now
+      release properly instead of sticking on.
+
+ Recipes:
+   - Gentle: Audio Breathe on a channel, Source Energy, Depth 0.3, Rest 0.
+   - Punchy: Audio Ripple warp, Trigger Beat, Push 0.15.
+   - Map Bass to a pattern's Speed with a small range; map Beat to a
+     trigger. Use Beat rather than Kick if the audio is unreliable.
+   - Rule of thumb: map small ranges. Audio should flavour the pattern, not
+     replace it.
+
+ Audio Brain, Audio Breathe and Audio Ripple are ONLY on the flow-show branch.
+
+
+------------------------------------------------------------------------
+7. OTHER FIXES AND TOOLS
+------------------------------------------------------------------------
+
+ MIXER SCROLL - with many channels, scroll the mouse wheel over the mixer row
+   to slide sideways and reach every channel and the master fader.
+
+ SAVE FIX - Save / Save As on a brand new project now asks for a file name
+   (before, a new project saved to nowhere and wouldn't reopen).
+
+ AUTOMATION RECORDER (right pane, AUTOMATION section)
+   Arm / Record / Play / Stop records everything you do and plays it back.
+   Loop repeats it. "Auto-play on open" starts playback when the project
+   opens (turn it ON for unattended shows). "Start Vezer on Rec" starts a
+   Vezer composition when recording begins.
+
+ DAILY START / STOP CUES (right pane, cue section)
+   "Add start-show cue" / "Add stop-show cue" add a daily time that starts or
+   stops automation playback. Click the time to type it. "Save cue file"
+   saves them. Change the times a few times a year as sunset moves.
+
+ OTHER SAFETY
+   - SL Studio skips missing pattern classes instead of failing to open a
+     project.
+   - A crash guard in the engine keeps one failing pattern from stopping
+     the whole show.
+
+
+------------------------------------------------------------------------
+8. QUICK TROUBLESHOOTING
+------------------------------------------------------------------------
+
+ Nothing lights up    PixLite at 169.254.25.250? Computer's network adapter
+                      on the same 169.254.x.x range? Old folder works?
+ Too dark             Ambient on master; raise Floor/Base on base patterns.
+ Strings outline      Accent effect with groups 6-8, or lower Strings knobs.
+ A pattern is jumpy   Lower its Speed/Rate; raise Width/Tail on the bars
+ on the bars          (bars only have 3 pixels each, ~2.4 m apart).
+ Audio does nothing   Brain added? Confidence rising? Check the Windows
+                      input device. With no audio, Breathe/Ripple do
+                      nothing by design.
+ Keeps restarting     Read watchdog.log to see how often it crashes.
+ Build fails          Use the old folder; check the Java path in
+                      gradle.properties.

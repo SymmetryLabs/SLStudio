@@ -91,6 +91,8 @@ public class LXEngine extends LXComponent implements LXOscComponent, LXModulatio
 
     private final LX lx;
 
+    public final LXAutomationRecorder automation;
+
     public final LXMidiEngine midi;
 
     public final LXAudioEngine audio;
@@ -429,6 +431,10 @@ public class LXEngine extends LXComponent implements LXOscComponent, LXModulatio
         this.mutations = new LXMutationQueue(lx);
         LX.initTimer.log("Engine: Remote control");
 
+        // Automation recorder (needs osc + audio, created above)
+        this.automation = new LXAutomationRecorder(lx, this);
+        LX.initTimer.log("Engine: Automation Recorder");
+
         // Parameters
         addParameter("speed", this.speed);
         addParameter("multithreaded", this.isMultithreaded);
@@ -584,9 +590,28 @@ public class LXEngine extends LXComponent implements LXOscComponent, LXModulatio
         @Override
         public void run() {
             System.out.println("LXEngine Render Thread started");
+            try {
+                runFrames();
+            } finally {
+                // Always clear threading state, even if the thread dies:
+                // otherwise the UI thinks the engine is still running on its
+                // own thread, stops running it, and everything freezes.
+                frameRate = 0;
+                engineThread = null;
+                isEngineThreadRunning = false;
+                System.out.println("LXEngine Render Thread finished");
+            }
+        }
+
+        private void runFrames() {
             while (!isInterrupted()) {
                 long frameStart = System.currentTimeMillis();
-                LXEngine.this.run();
+                try {
+                    LXEngine.this.run();
+                } catch (RuntimeException | LinkageError x) {
+                    // One bad pattern/effect must not kill the whole engine.
+                    reportEngineError(x);
+                }
                 if (isInterrupted()) {
                     break;
                 };
@@ -608,13 +633,34 @@ public class LXEngine extends LXComponent implements LXOscComponent, LXModulatio
                     }
                 }
             }
+        }
+    }
 
-            // We are done threading
-            frameRate = 0;
-            engineThread = null;
-            isEngineThreadRunning = false;
+    private final java.util.Map<String, Integer> engineErrorCounts = new java.util.HashMap<>();
 
-            System.out.println("LXEngine Render Thread finished");
+    /**
+     * Logs an engine frame error to stderr and engine-errors.log: the full
+     * stack trace the first time each distinct error happens, then a count
+     * every 1000 repeats so a per-frame error can't flood the log.
+     */
+    private void reportEngineError(Throwable x) {
+        StackTraceElement[] st = x.getStackTrace();
+        String key = x.toString() + (st.length > 0 ? " @ " + st[0] : "");
+        int n = this.engineErrorCounts.merge(key, 1, Integer::sum);
+        if (n != 1 && n % 1000 != 0) {
+            return;
+        }
+        java.io.StringWriter sw = new java.io.StringWriter();
+        if (n == 1) {
+            x.printStackTrace(new java.io.PrintWriter(sw));
+        } else {
+            sw.write(key + " (repeated " + n + " times)\n");
+        }
+        String text = new java.util.Date() + " LXEngine frame error:\n" + sw;
+        System.err.print(text);
+        try (java.io.FileWriter fw = new java.io.FileWriter("engine-errors.log", true)) {
+            fw.write(text);
+        } catch (java.io.IOException ignored) {
         }
     }
 
@@ -940,6 +986,10 @@ public class LXEngine extends LXComponent implements LXOscComponent, LXModulatio
         // Run tempo and audio, always using real-time
         this.lx.tempo.loop(deltaMs);
         this.audio.loop(deltaMs);
+
+        // Automation runs in real time too, so the Speed knob can't pull the
+        // lights out of sync with the music.
+        this.automation.loop(deltaMs);
 
         // Mutate by master speed for everything else
         deltaMs *= this.speed.getValue();
@@ -1273,6 +1323,7 @@ public class LXEngine extends LXComponent implements LXOscComponent, LXModulatio
     private static final String KEY_OSC = "osc";
     private static final String KEY_ARTNET = "artnet";
     private static final String KEY_MIDI = "midi";
+    private static final String KEY_AUTOMATION = "automation";
 
 
     @Override
@@ -1283,6 +1334,7 @@ public class LXEngine extends LXComponent implements LXOscComponent, LXModulatio
         obj.add(KEY_MASTER, LXSerializable.Utils.toObject(lx, this.masterChannel));
         obj.add(KEY_TEMPO, LXSerializable.Utils.toObject(lx, this.lx.tempo));
         obj.add(KEY_AUDIO, LXSerializable.Utils.toObject(lx, this.audio));
+        obj.add(KEY_AUTOMATION, LXSerializable.Utils.toObject(lx, this.automation));
         obj.add(KEY_OUTPUT, LXSerializable.Utils.toObject(lx, this.output));
         obj.add(KEY_COMPONENTS, LXSerializable.Utils.toObject(lx, this.components));
         obj.add(KEY_MODULATION, LXSerializable.Utils.toObject(lx, this.modulation));
@@ -1353,6 +1405,10 @@ public class LXEngine extends LXComponent implements LXOscComponent, LXModulatio
         if (obj.has(KEY_AUDIO)) {
             this.audio.load(lx, obj.getAsJsonObject(KEY_AUDIO));
         }
+
+        // Automation (after channels/effects/warps exist). Always loaded, so a
+        // project without a recording clears the previous project's one.
+        this.automation.load(lx, obj.has(KEY_AUTOMATION) ? obj.getAsJsonObject(KEY_AUTOMATION) : new JsonObject());
 
         // Generic components
         if (obj.has(KEY_COMPONENTS)) {

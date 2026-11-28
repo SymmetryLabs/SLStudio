@@ -374,5 +374,20 @@ public class PaletteLibrary {
                     new NonuniformGradientPalette.Point(0xFF00FF, 0.90),
                     new NonuniformGradientPalette.Point(0xFF0000, 1.00),
                 }));
+        // Yellow/pink palette ("pellow1" in old Volume projects). Named zz- so it
+        // sorts last and doesn't shift the index of any existing palette.
+        pl.put(PELLOW, new NonuniformGradientPalette(new NonuniformGradientPalette.Point[] {
+                    new NonuniformGradientPalette.Point(0xFFD21F, 0.00),
+                    new NonuniformGradientPalette.Point(0xFF9A3C, 0.30),
+                    new NonuniformGradientPalette.Point(0xFF4FA3, 0.65),
+                    new NonuniformGradientPalette.Point(0xFFB3D9, 1.00),
+                }));
+    }
+
+    public static final String PELLOW = "zz-pellow";
+
+    /** Old palette names that now live under another name. */
+    public static String resolveAlias(String name) {
+        return "pellow1".equals(name) ? PELLOW : name;
     }
 }

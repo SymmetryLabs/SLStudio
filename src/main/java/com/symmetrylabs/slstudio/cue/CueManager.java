@@ -149,7 +149,10 @@ public class CueManager implements LXLoopTask, CaptionSource, SLStudioLX.SaveHoo
         if (cc instanceof TriggerVezerCue){
             ((TriggerVezerCue) cc).triggerVezerShow(((TriggerVezerCue) cc).showName.getString());
         }
-        if (cc instanceof BlackoutProcedureCue){
+        if (cc instanceof AutomationCue) {
+            ((AutomationCue) cc).fire();
+        }
+        else if (cc instanceof BlackoutProcedureCue){
             ((BlackoutProcedureCue) cc).execute();
         }
         else{
@@ -220,6 +223,9 @@ public class CueManager implements LXLoopTask, CaptionSource, SLStudioLX.SaveHoo
                 if (cueObj.get("type").getAsString().equals(BlackoutProcedureCue.CUE_TYPE)){
                     c = new BlackoutProcedureCue(lx, new BoundedParameter("null"));
                 }
+                else if (cueObj.get("type").getAsString().equals(AutomationCue.CUE_TYPE)) {
+                    c = new AutomationCue(lx, AutomationCue.isStopCue(cueObj));
+                }
                 else if (cueObj.get("type").getAsString().equals((TriggerVezerCue.CUE_TYPE))){
                     c = new TriggerVezerCue(lx, new BoundedParameter("null"));
                 }
@@ -254,6 +260,10 @@ public class CueManager implements LXLoopTask, CaptionSource, SLStudioLX.SaveHoo
         JsonObject obj = new JsonObject();
         this.save(obj);
         try {
+            /* The show folder (shows/<show>/) may not exist yet. */
+            if (outf.getParentFile() != null) {
+                outf.getParentFile().mkdirs();
+            }
             JsonWriter writer = new JsonWriter(new FileWriter(outf));
             new GsonBuilder().create().toJson(obj, writer);
             writer.close();

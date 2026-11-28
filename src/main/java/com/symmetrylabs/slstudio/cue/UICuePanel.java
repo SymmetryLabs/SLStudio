@@ -40,7 +40,7 @@ public class UICuePanel extends UICollapsibleSection implements CueManager.CueLi
         final BooleanParameter addP = new BooleanParameter("add").setMode(BooleanParameter.Mode.MOMENTARY);
         addP.addListener(p -> { if (addP.getValueb()) addCue(); });
         new UIButton(0, 0, getContentWidth() / 2 - 5, 20)
-            .setLabel("Add new cue")
+            .setLabel("Add brightness cue")
             .setParameter(addP)
             .addToContainer(this);
         final BooleanParameter saveP = new BooleanParameter("add").setMode(BooleanParameter.Mode.MOMENTARY);
@@ -51,7 +51,22 @@ public class UICuePanel extends UICollapsibleSection implements CueManager.CueLi
             .addToContainer(this);
         y += 22;
 
-        float listHeight = HEIGHT - 180;
+        // Daily start/stop of the automation recording (lights + song).
+        final BooleanParameter addStartP = new BooleanParameter("addStart").setMode(BooleanParameter.Mode.MOMENTARY);
+        addStartP.addListener(p -> { if (addStartP.getValueb()) mgr.addCue(new AutomationCue(lx, false)); });
+        new UIButton(0, y, getContentWidth() / 2 - 5, 20)
+            .setLabel("Add start-show cue")
+            .setParameter(addStartP)
+            .addToContainer(this);
+        final BooleanParameter addStopP = new BooleanParameter("addStop").setMode(BooleanParameter.Mode.MOMENTARY);
+        addStopP.addListener(p -> { if (addStopP.getValueb()) mgr.addCue(new AutomationCue(lx, true)); });
+        new UIButton(getContentWidth() / 2, y, getContentWidth() / 2 - 5, 20)
+            .setLabel("Add stop-show cue")
+            .setParameter(addStopP)
+            .addToContainer(this);
+        y += 22;
+
+        float listHeight = HEIGHT - 202;
         cueList = new UIItemList.ScrollList(ui, 0, y, getContentWidth(), listHeight);
         cueList.setSingleClickActivate(true);
         cueList.addToContainer(this);
@@ -64,7 +79,15 @@ public class UICuePanel extends UICollapsibleSection implements CueManager.CueLi
             .setLabel("Run at:")
             .setTextAlignment(PConstants.LEFT, PConstants.CENTER)
             .addToContainer(this);
-        timeInput = new UITextBox(getContentWidth() / 3, y, 2 * getContentWidth() / 3, 20);
+        // Clicking the box starts editing right away (normally it needs Enter first).
+        // Type e.g. 17:30, then Enter.
+        timeInput = new UITextBox(getContentWidth() / 3, y, 2 * getContentWidth() / 3, 20) {
+            @Override
+            public void onMousePressed(processing.event.MouseEvent mouseEvent, float mx, float my) {
+                super.onMousePressed(mouseEvent, mx, my);
+                edit();
+            }
+        };
         timeInput.addToContainer(this);
         y += 25;
 
@@ -120,8 +143,10 @@ public class UICuePanel extends UICollapsibleSection implements CueManager.CueLi
             fadeTo.setParameter(null);
         } else {
             timeInput.setParameter(selectedCue.startAtStr);
-            duration.setParameter(selectedCue.durationMs);
-            fadeTo.setParameter(selectedCue.fadeTo);
+            // Start/stop-show cues have no fade, so leave the knobs empty.
+            boolean fades = !(selectedCue instanceof AutomationCue);
+            duration.setParameter(fades ? selectedCue.durationMs : null);
+            fadeTo.setParameter(fades ? selectedCue.fadeTo : null);
 
             cue.startAtStr.addListener(UICuePanel.this);
             cue.durationMs.addListener(UICuePanel.this);
@@ -147,6 +172,12 @@ public class UICuePanel extends UICollapsibleSection implements CueManager.CueLi
         }
 
         public String getLabel() {
+            if (cue instanceof AutomationCue) {
+                return String.format("%s @ %02d:%02d",
+                                     ((AutomationCue) cue).getActionLabel(),
+                                     cue.getStartTime().getHourOfDay(),
+                                     cue.getStartTime().getMinuteOfHour());
+            }
             return String.format("%s to %.0f%% @ %02d:%02d",
                                  cue.cuedParameter.getLabel(),
                                  100 * cue.fadeTo.getValue(),

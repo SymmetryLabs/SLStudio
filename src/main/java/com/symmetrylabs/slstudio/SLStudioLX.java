@@ -797,13 +797,26 @@ public class SLStudioLX extends P3LX {
 
     protected void onUIReady(SLStudioLX lx, SLStudioLX.UI ui) { }
 
+    // A pattern/effect missing from this build is skipped with a warning
+    // (returns null, like LX does), instead of throwing and aborting the rest
+    // of the project load.
     @Override
     protected LXEffect instantiateEffect(final String className) {
-        return super.instantiateEffect(LXClassLoader.guessExistingEffectClassName(className));
+        try {
+            return super.instantiateEffect(LXClassLoader.guessExistingEffectClassName(className));
+        } catch (IllegalArgumentException x) {
+            System.err.println("Skipping effect: " + x.getMessage());
+            return null;
+        }
     }
 
     @Override
     protected LXPattern instantiatePattern(final String className) {
-        return super.instantiatePattern(LXClassLoader.guessExistingPatternClassName(className));
+        try {
+            return super.instantiatePattern(LXClassLoader.guessExistingPatternClassName(className));
+        } catch (IllegalArgumentException x) {
+            System.err.println("Skipping pattern: " + x.getMessage());
+            return null;
+        }
     }
 }
