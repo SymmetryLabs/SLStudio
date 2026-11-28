@@ -35,7 +35,7 @@ you can always go back to the one you know works.
     If it fails, nothing is lost: your old folder still works.
 
  4. Things already set for the alley (check if something doesn't light up):
-      - PixLite address: 169.254.25.250
+      - PixLite address: 192.168.50.101
         (in src\main\java\com\symmetrylabs\shows\mikey\MikeyShow.java)
       - Java: gradle.properties points to C:\Program Files\Java\jdk-17.0.19
         If Java was installed somewhere else, edit that line.
@@ -315,8 +315,8 @@ little setup.
 8. QUICK TROUBLESHOOTING
 ------------------------------------------------------------------------
 
- Nothing lights up    PixLite at 169.254.25.250? Computer's network adapter
-                      on the same 169.254.x.x range? Old folder works?
+ Nothing lights up    PixLite at 192.168.50.101? Computer's network adapter
+                      on the same 192.168.50.x range? Old folder works?
  Too dark             Ambient on master; raise Floor/Base on base patterns.
  Strings outline      Accent effect with groups 6-8, or lower Strings knobs.
  A pattern is jumpy   Lower its Speed/Rate; raise Width/Tail on the bars
