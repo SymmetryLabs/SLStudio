@@ -131,6 +131,13 @@ public class LXLook extends LXModelComponent implements PolyBufferProvider {
     }
 
     @Override
+    protected void onModelChanged(heronarts.lx.model.LXModel model) {
+        for (LXChannel ch : this.mutableChannels) {
+            ch.setModel(model);
+        }
+    }
+
+    @Override
     public PolyBuffer getPolyBuffer() {
         return buffer.get();
     }

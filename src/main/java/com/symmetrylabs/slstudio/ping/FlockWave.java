@@ -472,12 +472,19 @@ public class FlockWave extends SLPattern<SLModel> {
                 if (kernel.vectorList != null) {
                     // The result array corresponds to just the vectors in the vector list.
                     IntStream.range(0, kernel.vectorList.size()).parallel().forEach(vi -> {
-                        colors[kernel.vectorList.get(vi).index] = pal.getColor(result[vi]);
+                        if (vi < result.length) {
+                            int ci = kernel.vectorList.get(vi).index;
+                            if (ci >= 0 && ci < colors.length) {
+                                colors[ci] = pal.getColor(result[vi]);
+                            }
+                        }
                     });
                 } else {
                     // The result array corresponds to all the points in the model.
                     model.getPoints().parallelStream().forEach(p -> {
-                        colors[p.index] = pal.getColor(result[p.index]);
+                        if (p.index >= 0 && p.index < colors.length && p.index < result.length) {
+                            colors[p.index] = pal.getColor(result[p.index]);
+                        }
                     });
                 }
             } else {

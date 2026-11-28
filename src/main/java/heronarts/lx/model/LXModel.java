@@ -23,6 +23,7 @@ package heronarts.lx.model;
 import heronarts.lx.transform.LXVector;
 
 import java.util.ArrayList;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -44,6 +45,9 @@ public class LXModel implements LXFixture {
 
     /** A copy of all the points, converted to LXVectors */
     public LXVector[] vectors = null;
+
+    /** Monotonically increasing counter, incremented whenever point geometry is updated in place. */
+    public volatile int geometryVersion = 0;
 
     private final List<LXPoint> pointList;
 
@@ -201,7 +205,7 @@ public class LXModel implements LXFixture {
         average();
     }
 
-    private final List<Listener> listeners = new ArrayList<Listener>();
+    private final List<Listener> listeners = new CopyOnWriteArrayList<Listener>();
 
     public final LXModel addListener(Listener listener) {
         if (listener == null) {
@@ -261,6 +265,7 @@ public class LXModel implements LXFixture {
         if (normalize) {
             normalize();
         }
+        refreshVectors();
         bang();
         return this;
     }
@@ -315,6 +320,35 @@ public class LXModel implements LXFixture {
 
     public List<LXPoint> getPoints() {
         return this.pointList;
+    }
+
+    /**
+     * Refreshes the LXVector copies of the points in this model so that they
+     * reflect the current point positions, and bumps the geometry version.
+     *
+     * @return this
+     */
+    public LXModel refreshVectors() {
+        if (this.vectors != null) {
+            if (this.vectors.length != this.points.length) {
+                this.vectors = new LXVector[this.points.length];
+                for (int i = 0; i < this.points.length; i++) {
+                    this.vectors[i] = new LXVector(this.points[i]);
+                }
+            } else {
+                for (int i = 0; i < this.points.length; i++) {
+                    LXPoint point = this.points[i];
+                    LXVector vector = this.vectors[i];
+                    if (vector.point != point) {
+                        this.vectors[i] = new LXVector(point);
+                    } else {
+                        vector.set(point.x, point.y, point.z);
+                    }
+                }
+            }
+        }
+        this.geometryVersion++;
+        return this;
     }
 
     public LXVector[] getVectorArray() {

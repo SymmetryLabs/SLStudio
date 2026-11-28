@@ -144,6 +144,7 @@ public class LXPalette extends LXModelComponent implements LXOscComponent {
         lx.addListener(new LX.Listener() {
             @Override
             public void modelChanged(LX lx, LXModel model) {
+                setModel(model);
                 computeMults(model);
             }
         });
@@ -177,7 +178,16 @@ public class LXPalette extends LXModelComponent implements LXOscComponent {
         return "Palette";
     }
 
+    @Override
+    protected void onModelChanged(LXModel model) {
+        computeMults(model);
+    }
+
     private void computeMults(LXModel model) {
+        if (model == null) {
+            this.xMult = this.yMult = this.zMult = this.rMult = 1;
+            return;
+        }
         this.xMult = (model.xRange == 0) ? 1 : (1 / model.xRange);
         this.yMult = (model.yRange == 0) ? 1 : (1 / model.yRange);
         this.zMult = (model.zRange == 0) ? 1 : (1 / model.zRange);

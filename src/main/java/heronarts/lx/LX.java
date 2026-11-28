@@ -46,6 +46,7 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -113,7 +114,7 @@ public class LX {
         public void modelChanged(LX lx, LXModel model);
     }
 
-    private final List<Listener> listeners = new ArrayList<Listener>();
+    private final List<Listener> listeners = new CopyOnWriteArrayList<Listener>();
 
     public interface ProjectListener {
 
@@ -136,34 +137,39 @@ public class LX {
     public final LXVersion version;
 
     /**
-     * The width of the grid, immutable.
+     * The width of the grid.
      */
-    public final int width;
+    public volatile int width;
 
     /**
-     * The height of the grid, immutable.
+     * The height of the grid.
      */
-    public final int height;
+    public volatile int height;
 
     /**
      * The midpoint of the x-space.
      */
-    public final float cx;
+    public volatile float cx;
 
     /**
      * This midpoint of the y-space.
      */
-    public final float cy;
+    public volatile float cy;
 
     /**
      * The pixel model.
      */
-    public final LXModel model;
+    public volatile LXModel model;
 
     /**
-     * The total number of pixels in the grid, immutable.
+     * The total number of pixels in the grid.
      */
-    public final int total;
+    public volatile int total;
+
+    /**
+     * Monotonically increasing counter, incremented on every model swap.
+     */
+    public volatile int modelVersion = 0;
 
     /**
      * The default palette.
@@ -238,7 +244,9 @@ public class LX {
                 this.width = this.height = 0;
             }
         }
-        model.normalize();
+        if (model != null) {
+            model.normalize();
+        }
         LX.initTimer.log("Model");
 
         // Color palette
@@ -281,8 +289,66 @@ public class LX {
     }
 
     public LX removeListener(Listener listener) {
-        this.listeners.add(listener);
+        this.listeners.remove(listener);
         return this;
+    }
+
+    /**
+     * Swaps the active model. The swap is enqueued to run on the engine thread,
+     * immediately before the channel loop, in both threaded and non-threaded modes.
+     *
+     * @param newModel New model, may not be null
+     */
+    public void setModel(LXModel newModel) {
+        setModel(newModel, null);
+    }
+
+    /**
+     * Swaps the active model, invoking the given hook on the engine thread inside
+     * the network output lock, atomically before the next network frame is sent.
+     *
+     * @param newModel New model, may not be null
+     * @param afterSwapOnEngineThread Optional hook run on the engine thread after the swap
+     */
+    public void setModel(LXModel newModel, Runnable afterSwapOnEngineThread) {
+        this.engine.addTask(() -> setModelImmediate(newModel, afterSwapOnEngineThread));
+    }
+
+    /**
+     * Immediately swaps the active model. Must be called on the engine thread
+     * (or before the engine has started).
+     *
+     * @param newModel New model, may not be null
+     * @param afterSwapHook Optional hook run inside the network output lock
+     */
+    public void setModelImmediate(LXModel newModel, Runnable afterSwapHook) {
+        if (newModel == null) {
+            throw new IllegalArgumentException("May not set null model");
+        }
+        synchronized (this.engine.networkOutputLock) {
+            synchronized (this.engine.buffer) {
+                this.model = newModel;
+                this.total = newModel.points.length;
+                this.cx = newModel.cx;
+                this.cy = newModel.cy;
+                if (newModel instanceof GridModel) {
+                    GridModel grid = (GridModel) newModel;
+                    this.width = grid.width;
+                    this.height = grid.height;
+                } else {
+                    this.width = this.height = 0;
+                }
+                newModel.normalize();
+                this.modelVersion++;
+                for (Listener listener : this.listeners) {
+                    listener.modelChanged(this, newModel);
+                }
+                this.engine.onModelChanged(newModel);
+                if (afterSwapHook != null) {
+                    afterSwapHook.run();
+                }
+            }
+        }
     }
 
     public LX addProjectListener(ProjectListener listener) {

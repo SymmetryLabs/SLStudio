@@ -137,7 +137,21 @@ public class LifePattern extends LXPattern {
     }
 
     @Override
+    protected void onModelChanged(heronarts.lx.model.LXModel model) {
+        this.state = new CellState[model.points.length];
+        this.newState = new CellState[model.points.length];
+        for (int i = 0; i < this.state.length; ++i) {
+            this.state[i] = CellState.DEAD;
+            this.newState[i] = CellState.DEAD;
+        }
+        this.spawn();
+    }
+
+    @Override
     public void run(double deltaMs) {
+        if (this.state.length != lx.total) {
+            return;
+        }
         if (this.lx.tempo.beat()) {
             if ((this.spawnCounter > 0) && (--this.spawnCounter == 0)) {
                 this.spawn();

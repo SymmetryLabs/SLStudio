@@ -131,7 +131,16 @@ public class ColorGradient extends LXEffect {
         this.hueMode.setOptions(new String[] { "Fixed", "Oscillate", "Cycle" });
     }
 
+    @Override
+    protected void onModelChanged(LXModel model) {
+        computeMults(model);
+    }
+
     private void computeMults(LXModel model) {
+        if (model == null) {
+            this.xMult = this.yMult = this.zMult = this.rMult = 1;
+            return;
+        }
         this.xMult = (model.xRange == 0) ? 1 : (1.0 / model.xRange);
         this.yMult = (model.yRange == 0) ? 1 : (1.0 / model.yRange);
         this.zMult = (model.zRange == 0) ? 1 : (1.0 / model.zRange);
@@ -190,6 +199,9 @@ public class ColorGradient extends LXEffect {
     public void run(double deltaMs, double amount) {
         float s = this.color.saturation.getValuef();
         for (LXVector v : getVectors()) {
+            if (v.index < 0 || v.index >= colors.length) {
+                continue;
+            }
             float h = (float) getHue(v.x, v.y, v.z);
             float b = LXColor.b(colors[v.index]);
             int overrideColor = lx.hsb(h, s, b);

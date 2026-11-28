@@ -79,6 +79,8 @@ public abstract class LXBus extends LXModelComponent implements LXOscComponent {
 
     private ModelMetrics warpedMetrics = new ModelMetrics();
 
+    protected int lastModelGeometryVersion = -1;
+
     LXBus(LX lx) {
         this(lx, null);
     }
@@ -90,6 +92,14 @@ public abstract class LXBus extends LXModelComponent implements LXOscComponent {
 
     @Override
     protected void onModelChanged(LXModel model) {
+        this.vectorArray = null;
+        this.vectorSource = null;
+        this.vectorList = null;
+        this.lastModelGeometryVersion = -1;
+        this.warpedMetrics.recompute(model.points);
+        for (LXWarp warp : this.mutableWarps) {
+            warp.setModel(model);
+        }
         for (LXEffect effect : this.mutableEffects) {
             effect.setModel(model);
         }

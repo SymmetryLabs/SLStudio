@@ -206,6 +206,7 @@ public class P3LX extends LX {
             // if this happens, worst side effect is the UI getting the last frame
             // from the copy buffer.
             this.engine.copyUIBuffer(this.buffer, UI_COLOR_SPACE);
+            this.colors = (int[]) this.buffer.getArray(UI_COLOR_SPACE);
             if (this.flags.showFramerate) {
                 frameRateStr =
                     "Engine: " + this.engine.frameRate() + " " +

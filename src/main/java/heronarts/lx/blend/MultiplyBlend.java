@@ -9,7 +9,8 @@ public class MultiplyBlend extends LXStaticBlend {
 
     @Deprecated
     public static void multiply(int[] base, int overlay, double alpha, int[] dest) {
-        for (int i = 0; i < dest.length; i++) {
+        int len = Math.min(dest.length, base.length);
+        for (int i = 0; i < len; i++) {
             dest[i] = Ops8.multiply(base[i], overlay, alpha);
         }
     }

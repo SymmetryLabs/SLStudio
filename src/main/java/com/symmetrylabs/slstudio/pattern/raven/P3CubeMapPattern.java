@@ -99,6 +99,11 @@ public abstract class P3CubeMapPattern extends SLPattern<SLModel> {
         allProjectionCache = null;
     }
 
+    @Override
+    protected void onModelChanged(heronarts.lx.model.LXModel model) {
+        invalidateProjectionCache();
+    }
+
     private synchronized void ensureProjectionCache() {
         int inputPointCount = kernelSize.getValuei() * kernelSize.getValuei();
 
@@ -164,9 +169,13 @@ public abstract class P3CubeMapPattern extends SLPattern<SLModel> {
     }
 
     private void projectToLeds(final int[][] cache, final LXPoint[] points) {
-        for (int i = 0; i < cache.length; i++) {
+        int n = Math.min(cache.length, points.length);
+        for (int i = 0; i < n; i++) {
             final int[] kernel = cache[i];
             final LXPoint pt = points[i];
+            if (pt.index < 0 || pt.index >= colors.length) {
+                continue;
+            }
 
             int count = 0;
             int aSum = 0;

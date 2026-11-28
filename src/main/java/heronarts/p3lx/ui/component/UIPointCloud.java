@@ -41,7 +41,7 @@ public class UIPointCloud extends UI3dComponent {
 
     protected final P3LX lx;
 
-    protected final LXModel model;
+    protected LXModel model;
 
     /**
      * Weight of points
@@ -111,13 +111,21 @@ public class UIPointCloud extends UI3dComponent {
 
     @Override
     protected void onDraw(UI ui, PGraphics pg) {
+        if (this.model != this.lx.model) {
+            this.model = this.lx.model;
+        }
+        if (this.model == null) {
+            return;
+        }
         int[] colors = this.lx.getColors();
         pg.noFill();
         pg.strokeWeight(this.pointSize);
         pg.beginShape(PConstants.POINTS);
         for (LXPoint p : this.model.points) {
-            pg.stroke(colors[p.index]);
-            pg.vertex(p.x, p.y, p.z);
+            if (p.index >= 0 && p.index < colors.length) {
+                pg.stroke(colors[p.index]);
+                pg.vertex(p.x, p.y, p.z);
+            }
         }
         pg.endShape();
         pg.strokeWeight(1);

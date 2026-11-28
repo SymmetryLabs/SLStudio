@@ -327,7 +327,10 @@ public class LXEngine extends LXComponent implements LXOscComponent, LXModulatio
     }
 
     private final PolyBuffer black;  // always black, read-only
-    private final EngineBuffer buffer;  // destination buffers for final output
+    final EngineBuffer buffer;  // destination buffers for final output
+
+    /** Lock guarding model swaps against concurrent network output sends. */
+    public final Object networkOutputLock = new Object();
 
     public final BooleanParameter isMultithreaded = (BooleanParameter) new BooleanParameter("Threaded", false)
         .setDescription("Whether the engine and UI are on separate threads")
@@ -1048,6 +1051,18 @@ public class LXEngine extends LXComponent implements LXOscComponent, LXModulatio
         }
     }
 
+    /**
+     * Propagates a new model to the palette, master channel, and all looks.
+     * Called on the engine thread by LX.setModelImmediate().
+     */
+    void onModelChanged(heronarts.lx.model.LXModel newModel) {
+        this.lx.palette.setModel(newModel);
+        this.masterChannel.setModel(newModel);
+        for (LXLook look : this.mutableLooks) {
+            look.setModel(newModel);
+        }
+    }
+
     void blendLooks(double deltaMs, long channelStart, PolyBuffer.Space space) {
         BlendTarget main = new BlendTarget(buffer.main.render);
         BlendTarget cue = new BlendTarget(buffer.cue.render);
@@ -1078,7 +1093,9 @@ public class LXEngine extends LXComponent implements LXOscComponent, LXModulatio
         if (lx.palette.cue.isOn()) {
             int[] colors = (int[]) buffer.cue.render.getArray(SRGB8);
             for (LXPoint p : this.lx.model.points) {
-                colors[p.index] = lx.palette.getColor(p);
+                if (p.index >= 0 && p.index < colors.length) {
+                    colors[p.index] = lx.palette.getColor(p);
+                }
             }
             buffer.cue.render.markModified(SRGB8);
             cueOn = true;
@@ -1110,7 +1127,9 @@ public class LXEngine extends LXComponent implements LXOscComponent, LXModulatio
             // Otherwise do it ourself here
             long outputStart = System.nanoTime();
             LXEngine.this.artNet.sendOutput();
-            output.send(buffer.main.render);
+            synchronized (LXEngine.this.networkOutputLock) {
+                output.send(buffer.main.render);
+            }
             long outputEnd = System.nanoTime();
             this.timer.outputNanos = outputEnd - outputStart;
             this.timer.runNanos = outputEnd - runStart;
@@ -1199,16 +1218,18 @@ public class LXEngine extends LXComponent implements LXOscComponent, LXModulatio
                 LXEngine.this.artNet.sendOutput();
 
                 if (output.enabled.isOn()) {
-                    // Copy from the double-buffer into our local storage and send from here
-                    long copyStart = System.nanoTime();
-                    synchronized (buffer) {
-                        networkBuffer.copyFrom(buffer.main.frozen, colorSpace.getEnum());
-                    }
-                    long copyEnd = System.nanoTime();
-                    this.timer.copyNanos = copyEnd- copyStart;
+                    synchronized (LXEngine.this.networkOutputLock) {
+                        // Copy from the double-buffer into our local storage and send from here
+                        long copyStart = System.nanoTime();
+                        synchronized (buffer) {
+                            networkBuffer.copyFrom(buffer.main.frozen, colorSpace.getEnum());
+                        }
+                        long copyEnd = System.nanoTime();
+                        this.timer.copyNanos = copyEnd- copyStart;
 
-                    output.send(networkBuffer);
-                    this.timer.sendNanos = System.nanoTime() - copyEnd;
+                        output.send(networkBuffer);
+                        this.timer.sendNanos = System.nanoTime() - copyEnd;
+                    }
                 }
 
                 // Compute network framerate

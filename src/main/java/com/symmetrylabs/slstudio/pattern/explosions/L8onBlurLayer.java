@@ -8,7 +8,7 @@ import heronarts.lx.parameter.BoundedParameter;
 
 public class L8onBlurLayer extends LXLayer {
     public final BoundedParameter amount;
-    private final int[] blurBuffer;
+    private int[] blurBuffer;
 
     public L8onBlurLayer(LX lx, LXDeviceComponent pattern) {
         this(lx, pattern, new BoundedParameter("BLUR", 0));
@@ -25,6 +25,9 @@ public class L8onBlurLayer extends LXLayer {
     }
 
     public void run(double deltaMs) {
+        if (this.blurBuffer.length != this.colors.length) {
+            this.blurBuffer = new int[this.colors.length];
+        }
         float blurf = this.amount.getValuef();
         if (blurf > 0) {
             blurf = 1 - (1 - blurf) * (1 - blurf) * (1 - blurf);

@@ -240,6 +240,9 @@ public class SoundParticles extends LXPattern {
             //for (LXPoint p : model.points) {
             int i = 0;
             for (LXVector p : spinProjection) {
+                if (i >= randomFloats.length) {
+                    break;
+                }
                 float randomX = randomFloats[i];
                 //float randomY = randctr(20);
                 //float randomZ = randctr(20);
@@ -263,6 +266,15 @@ public class SoundParticles extends LXPattern {
             }
             position.sub(modDist);
         }
+    }
+
+    @Override
+    protected void onModelChanged(heronarts.lx.model.LXModel model) {
+        float[] resized = new float[model.points.length];
+        for (int i = 0; i < resized.length; i++) {
+            resized[i] = (i < randomFloats.length) ? randomFloats[i] : (float) randomGaussian() * 10;
+        }
+        randomFloats = resized;
     }
 
     public SoundParticles(LX lx) {

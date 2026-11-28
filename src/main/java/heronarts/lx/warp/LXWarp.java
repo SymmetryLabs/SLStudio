@@ -96,6 +96,14 @@ public abstract class LXWarp extends LXModelComponent implements LXComponent.Ren
         setParent(bus);
     }
 
+    @Override
+    protected void onModelChanged(heronarts.lx.model.LXModel model) {
+        this.inputSource = null;
+        this.inputVectors = null;
+        this.outputVectors = null;
+        this.inputVectorsChanged = true;
+    }
+
     protected /* abstract */ void onEnable() { }
 
     protected /* abstract */ void onDisable() { }

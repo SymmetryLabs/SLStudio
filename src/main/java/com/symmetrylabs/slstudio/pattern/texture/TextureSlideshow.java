@@ -37,7 +37,7 @@ public abstract class TextureSlideshow extends SLPattern<SLModel> {
 
     private int imageIndex = 0;
     private final BufferedImage[] images;
-    private final int[][] imageLayers;
+    private int[][] imageLayers;
 
     private UpdateThread updateThread;
 
@@ -95,6 +95,12 @@ public abstract class TextureSlideshow extends SLPattern<SLModel> {
         offsetY.addListener(updateRastersListener);
         enableInterp.addListener(updateRastersListener);
 
+        triggerUpdate();
+    }
+
+    @Override
+    protected void onModelChanged(heronarts.lx.model.LXModel model) {
+        imageLayers = new int[images.length][model.points.length];
         triggerUpdate();
     }
 
@@ -184,8 +190,11 @@ public abstract class TextureSlideshow extends SLPattern<SLModel> {
 
             final BufferedImage imageFinal = image;
             getVectorList().parallelStream().forEach(p -> {
-                double px = (p.x - model.xMin) / model.xRange;
-                double py = (p.y - model.yMin) / model.yRange;
+                if (p.index < 0 || p.index >= layer.length) {
+                    return;
+                }
+                double px = (model.xRange != 0) ? (p.x - model.xMin) / model.xRange : 0.5;
+                double py = (model.yRange != 0) ? (p.y - model.yMin) / model.yRange : 0.5;
 
                 layer[p.index] = bilinearInterp(imageFinal, px, py);
             });
@@ -205,8 +214,15 @@ public abstract class TextureSlideshow extends SLPattern<SLModel> {
         int image2Index = (imageIndex + 1) % images.length;
 
         getVectorList().parallelStream().forEach(p -> {
-            int c1 = imageLayers[image1Index][p.index];
-            int c2 = imageLayers[image2Index][p.index];
+            if (p.index < 0 || p.index >= colors.length) {
+                return;
+            }
+            int[][] layers = imageLayers;
+            if (p.index >= layers[image1Index].length || p.index >= layers[image2Index].length) {
+                return;
+            }
+            int c1 = layers[image1Index][p.index];
+            int c2 = layers[image2Index][p.index];
 
             colors[p.index] = c1 == c2 ? c1 : LXColor.lerp(c1, c2, lerpValue);
         });

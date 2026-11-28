@@ -34,13 +34,15 @@ public class LXStaticBlend extends LXBlend {
     }
 
     protected void blend8(int[] base, int[] overlay, double alpha, int[] dest) {
-        for (int i = 0; i < dest.length; i++) {
+        int len = Math.min(dest.length, Math.min(base.length, overlay.length));
+        for (int i = 0; i < len; i++) {
             dest[i] = blend8.apply(base[i], overlay[i], alpha);
         }
     }
 
     protected void blend16(long[] base, long[] overlay, double alpha, long[] dest) {
-        for (int i = 0; i < dest.length; i++) {
+        int len = Math.min(dest.length, Math.min(base.length, overlay.length));
+        for (int i = 0; i < len; i++) {
             dest[i] = blend16.apply(base[i], overlay[i], alpha);
         }
     }

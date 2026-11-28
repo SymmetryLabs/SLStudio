@@ -222,7 +222,8 @@ public abstract class LXOutput extends LXComponent {
                     if (space == RGB16) {
                         long[] srcLongs = (long[]) src.getArray(RGB16);
                         long[] outLongs = (long[]) buffer.getArray(RGB16);
-                        for (int i = 0; i < srcLongs.length; ++i) {
+                        int len = Math.min(srcLongs.length, outLongs.length);
+                        for (int i = 0; i < len; ++i) {
                             double factor = lum * FastMath.pow(Ops16.level(srcLongs[i]), gamma);
                             outLongs[i] = Ops16.multiply(srcLongs[i], factor);
                         }
@@ -230,7 +231,8 @@ public abstract class LXOutput extends LXComponent {
                     } else {
                         int[] srcInts = (int[]) src.getArray(RGB8);
                         int[] outInts = (int[]) buffer.getArray(RGB8);
-                        for (int i = 0; i < srcInts.length; ++i) {
+                        int len = Math.min(srcInts.length, outInts.length);
+                        for (int i = 0; i < len; ++i) {
                             double factor = lum * FastMath.pow(Ops8.level(srcInts[i]), gamma);
                             outInts[i] = Ops8.multiply(srcInts[i], factor);
                         }

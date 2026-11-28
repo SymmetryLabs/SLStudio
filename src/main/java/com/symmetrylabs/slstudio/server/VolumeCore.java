@@ -85,6 +85,9 @@ public abstract class VolumeCore implements ApplicationState.Provider {
         this.showName = showName;
         show = ShowRegistry.getShow(showName);
 
+        // Point IDs must be rebuilt from 0 for each new LX instance, so that
+        // point indices are contiguous in [0, model.size) and can index color buffers.
+        LXPoint.resetIdCounter();
         LXModel model = show.buildModel();
         if (model.modelId == null || !model.modelId.equals(showName)) {
             throw new IllegalStateException("model for show %s has incorrect model ID: expecting " + showName + " but got " + model.modelId);

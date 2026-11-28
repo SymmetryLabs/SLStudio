@@ -26,7 +26,20 @@ public class BoxBlur extends SLEffect {
         radiusForCurrentKernel = -Float.MAX_VALUE;
     }
 
+    @Override
+    protected void onModelChanged(heronarts.lx.model.LXModel model) {
+        // Force kernel rebuild on next run()
+        radiusForCurrentKernel = -Float.MAX_VALUE;
+    }
+
     private void initKernels() {
+        if (model.size == 0) {
+            indexes = new int[0];
+            neighbors = new int[0][0];
+            maxNeighbors = 0;
+            radiusForCurrentKernel = radiusParam.getValuef();
+            return;
+        }
         final FixedWidthOctree<LXVector> octree = new FixedWidthOctree<>(
             model.cx, model.cy, model.cz, 2 * model.rMax,
             /* use the log-base-8 of the number of points we have as the
@@ -90,6 +103,7 @@ public class BoxBlur extends SLEffect {
                     int index = indexes[gid];
                     int N = 0;
                     for (int i = 0; i < maxNeighbors && neighbors[gid][i] != -1; i++) {
+                        if (neighbors[gid][i] >= c.length) break;
                         int nc = c[neighbors[gid][i]];
                         r += Ops8.red(nc);
                         g += Ops8.green(nc);
@@ -101,7 +115,9 @@ public class BoxBlur extends SLEffect {
                     g /= N;
                     b /= N;
                     a /= N;
-                    res[index] = Ops8.rgba(r, g, b, a);
+                    if (index < res.length) {
+                        res[index] = Ops8.rgba(r, g, b, a);
+                    }
                 });
 
                 for (int i = 0; i < c.length; i++) {
@@ -121,6 +137,7 @@ public class BoxBlur extends SLEffect {
                     int index = indexes[gid];
                     int N = 0;
                     for (int i = 0; i < maxNeighbors && neighbors[gid][i] != -1; i++) {
+                        if (neighbors[gid][i] >= c.length) break;
                         long nc = c[neighbors[gid][i]];
                         r += Ops16.red(nc);
                         g += Ops16.green(nc);
@@ -132,7 +149,9 @@ public class BoxBlur extends SLEffect {
                     g /= N;
                     b /= N;
                     a /= N;
-                    res[index] = Ops16.rgba((int) r, (int) g, (int) b, (int) a);
+                    if (index < res.length) {
+                        res[index] = Ops16.rgba((int) r, (int) g, (int) b, (int) a);
+                    }
                 });
 
                 for (int i = 0; i < c.length; i++) {

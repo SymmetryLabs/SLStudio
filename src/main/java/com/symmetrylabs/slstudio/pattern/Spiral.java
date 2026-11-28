@@ -83,7 +83,7 @@ public class Spiral extends LXPattern {
 
 class BlurLayer extends LXLayer {
     final CompoundParameter amount;
-    private final int[] blurBuffer;
+    private int[] blurBuffer;
 
     BlurLayer(LX lx, LXPattern pattern, CompoundParameter amount) {
         super(lx, pattern);
@@ -96,6 +96,9 @@ class BlurLayer extends LXLayer {
     }
 
     public void run(double deltaMs) {
+        if (blurBuffer.length != colors.length) {
+            blurBuffer = new int[colors.length];
+        }
         float blurf = amount.getValuef();
         if (blurf > 0) {
             blurf = 1 - (1 - blurf) * (1 - blurf) * (1 - blurf);

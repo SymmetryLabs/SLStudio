@@ -125,7 +125,10 @@ public class ArtNetDmxDatagram extends LXDatagram {
         int pixelIdx = 0;
         int bytesPerPixel = rgbw ? 4 : 3;
         for (int index : pointIndices) {
-            int colorValue = (index >= 0) ? colors[index] : unmappedC;
+            if (i + bytesPerPixel > buffer.length) {
+                break;
+            }
+            int colorValue = (index >= 0 && index < colors.length) ? colors[index] : unmappedC;
 
             int gammaExpanded = GammaExpander.getExpandedColor(colorValue);
             int r = Ops8.red(gammaExpanded);

@@ -21,10 +21,19 @@ public class PolyBuffer implements PolyBufferProvider {
     private LX lx = null;
     private Map<Space, Buffer> buffers = new EnumMap<>(Space.class);
     private Set<Space> freshSpaces = EnumSet.noneOf(Space.class);
+    private int lastModelVersion;
     private static int conversionCount = 0;
 
     public PolyBuffer(LX lx) {
         this.lx = lx;
+        this.lastModelVersion = (lx != null) ? lx.modelVersion : 0;
+    }
+
+    private void checkModelVersion() {
+        if (lx != null && this.lastModelVersion != lx.modelVersion) {
+            this.freshSpaces.clear();
+            this.lastModelVersion = lx.modelVersion;
+        }
     }
 
     public PolyBuffer getPolyBuffer() {
@@ -32,6 +41,7 @@ public class PolyBuffer implements PolyBufferProvider {
     }
 
     public Buffer getBuffer(Space space) {
+        checkModelVersion();
         updateBuffer(space);
         return buffers.get(space);
     }
@@ -41,12 +51,14 @@ public class PolyBuffer implements PolyBufferProvider {
     }
 
     public void markModified(Space space) {
+        checkModelVersion();
         assert buffers.get(space) != null;
         freshSpaces = EnumSet.of(space);
     }
 
     /** Returns the most expressive color space whose buffer contains fresh data. */
     public Space getBestFreshSpace() {
+        checkModelVersion();
         if (isFresh(Space.RGB16)) return Space.RGB16;
         if (isFresh(Space.SRGB8)) return Space.SRGB8;
         if (isFresh(Space.RGB8)) return Space.RGB8;
@@ -56,6 +68,7 @@ public class PolyBuffer implements PolyBufferProvider {
     }
 
     public boolean isFresh(Space space) {
+        checkModelVersion();
         return freshSpaces.contains(space);
     }
 
@@ -72,6 +85,7 @@ public class PolyBuffer implements PolyBufferProvider {
     }
 
     protected void updateBuffer(Space space) {
+        checkModelVersion();
         if (!isFresh(space)) {
             if (buffers.get(space) == null) {
                 buffers.put(space, createBuffer(space));
@@ -111,15 +125,18 @@ public class PolyBuffer implements PolyBufferProvider {
     }
 
     public void copyFrom(PolyBufferProvider src, Space space) {
+        checkModelVersion();
         if (src != this) {
             Object srcArray = src.getPolyBuffer().getArray(space);
             Object destArray = getArray(space);
-            System.arraycopy(srcArray, 0, destArray, 0, Array.getLength(destArray));
+            int len = Math.min(Array.getLength(srcArray), Array.getLength(destArray));
+            System.arraycopy(srcArray, 0, destArray, 0, len);
             markModified(space);
         }
     }
 
     public void setZero() {
+        checkModelVersion();
         for (Space bufSpace : buffers.keySet()) {
             Buffer buf = buffers.get(bufSpace);
             if (bufSpace == Space.RGB8 || bufSpace == Space.SRGB8) {
@@ -136,6 +153,7 @@ public class PolyBuffer implements PolyBufferProvider {
     }
 
     public void fill(Space space, long value) {
+        checkModelVersion();
         long[] destArray = (long[]) getArray(space);
         Arrays.fill(destArray, value);
         markModified(space);

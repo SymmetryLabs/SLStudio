@@ -9,7 +9,8 @@ public class ScreenBlend extends LXStaticBlend {
 
     @Deprecated
     public static void screen(int[] base, int overlay[], double alpha, int[] dest) {
-        for (int i = 0; i < dest.length; i++) {
+        int len = Math.min(dest.length, Math.min(base.length, overlay.length));
+        for (int i = 0; i < len; i++) {
             dest[i] = Ops8.screen(base[i], overlay[i], alpha);
         }
     }

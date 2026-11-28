@@ -109,6 +109,17 @@ public abstract class ParticlePattern extends SLPattern<SLModel> implements Mark
     }
 
     @Override
+    protected void onModelChanged(heronarts.lx.model.LXModel model) {
+        for (ParticleGroup pg : particleGroups) {
+            if (pg.layer.length != model.points.length) {
+                pg.layer = new float[model.points.length];
+            } else {
+                java.util.Arrays.fill(pg.layer, 0);
+            }
+        }
+    }
+
+    @Override
     protected void createParameters() {
         super.createParameters();
 
@@ -279,9 +290,14 @@ public abstract class ParticlePattern extends SLPattern<SLModel> implements Mark
         });
 
         points.parallelStream().forEach(point -> {
+            if (point.index < 0 || point.index >= layer.length) {
+                return;
+            }
             float s = 0;
             for (ParticleGroup pg : particleGroups) {
-                s += pg.layer[point.index];
+                if (point.index < pg.layer.length) {
+                    s += pg.layer[point.index];
+                }
             }
 
             layer[point.index] = getPaletteColor(s);
@@ -317,7 +333,9 @@ public abstract class ParticlePattern extends SLPattern<SLModel> implements Mark
 
             particle.contact += b;
 
-            particleLayer[p.index] += b;
+            if (p.index >= 0 && p.index < particleLayer.length) {
+                particleLayer[p.index] += b;
+            }
         }
 
         if (!nearbyPoints.isEmpty()) {
@@ -332,7 +350,7 @@ public abstract class ParticlePattern extends SLPattern<SLModel> implements Mark
 
     private static class ParticleGroup {
         public final List<Particle> particles = new CopyOnWriteArrayList<>();
-        public final float[] layer;
+        public float[] layer;
 
         public ParticleGroup(int pointCount) {
             layer = new float[pointCount];

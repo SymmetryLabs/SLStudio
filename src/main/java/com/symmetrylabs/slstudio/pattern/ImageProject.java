@@ -46,8 +46,8 @@ public class ImageProject extends SLPattern<SLModel> {
     private final BooleanParameter flipI = new BooleanParameter("flipi", false);
     private final BooleanParameter flipJ = new BooleanParameter("flipj", false);
 
-    private final float pointu[];
-    private final float pointv[];
+    private float pointu[];
+    private float pointv[];
     boolean cacheok = false;
 
     private BufferedImage image = null;
@@ -93,6 +93,13 @@ public class ImageProject extends SLPattern<SLModel> {
     public void onVectorsChanged() {
         super.onVectorsChanged();
         project();
+    }
+
+    @Override
+    protected void onModelChanged(heronarts.lx.model.LXModel model) {
+        pointu = new float[model.size];
+        pointv = new float[model.size];
+        cacheok = false;
     }
 
     private void project() {

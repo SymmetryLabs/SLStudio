@@ -20,31 +20,30 @@
 
 package heronarts.lx;
 
-import heronarts.lx.model.LXModel;
 
 public class ModelBuffer implements Buffer, LXBuffer {
 
+    private final LX lx;
     private int[] array;
+    private int lastModelVersion = -1;
 
     public ModelBuffer(LX lx) {
-        initArray(lx.model);
-
-        lx.addListener(new LX.Listener() {
-            @Override
-            public void modelChanged(LX lx, LXModel model) {
-                initArray(model);
-            }
-        });
-    }
-
-    private void initArray(LXModel model) {
-        this.array = new int[model.size];
-        for (int i = 0; i < this.array.length; ++i) {
-            this.array[i] = 0;
-        }
+        this.lx = lx;
+        this.array = new int[(lx.model != null) ? lx.model.size : 0];
+        this.lastModelVersion = lx.modelVersion;
     }
 
     public int[] getArray() {
+        int mv = lx.modelVersion;
+        int targetSize = (lx.model != null) ? lx.model.size : 0;
+        if (this.lastModelVersion != mv || this.array.length != targetSize) {
+            if (this.array.length != targetSize) {
+                this.array = new int[targetSize];
+            } else {
+                java.util.Arrays.fill(this.array, 0);
+            }
+            this.lastModelVersion = mv;
+        }
         return this.array;
     }
 

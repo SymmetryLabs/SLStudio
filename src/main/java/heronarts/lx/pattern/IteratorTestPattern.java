@@ -51,7 +51,13 @@ public class IteratorTestPattern extends LXPattern {
 
     @Override
     public void run(double deltaMs) {
-        int active = (int) Math.floor(this.index.getValue());
+        if (colors.length == 0) {
+            return;
+        }
+        int active = ((int) Math.floor(this.index.getValue())) % colors.length;
+        if (active < 0) {
+            active += colors.length;
+        }
         for (int i = 0; i < colors.length; ++i) {
             this.colors[i] = (i == active) ? 0xFFFFFFFF : 0xFF000000;
         }

@@ -46,6 +46,11 @@ public class MidiTrigger extends MidiPolyphonicExpressionEffect {
     protected float radius;
     protected boolean needReset;
 
+    @Override
+    protected void onModelChanged(heronarts.lx.model.LXModel model) {
+        amplitudes = new float[model.points.length];
+    }
+
     public MidiTrigger(LX lx) {
         super(lx);
         pitchLoParam.setFormatter(MusicUtils.MIDI_PITCH_FORMATTER);

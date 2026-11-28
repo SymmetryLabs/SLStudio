@@ -43,6 +43,9 @@ public class StripBounce extends SLPattern<StripsModel<Strip>> {
     }
 
     public void run(double deltaMs) {
+        if (model.points.length == 0) {
+            return;
+        }
         float[] bright = new float[model.points.length];
 
         for (Strip strip : model.getStrips()) {
@@ -53,6 +56,9 @@ public class StripBounce extends SLPattern<StripsModel<Strip>> {
 
                 boolean on = avgdist < size.getValuef();
                 for (LXPoint p : strip.points) {
+                    if (p.index < 0 || p.index >= bright.length || p.index >= colors.length) {
+                        continue;
+                    }
                     if (on && br > bright[p.index]) {
                         colors[p.index] = lx.hsb(hv, sat[i].getValuef(), br);
                         bright[p.index] = br;

@@ -48,10 +48,10 @@ import heronarts.p3lx.ui.UI;
 public class UIGLPointCloud extends UIPointCloud {
 
     private PShader shader;
-    private final FloatBuffer vertexData;
+    private FloatBuffer vertexData;
     private final int vertexBufferObjectName;
 
-    private final FloatBuffer colorData;
+    private FloatBuffer colorData;
     private final int colorBufferObjectName;
 
     private int vertexLocation = -1;
@@ -62,6 +62,10 @@ public class UIGLPointCloud extends UIPointCloud {
     private static final float[] NO_ATTENUATION = { 1, 0, 0 };
 
     private boolean updateVertexPositions = false;
+
+    private int allocatedPointCount;
+    private volatile boolean pendingModelSwap = false;
+    private final LXModel.Listener modelListener;
 
     /**
      * Point cloud for everything in the LX instance
@@ -81,21 +85,32 @@ public class UIGLPointCloud extends UIPointCloud {
     public UIGLPointCloud(P3LX lx, LXModel model) {
         super(lx, model);
 
-        model.addListener(new LXModel.Listener() {
+        this.modelListener = new LXModel.Listener() {
             @Override
             public void onModelUpdated(LXModel model) {
                 // If the model has been updated, then the next rendering pass needs
                 // to update the vertex position data.
                 updateVertexPositions();
             }
+        };
+        model.addListener(this.modelListener);
+
+        lx.addListener(new heronarts.lx.LX.Listener() {
+            @Override
+            public void modelChanged(heronarts.lx.LX lx, LXModel newModel) {
+                pendingModelSwap = true;
+            }
         });
 
         // Load shader
         loadShader();
 
+        this.allocatedPointCount = model.size;
+        int capacity = Math.max(1, model.size);
+
         // Create a buffer for vertex data
         this.vertexData = ByteBuffer
-            .allocateDirect(model.size * 3 * Float.SIZE/8)
+            .allocateDirect(capacity * 3 * Float.SIZE/8)
             .order(ByteOrder.nativeOrder())
             .asFloatBuffer();
 
@@ -111,13 +126,13 @@ public class UIGLPointCloud extends UIPointCloud {
 
         // Create a buffer for color data
         this.colorData = ByteBuffer
-            .allocateDirect(model.size * 4 * Float.SIZE/8)
+            .allocateDirect(capacity * 4 * Float.SIZE/8)
             .order(ByteOrder.nativeOrder())
             .asFloatBuffer();
 
         // Put all the points into the buffer
         this.colorData.rewind();
-        for (int i = 0; i < model.points.length; ++i) {
+        for (int i = 0; i < capacity; ++i) {
             // Each point has 4 floats, RGBA
             this.colorData.put(0f);
             this.colorData.put(0f);
@@ -137,7 +152,9 @@ public class UIGLPointCloud extends UIPointCloud {
         this.vertexBufferObjectName = resultBuffer.get(0); // Grab our buffer name
         this.colorBufferObjectName = resultBuffer.get(1);
         pgl.bindBuffer(PGL.ARRAY_BUFFER, this.vertexBufferObjectName);
-        pgl.bufferData(PGL.ARRAY_BUFFER, this.model.size * 3 * Float.SIZE/8, this.vertexData, PGL.STATIC_DRAW);
+        if (model.size > 0) {
+            pgl.bufferData(PGL.ARRAY_BUFFER, model.size * 3 * Float.SIZE/8, this.vertexData, PGL.STATIC_DRAW);
+        }
         pgl.bindBuffer(PGL.ARRAY_BUFFER, 0);
 
         this.lx.applet.endPGL();
@@ -177,12 +194,59 @@ public class UIGLPointCloud extends UIPointCloud {
 
     @Override
     protected void onDraw(UI ui, PGraphics pg) {
+        if (this.pendingModelSwap || this.model != this.lx.model) {
+            if (this.model != null) {
+                this.model.removeListener(this.modelListener);
+            }
+            this.model = this.lx.model;
+            if (this.model != null) {
+                this.model.addListener(this.modelListener);
+            }
+            this.pendingModelSwap = false;
+            this.updateVertexPositions = true;
+
+            int newSize = (this.model != null) ? this.model.size : 0;
+            if (newSize != this.allocatedPointCount) {
+                int capacity = Math.max(1, newSize);
+                this.vertexData = ByteBuffer
+                    .allocateDirect(capacity * 3 * Float.SIZE/8)
+                    .order(ByteOrder.nativeOrder())
+                    .asFloatBuffer();
+                this.colorData = ByteBuffer
+                    .allocateDirect(capacity * 4 * Float.SIZE/8)
+                    .order(ByteOrder.nativeOrder())
+                    .asFloatBuffer();
+                this.vertexData.rewind();
+                if (this.model != null) {
+                    for (LXPoint point : this.model.points) {
+                        this.vertexData.put(point.x);
+                        this.vertexData.put(point.y);
+                        this.vertexData.put(point.z);
+                    }
+                }
+                this.vertexData.position(0);
+                this.colorData.rewind();
+                for (int i = 0; i < capacity; ++i) {
+                    this.colorData.put(0f);
+                    this.colorData.put(0f);
+                    this.colorData.put(0f);
+                    this.colorData.put(1f);
+                }
+                this.colorData.position(0);
+                this.allocatedPointCount = newSize;
+            }
+        }
+
+        if (this.model == null || this.model.size == 0) {
+            return;
+        }
+
         int[] colors = this.lx.getColors();
 
         // Put our new colors in the VBO
         int i = 0;
         for (LXPoint p : this.model.points) {
-            int c = colors[p.index];
+            int c = (p.index >= 0 && p.index < colors.length) ? colors[p.index] : 0;
             this.colorData.put(4*i + 0, (0xff & (c >> 16)) / 255f); // R
             this.colorData.put(4*i + 1, (0xff & (c >> 8)) / 255f);  // G
             this.colorData.put(4*i + 2, (0xff & (c)) / 255f);       // B

@@ -475,6 +475,16 @@ public class LXChannel extends LXBus implements LXComponent.Renamable, PolyBuffe
         for (LXPattern pattern : this.mutablePatterns) {
             pattern.setModel(model);
         }
+        for (List<LXEffect> list : this.patternEffects.values()) {
+            for (LXEffect e : list) {
+                e.setModel(model);
+            }
+        }
+        for (List<LXWarp> list : this.patternWarps.values()) {
+            for (LXWarp w : list) {
+                w.setModel(model);
+            }
+        }
     }
 
     public final void addListener(Listener listener) {
@@ -994,10 +1004,16 @@ public class LXChannel extends LXBus implements LXComponent.Renamable, PolyBuffe
         // Run modulators and components
         super.loop(deltaMs);
 
+        // Detect in-place geometry updates so spatial warps/patterns refresh
+        boolean geometryChanged = (model != null && model.geometryVersion != this.lastModelGeometryVersion);
+        if (geometryChanged) {
+            this.lastModelGeometryVersion = model.geometryVersion;
+        }
+
         // Apply channel warps
         LXWarp nextInputSource = null;
         LXVector[] nextInputVectors = model.getVectorArray();
-        boolean nextInputChanged = false;
+        boolean nextInputChanged = geometryChanged;
         for (LXWarp warp : warps) {
             if (warp.isEnabled()) {
                 warp.setInputVectors(nextInputSource, nextInputVectors, nextInputChanged);

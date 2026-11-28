@@ -9,7 +9,8 @@ public class NormalBlend extends LXStaticBlend {
 
     @Deprecated
     public static void lerp(int[] base, int overlay[], double alpha, int[] dest) {
-        for (int i = 0; i < dest.length; i++) {
+        int len = Math.min(dest.length, Math.min(base.length, overlay.length));
+        for (int i = 0; i < len; i++) {
             dest[i] = Ops8.blend(base[i], overlay[i], alpha);
         }
     }
