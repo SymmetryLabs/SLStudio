@@ -3,8 +3,8 @@ FLOW / SL STUDIO - FIELD GUIDE
 Everything added in November 2026, how to set it up, and how to use it.
 Written to be read offline in the alley.
 
-Branch: flow-show (has everything). ftwayne has everything except the audio
-features.
+Branch: flow-show has everything. (ftwayne is older: it has the new
+patterns and effects but not the audio features, recorder, cues or mixer scroll.)
 
 
 ------------------------------------------------------------------------
