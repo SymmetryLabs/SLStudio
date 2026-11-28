@@ -26,6 +26,7 @@
 
 package heronarts.p3lx.ui.component;
 
+import heronarts.lx.LXLoopTask;
 import heronarts.lx.parameter.DiscreteParameter;
 import heronarts.lx.parameter.LXParameter;
 import heronarts.lx.parameter.LXParameterListener;
@@ -62,6 +63,14 @@ public class UIDropMenu extends UI2dComponent implements UIFocus, UIControlTarge
         this.closedY = y;
         this.closedHeight = h;
         setParameter(parameter);
+        addLoopTask(new LXLoopTask() {
+            @Override
+            public void loop(double deltaMs) {
+                if (expanded) {
+                    redraw();
+                }
+            }
+        });
     }
 
     @Override
@@ -216,7 +225,7 @@ public class UIDropMenu extends UI2dComponent implements UIFocus, UIControlTarge
         } else {
             int selected = this.getSelectedIndex(y);
             if (selected >= 0) {
-                this.parameter.setValue(highlight);
+                this.parameter.setValue(selected);
             }
             toggleExpanded();
         }
