@@ -31,6 +31,14 @@ import com.symmetrylabs.slstudio.logging.CrashLog;
 import com.symmetrylabs.slstudio.logging.FreezeDetector;
 import com.symmetrylabs.slstudio.sync.NetworkSyncManager;
 
+import java.awt.Frame;
+import java.awt.GraphicsConfiguration;
+import java.awt.GraphicsDevice;
+import java.awt.GraphicsEnvironment;
+import java.awt.Insets;
+import java.awt.Point;
+import java.awt.Rectangle;
+import java.awt.Toolkit;
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
@@ -68,6 +76,7 @@ public class SLStudio extends PApplet implements ApplicationState.Provider {
     private BlobTracker blobTracker;
     public NetworkSyncManager networkSyncManager;
     public Anemometer anemometer;
+    private Point startupWindowPosition;
 
     public final BooleanParameter mappingModeEnabled = new BooleanParameter("Mappings");
     public Map<String, int[]> mappingColorsPerPixlite;
@@ -92,7 +101,21 @@ public class SLStudio extends PApplet implements ApplicationState.Provider {
     @Override
     public void settings() {
         System.out.println("SLStudio: settings() called");
-        size(displayWidth, displayHeight, P3D);
+        int windowWidth = displayWidth;
+        int windowHeight = displayHeight;
+        if (isMacOs()) {
+            Rectangle usableBounds = getUsableScreenBounds();
+            Insets windowInsets = measureWindowInsets();
+            int horizontalInsets = windowInsets.left + windowInsets.right;
+            int verticalInsets = windowInsets.top + windowInsets.bottom;
+            if (usableBounds.width > horizontalInsets && usableBounds.height > verticalInsets) {
+                startupWindowPosition = new Point(usableBounds.x, usableBounds.y);
+                windowWidth = usableBounds.width - horizontalInsets;
+                windowHeight = usableBounds.height - verticalInsets;
+            }
+        }
+        System.out.println("SLStudio: initial window size " + windowWidth + "x" + windowHeight);
+        size(windowWidth, windowHeight, P3D);
         PJOGL.setIcon("application.png");
 
         String hidpiprop = System.getProperty("com.symmetrylabs.hidpi");
@@ -106,6 +129,42 @@ public class SLStudio extends PApplet implements ApplicationState.Provider {
                 useHiDpi ? "requesting high-DPI pixel density" : "using normal pixel density",
                 displayDensity(), osname));
         pixelDensity(useHiDpi ? 2 : 1);
+    }
+
+    private static boolean isMacOs() {
+        String osName = System.getProperty("os.name");
+        return osName != null && osName.startsWith("Mac");
+    }
+
+    private Rectangle getUsableScreenBounds() {
+        GraphicsEnvironment environment = GraphicsEnvironment.getLocalGraphicsEnvironment();
+        GraphicsDevice[] devices = environment.getScreenDevices();
+        GraphicsDevice device = environment.getDefaultScreenDevice();
+        int display = sketchDisplay();
+        if (display >= 1 && display <= devices.length) {
+            device = devices[display - 1];
+        }
+        GraphicsConfiguration configuration = device.getDefaultConfiguration();
+        Rectangle bounds = configuration.getBounds();
+        Insets screenInsets = Toolkit.getDefaultToolkit().getScreenInsets(configuration);
+        return new Rectangle(
+            bounds.x + screenInsets.left,
+            bounds.y + screenInsets.top,
+            bounds.width - screenInsets.left - screenInsets.right,
+            bounds.height - screenInsets.top - screenInsets.bottom
+        );
+    }
+
+    private static Insets measureWindowInsets() {
+        Frame frame = new Frame();
+        try {
+            frame.addNotify();
+            Insets insets = frame.getInsets();
+            return new Insets(insets.top, insets.left, insets.bottom, insets.right);
+        } finally {
+            frame.removeNotify();
+            frame.dispose();
+        }
     }
 
     /** Gets the show name from the -Pshow= argument or .show file. */
@@ -276,6 +335,11 @@ public class SLStudio extends PApplet implements ApplicationState.Provider {
 @Override
 public void draw() {
     FreezeDetector.pulse();
+
+    if (startupWindowPosition != null && surface != null) {
+        surface.setLocation(startupWindowPosition.x, startupWindowPosition.y);
+        startupWindowPosition = null;
+    }
 
     background(0);
     fill(255);
