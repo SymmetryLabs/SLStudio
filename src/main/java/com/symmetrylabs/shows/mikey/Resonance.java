@@ -55,6 +55,12 @@ public class Resonance extends SLPattern<StripsModel<Strip>> {
 
     private static final int STRING_MIN_POINTS = 20;
     private static final int N = 160;
+    /** Fixed simulation step: stable up to Speed 1 (0.66 cells per step). */
+    private static final double STEP = 1.0 / 240;
+    private static final int MAX_STEPS = 30;
+
+    private double simTime = 0;
+    private double simClock = 0;
 
     private double[] u = new double[N];
     private double[] uOld = new double[N];
@@ -123,16 +129,22 @@ public class Resonance extends SLPattern<StripsModel<Strip>> {
 
         final double c = speed.getValue() * (N - 1);     // cells per second
         final double damp = damping.getValue();
-        final int nsub = Math.max(1, (int) Math.ceil(c * dt / 0.7));
-        final double h = dt / nsub;
+        // The simulation always advances in equal fixed steps, whatever the
+        // frame rate. (Stepping by the jittery frame time makes the wave gain
+        // energy every frame until it blows up and flashes.)
+        final double h = STEP;
         final double c2 = (c * h) * (c * h);
         final double gam = damp * h / 2;
         // Resonant drive: steady amplitude ~ Hum
         final double omega = note * Math.PI * c / (N - 1);
         final double force = hum.getValue() * damp * omega;
 
-        for (int s = 0; s < nsub; s++) {
-            double drive = force * Math.sin(omega * (t - dt + (s + 1) * h));
+        simTime += dt;
+        int steps = 0;
+        while (simClock + h <= simTime && steps < MAX_STEPS) {
+            simClock += h;
+            steps++;
+            double drive = force * Math.sin(omega * simClock);
             for (int i = 1; i < N - 1; i++) {
                 double lap = u[i + 1] - 2 * u[i] + u[i - 1];
                 double f = drive == 0 ? 0 : drive * Math.sin(note * Math.PI * i / (N - 1));
@@ -145,6 +157,16 @@ public class Resonance extends SLPattern<StripsModel<Strip>> {
             uOld = u;
             u = uNew;
             uNew = tmp;
+        }
+        // Don't try to catch up after a long stall; just carry on from here
+        if (simTime - simClock > h) simClock = simTime - h;
+
+        // Safety net: if anything ever goes wrong numerically, start calm again
+        double peak = 0;
+        for (int i = 0; i < N; i++) peak = Math.max(peak, Math.abs(u[i]));
+        if (!(peak < 20)) {
+            java.util.Arrays.fill(u, 0);
+            java.util.Arrays.fill(uOld, 0);
         }
 
         final double yMin = model.yMin;
@@ -166,11 +188,16 @@ public class Resonance extends SLPattern<StripsModel<Strip>> {
                 double val = u[i0] * (1 - fr) + u[i0 + 1] * fr;
 
                 double mag = Math.tanh(gn * Math.abs(val));
-                double hue = val >= 0 ? hc : ht;
-                double b = isString ? mag * strLvl : fl + (1 - fl) * mag;
                 // The strongest peaks go a little paler, like a hot spot
                 double ss = s * (1 - 0.3 * mag * mag);
-                colors[v.index] = LXColor.hsb(((hue % 360) + 360) % 360, ss, Math.min(1, b) * 100);
+                // Crest and trough light add together in RGB, so tiny ripples
+                // around zero fade between the colours instead of flipping
+                double wave = isString ? mag * strLvl : (1 - fl) * mag;
+                int col = LXColor.hsb(((val >= 0 ? hc : ht) % 360 + 360) % 360, ss, Math.min(1, wave) * 100);
+                if (!isString && fl > 0) {
+                    col = LXColor.add(LXColor.hsb((hc % 360 + 360) % 360, s, fl * 100), col);
+                }
+                colors[v.index] = col;
             }
         }
     }
