@@ -9,6 +9,7 @@ import com.symmetrylabs.shows.base.SLShow;
 import com.symmetrylabs.shows.tree.Anemometer;
 import com.symmetrylabs.slstudio.envelop.Envelop;
 import com.symmetrylabs.slstudio.lightcode.LightCodeChannelTool;
+import com.symmetrylabs.slstudio.lightcode.PatternOscRouter;
 import com.symmetrylabs.slstudio.envelop.EnvelopOscListener;
 import com.symmetrylabs.slstudio.mappings.Mappings;
 import com.symmetrylabs.slstudio.mappings.SLSculptureControllerMapping;
@@ -77,6 +78,7 @@ public class SLStudio extends PApplet implements ApplicationState.Provider {
     private BlobTracker blobTracker;
     public NetworkSyncManager networkSyncManager;
     public LightCodeChannelTool lightCodeChannelTool;
+    public PatternOscRouter patternOscRouter;
     public Anemometer anemometer;
     private Point startupWindowPosition;
 
@@ -264,6 +266,12 @@ public class SLStudio extends PApplet implements ApplicationState.Provider {
                 networkSyncManager = new NetworkSyncManager(lx);
                 lx.engine.registerComponent("networkSyncManager", networkSyncManager);
                 lx.engine.addLoopTask(networkSyncManager::update);
+
+                patternOscRouter = new PatternOscRouter(lx);
+                lx.engine.registerComponent("patternOscRouter", patternOscRouter);
+                // Exact per-pattern routes must be registered before the channel tool:
+                // the tool claims even misses, so it would shadow the router otherwise.
+                lx.engine.osc.addPatternControlListener(patternOscRouter);
 
                 lightCodeChannelTool = new LightCodeChannelTool(lx);
                 lx.engine.registerComponent("lightCode", lightCodeChannelTool);

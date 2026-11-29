@@ -606,6 +606,8 @@ public class LXChannel extends LXBus implements LXComponent.Renamable, PolyBuffe
             this.focusedPattern.bang();
         }
 
+        com.symmetrylabs.slstudio.lightcode.PatternOscRouter.handlePatternAdded(this, pattern);
+
         return this;
     }
 

@@ -1,6 +1,7 @@
 package com.symmetrylabs.slstudio.lightcode.ui;
 
 import com.symmetrylabs.slstudio.lightcode.LightCodeChannelTool;
+import com.symmetrylabs.slstudio.lightcode.PatternOscRouter;
 import heronarts.p3lx.ui.UI;
 import heronarts.p3lx.ui.UI2dComponent;
 import heronarts.p3lx.ui.UI2dContainer;
@@ -18,12 +19,12 @@ import processing.core.PGraphics;
 public class UILightCode extends UICollapsibleSection {
 
     public UILightCode(final UI ui, final LightCodeChannelTool tool, float x, float y, float w) {
-        super(ui, x, y, w, 116);
+        super(ui, x, y, w, 132);
         setTitle("LIGHTCODE STUDIO");
 
         final float bw = getContentWidth();
 
-        UI2dContainer border = (UI2dContainer) new UI2dContainer(0, 0, bw, 92)
+        UI2dContainer border = (UI2dContainer) new UI2dContainer(0, 0, bw, 108)
             .setBackgroundColor(ui.theme.getDarkBackgroundColor())
             .setBorderRounding(4)
             .addToContainer(this);
@@ -51,8 +52,8 @@ public class UILightCode extends UICollapsibleSection {
             .addToContainer(border);
         yp += 22;
 
-        new StatusDisplay(tool, 6, yp, bw - 12, 44).addToContainer(border);
-        yp += 44;
+        new StatusDisplay(tool, 6, yp, bw - 12, 60).addToContainer(border);
+        yp += 60;
 
         border.setHeight(yp + 2);
     }
@@ -92,6 +93,24 @@ public class UILightCode extends UICollapsibleSection {
             } else {
                 pg.fill(0xff666666);
                 pg.text(this.tool.goCount + " patterns applied", 0, 30);
+            }
+
+            PatternOscRouter router = PatternOscRouter.getInstance();
+            if (router != null) {
+                pg.fill(ui.theme.getLabelColor());
+                String routeLine = router.getRouteCount() + " auto OSC routes";
+                if (router.renamedCount > 0) {
+                    routeLine += "  (" + router.renamedCount + " auto-renamed)";
+                }
+                pg.text(routeLine, 0, 45);
+                String routed = router.lastRoutedName;
+                if (!routed.isEmpty()) {
+                    long ago = (System.currentTimeMillis() - router.lastRouteTime) / 1000;
+                    if (ago < 90) {
+                        pg.fill(ui.theme.getSecondaryColor());
+                        pg.text("last: " + routed + " -> " + router.lastRoutedChannel, 6 + pg.textWidth(routeLine) + 8, 45);
+                    }
+                }
             }
 
             redraw();

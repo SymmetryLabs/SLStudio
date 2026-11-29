@@ -285,6 +285,7 @@ public abstract class LXPattern extends LXBusComponent implements LXComponent.Re
     }
 
     @Override public void dispose() {
+        com.symmetrylabs.slstudio.lightcode.PatternOscRouter.handlePatternDisposed(this);
         onInactive();
         super.dispose();
     }
