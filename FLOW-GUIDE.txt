@@ -17,8 +17,9 @@ you can always go back to the one you know works.
  1. Copy this whole folder somewhere OUTSIDE OneDrive, for example
     C:\FLOW\SLStudio-new  (short path, no OneDrive, no spaces is best).
 
- 2. From your OLD SL Studio folder, copy these into the new one,
-    replacing the ones here (yours have the on-site mapping):
+ 2. This folder already has your latest groups (data\mikey-groups.json,
+    29 Nov). From your OLD folder, copy these only if they are newer there
+    (for example if you remapped on site):
       data\mikey-mapping.json
       data\mikey-groups.json
       .lxproject   (tells SL Studio which project to open; it is a tiny
@@ -26,6 +27,9 @@ you can always go back to the one you know works.
     Also copy your saved project files (*.lxp) if they live inside the old
     folder, and make sure .lxproject points at the right one. If the project
     opens empty, just File > Open your .lxp once and Save; it remembers it.
+
+    The project "sticks.lxp" is included in this folder: File > Open it once
+    and Save, and SL Studio will reopen it from then on.
 
     A .show file containing "mikey" is already included, so SL Studio opens
     the FLOW show directly.
@@ -126,7 +130,8 @@ little setup.
    only bright moments (crests, sparkles) show; the dim wash is removed.
    Made for the strings, which look bad as a solid outline.
      g1-g8   which groups are accents (same numbers as the GROUPS tab;
-             the river strings are groups 6, 7, 8)
+             strings: 7 = north (Maumee), 8 = south (St Joe, St Mary);
+             group 6 = north entrance spots)
      Thresh  how bright a pixel must be to show
      Soft    how gradually accents fade in above Thresh
      Level   overall brightness of the accent strips
@@ -318,7 +323,7 @@ little setup.
  Nothing lights up    PixLite at 192.168.50.101? Computer's network adapter
                       on the same 192.168.50.x range? Old folder works?
  Too dark             Ambient on master; raise Floor/Base on base patterns.
- Strings outline      Accent effect with groups 6-8, or lower Strings knobs.
+ Strings outline      Accent effect with groups 7 + 8, or lower Strings knobs.
  A pattern is jumpy   Lower its Speed/Rate; raise Width/Tail on the bars
  on the bars          (bars only have 3 pixels each, ~2.4 m apart).
  Audio does nothing   Brain added? Confidence rising? Check the Windows

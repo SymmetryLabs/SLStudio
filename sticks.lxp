@@ -1,0 +1,3544 @@
+{
+  "version": 2,
+  "timestamp": 1795921032183,
+  "engine": {
+    "id": 1,
+    "class": "heronarts.lx.LXEngine",
+    "modulationColor": -16711913,
+    "parameters": {
+      "label": "Engine",
+      "speed": 0.8862205044784415,
+      "multithreaded": true,
+      "channelMultithreaded": true,
+      "networkMultithreaded": true
+    },
+    "palette": {
+      "id": 2,
+      "class": "heronarts.lx.color.LXPalette",
+      "modulationColor": -16711749,
+      "parameters": {
+        "label": "",
+        "cue": false,
+        "hueMode": 0,
+        "color": -65536,
+        "color/hue": 0.0,
+        "color/brightness": 100.0,
+        "color/saturation": 100.0,
+        "period": 120000.0,
+        "range": 0.0,
+        "spread": 0.0,
+        "spreadX": 0.0,
+        "spreadY": 0.0,
+        "spreadZ": 0.0,
+        "spreadR": 0.0,
+        "offsetX": 0.0,
+        "offsetY": 0.0,
+        "offsetZ": 0.0,
+        "mirror": true
+      }
+    },
+    "looks": [
+      {
+        "id": 30,
+        "class": "heronarts.lx.LXLook",
+        "modulationColor": -9895681,
+        "parameters": {
+          "label": "Look-1",
+          "focusedChannel": 4
+        },
+        "channels": [
+          {
+            "id": 207081,
+            "class": "heronarts.lx.LXChannel",
+            "modulationColor": -16711902,
+            "parameters": {
+              "label": "Channel-1",
+              "enabled": true,
+              "cue": false,
+              "midiMonitor": false,
+              "midiChannel": 16,
+              "autoCycleEnabled": false,
+              "autoCycleTimeSecs": 60.0,
+              "fader": 1.0,
+              "crossfadeGroup": 0,
+              "blendMode": 0,
+              "transitionEnabled": false,
+              "transitionTimeSecs": 5.0,
+              "transitionBlendMode": 0,
+              "autoDisable": true,
+              "speed": 1.0,
+              "editorVisible": true,
+              "patternBlendMode": 0,
+              "blendPatterns": false
+            },
+            "warps": [],
+            "effects": [
+              {
+                "id": 207089,
+                "class": "com.symmetrylabs.slstudio.effect.AudioBreathe",
+                "modulationColor": -9109249,
+                "parameters": {
+                  "label": "AudioBreathe",
+                  "expandedInUi": true,
+                  "enabled": false,
+                  "source": 0,
+                  "depth": 0.8419999923557043,
+                  "colour": 0.3799999915063381,
+                  "sat": 0.4799999911338091,
+                  "spread": 1.0,
+                  "rest": 0.0
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                }
+              },
+              {
+                "id": 207193,
+                "class": "com.symmetrylabs.shows.mikey.GroupStripFilter",
+                "modulationColor": -43520,
+                "parameters": {
+                  "label": "GroupStripFilter",
+                  "expandedInUi": true,
+                  "enabled": true,
+                  "g1": true,
+                  "g2": true,
+                  "g3": true,
+                  "g4": true,
+                  "g5": true,
+                  "g6": true,
+                  "g7": false,
+                  "g8": false
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                }
+              },
+              {
+                "id": 207253,
+                "class": "heronarts.lx.effect.BlurEffect",
+                "modulationColor": -16711917,
+                "parameters": {
+                  "label": "Blur",
+                  "expandedInUi": true,
+                  "enabled": true,
+                  "amount": 0.1599999964237213
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                }
+              }
+            ],
+            "banks": [
+              {
+                "id": 207082,
+                "class": "heronarts.lx.LXPatternBank",
+                "modulationColor": -13762305,
+                "parameters": {
+                  "label": "Bank-1",
+                  "autoCycleEnabled": true,
+                  "autoCycleTimeSecs": 60.0,
+                  "transitionEnabled": true,
+                  "transitionTimeSecs": 5.0,
+                  "transitionBlendMode": 0,
+                  "bankBlendMode": 0
+                },
+                "patternIndex": 2,
+                "patterns": [
+                  {
+                    "id": 207092,
+                    "class": "com.symmetrylabs.shows.mikey.BarJewels",
+                    "modulationColor": -5632,
+                    "parameters": {
+                      "label": "BarJewels",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true,
+                      "Set": 0,
+                      "Step": 4.0,
+                      "Fade": 0.6600000116974115,
+                      "Spread": 1.900000002235174,
+                      "Chunk": 3.329999992623926,
+                      "Twinkle": 0.3900000136345625
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true
+                  },
+                  {
+                    "id": 207094,
+                    "class": "com.symmetrylabs.slstudio.pattern.Noise",
+                    "modulationColor": -65392,
+                    "parameters": {
+                      "label": "Noise",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true,
+                      "Hue": 10.799999758601189,
+                      "Spark": 0.0,
+                      "Wave": 0.0,
+                      "xPos": 0.5,
+                      "yPos": 0.5,
+                      "xRot": 0.5,
+                      "yRot": 0.5,
+                      "zRot": 0.5,
+                      "Spin": 0.5,
+                      "X-SYM": false,
+                      "Y-SYM": false,
+                      "R-SYM": false,
+                      "X-DUP": false,
+                      "JOG": false,
+                      "GREY": false,
+                      "Speed": 0.55,
+                      "Symm": 0,
+                      "Anim": 5,
+                      "Dens": 0.6,
+                      "AnimResets": false
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true
+                  },
+                  {
+                    "id": 207126,
+                    "class": "com.symmetrylabs.shows.mikey.Aurora",
+                    "modulationColor": -13958913,
+                    "parameters": {
+                      "label": "Aurora",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true,
+                      "Speed": 0.34999999888241295,
+                      "Scale": 0.5229999905452133,
+                      "Folds": 0.55,
+                      "Shimmer": 0.5799999982118607,
+                      "HueA": 143.99999662041662,
+                      "HueB": 190.8000037819147,
+                      "HueC": 290.0,
+                      "Sat": 0.85,
+                      "Floor": 0.37199999392032623,
+                      "Strings": 0.6
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true
+                  },
+                  {
+                    "id": 207240,
+                    "class": "com.symmetrylabs.slstudio.pattern.SpaceTime",
+                    "modulationColor": -16711733,
+                    "parameters": {
+                      "label": "SpaceTime",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true,
+                      "Speed": 0.25000000558793545,
+                      "Size": 0.47000000067055225
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true
+                  },
+                  {
+                    "id": 207258,
+                    "class": "com.symmetrylabs.slstudio.pattern.Noise",
+                    "modulationColor": -7995648,
+                    "parameters": {
+                      "label": "Noise",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true,
+                      "Hue": 255.5999956279993,
+                      "Spark": 0.0,
+                      "Wave": 0.0,
+                      "xPos": 0.5,
+                      "yPos": 0.5,
+                      "xRot": 0.5,
+                      "yRot": 0.5,
+                      "zRot": 0.5,
+                      "Spin": 0.5,
+                      "X-SYM": false,
+                      "Y-SYM": false,
+                      "R-SYM": false,
+                      "X-DUP": false,
+                      "JOG": false,
+                      "GREY": false,
+                      "Speed": 0.55,
+                      "Symm": 0,
+                      "Anim": 4,
+                      "Dens": 0.5700000006705522,
+                      "AnimResets": false
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true
+                  },
+                  {
+                    "id": 207438,
+                    "class": "com.symmetrylabs.shows.mikey.BarJewels",
+                    "modulationColor": -6029057,
+                    "parameters": {
+                      "label": "BarJewels",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true,
+                      "Set": 1,
+                      "Step": 4.0,
+                      "Fade": 0.6,
+                      "Spread": 1.0,
+                      "Chunk": 3.0,
+                      "Twinkle": 0.3399999957531691
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true
+                  },
+                  {
+                    "id": 207582,
+                    "class": "com.symmetrylabs.shows.mikey.BarJewels",
+                    "modulationColor": -9568001,
+                    "parameters": {
+                      "label": "BarJewels",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true,
+                      "Set": 2,
+                      "Step": 4.0,
+                      "Fade": 0.6,
+                      "Spread": 1.0,
+                      "Chunk": 3.0,
+                      "Twinkle": 0.4999999921768904
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true
+                  }
+                ]
+              }
+            ],
+            "patternIndex": 0,
+            "patterns": [
+              {
+                "id": 207092,
+                "class": "com.symmetrylabs.shows.mikey.BarJewels",
+                "modulationColor": -5632,
+                "parameters": {
+                  "label": "BarJewels",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true,
+                  "Set": 0,
+                  "Step": 4.0,
+                  "Fade": 0.6600000116974115,
+                  "Spread": 1.900000002235174,
+                  "Chunk": 3.329999992623926,
+                  "Twinkle": 0.3900000136345625
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              },
+              {
+                "id": 207094,
+                "class": "com.symmetrylabs.slstudio.pattern.Noise",
+                "modulationColor": -65392,
+                "parameters": {
+                  "label": "Noise",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true,
+                  "Hue": 10.799999758601189,
+                  "Spark": 0.0,
+                  "Wave": 0.0,
+                  "xPos": 0.5,
+                  "yPos": 0.5,
+                  "xRot": 0.5,
+                  "yRot": 0.5,
+                  "zRot": 0.5,
+                  "Spin": 0.5,
+                  "X-SYM": false,
+                  "Y-SYM": false,
+                  "R-SYM": false,
+                  "X-DUP": false,
+                  "JOG": false,
+                  "GREY": false,
+                  "Speed": 0.55,
+                  "Symm": 0,
+                  "Anim": 5,
+                  "Dens": 0.6,
+                  "AnimResets": false
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              },
+              {
+                "id": 207126,
+                "class": "com.symmetrylabs.shows.mikey.Aurora",
+                "modulationColor": -13958913,
+                "parameters": {
+                  "label": "Aurora",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true,
+                  "Speed": 0.34999999888241295,
+                  "Scale": 0.5229999905452133,
+                  "Folds": 0.55,
+                  "Shimmer": 0.5799999982118607,
+                  "HueA": 143.99999662041662,
+                  "HueB": 190.8000037819147,
+                  "HueC": 290.0,
+                  "Sat": 0.85,
+                  "Floor": 0.37199999392032623,
+                  "Strings": 0.6
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              },
+              {
+                "id": 207240,
+                "class": "com.symmetrylabs.slstudio.pattern.SpaceTime",
+                "modulationColor": -16711733,
+                "parameters": {
+                  "label": "SpaceTime",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true,
+                  "Speed": 0.25000000558793545,
+                  "Size": 0.47000000067055225
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              },
+              {
+                "id": 207258,
+                "class": "com.symmetrylabs.slstudio.pattern.Noise",
+                "modulationColor": -7995648,
+                "parameters": {
+                  "label": "Noise",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true,
+                  "Hue": 255.5999956279993,
+                  "Spark": 0.0,
+                  "Wave": 0.0,
+                  "xPos": 0.5,
+                  "yPos": 0.5,
+                  "xRot": 0.5,
+                  "yRot": 0.5,
+                  "zRot": 0.5,
+                  "Spin": 0.5,
+                  "X-SYM": false,
+                  "Y-SYM": false,
+                  "R-SYM": false,
+                  "X-DUP": false,
+                  "JOG": false,
+                  "GREY": false,
+                  "Speed": 0.55,
+                  "Symm": 0,
+                  "Anim": 4,
+                  "Dens": 0.5700000006705522,
+                  "AnimResets": false
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              },
+              {
+                "id": 207438,
+                "class": "com.symmetrylabs.shows.mikey.BarJewels",
+                "modulationColor": -6029057,
+                "parameters": {
+                  "label": "BarJewels",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true,
+                  "Set": 1,
+                  "Step": 4.0,
+                  "Fade": 0.6,
+                  "Spread": 1.0,
+                  "Chunk": 3.0,
+                  "Twinkle": 0.3399999957531691
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              },
+              {
+                "id": 207582,
+                "class": "com.symmetrylabs.shows.mikey.BarJewels",
+                "modulationColor": -9568001,
+                "parameters": {
+                  "label": "BarJewels",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true,
+                  "Set": 2,
+                  "Step": 4.0,
+                  "Fade": 0.6,
+                  "Spread": 1.0,
+                  "Chunk": 3.0,
+                  "Twinkle": 0.4999999921768904
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              },
+              {
+                "id": 207809,
+                "class": "com.symmetrylabs.slstudio.pattern.Awaken",
+                "modulationColor": -5243136,
+                "parameters": {},
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true,
+                "paletteName": "hb/sunrise"
+              }
+            ]
+          },
+          {
+            "id": 207128,
+            "class": "heronarts.lx.LXChannel",
+            "modulationColor": -65280,
+            "parameters": {
+              "label": "Channel-2",
+              "enabled": true,
+              "cue": false,
+              "midiMonitor": false,
+              "midiChannel": 16,
+              "autoCycleEnabled": false,
+              "autoCycleTimeSecs": 60.0,
+              "fader": 1.0,
+              "crossfadeGroup": 0,
+              "blendMode": 0,
+              "transitionEnabled": false,
+              "transitionTimeSecs": 5.0,
+              "transitionBlendMode": 0,
+              "autoDisable": true,
+              "speed": 1.0,
+              "editorVisible": true,
+              "patternBlendMode": 0,
+              "blendPatterns": false
+            },
+            "warps": [],
+            "effects": [
+              {
+                "id": 207148,
+                "class": "heronarts.lx.effect.BlurEffect",
+                "modulationColor": -12779265,
+                "parameters": {
+                  "label": "Blur",
+                  "expandedInUi": true,
+                  "enabled": true,
+                  "amount": 0.3299999926239252
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                }
+              }
+            ],
+            "banks": [
+              {
+                "id": 207129,
+                "class": "heronarts.lx.LXPatternBank",
+                "modulationColor": -16711865,
+                "parameters": {
+                  "label": "Bank-1",
+                  "autoCycleEnabled": true,
+                  "autoCycleTimeSecs": 60.0,
+                  "transitionEnabled": true,
+                  "transitionTimeSecs": 5.0,
+                  "transitionBlendMode": 0,
+                  "bankBlendMode": 0
+                },
+                "patternIndex": 8,
+                "patterns": [
+                  {
+                    "id": 207776,
+                    "class": "com.symmetrylabs.slstudio.pattern.Blank",
+                    "modulationColor": -9174785,
+                    "parameters": {
+                      "label": "Blank",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true
+                  },
+                  {
+                    "id": 207584,
+                    "class": "com.symmetrylabs.slstudio.pattern.Blank",
+                    "modulationColor": -16760833,
+                    "parameters": {
+                      "label": "Blank",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true
+                  },
+                  {
+                    "id": 207191,
+                    "class": "com.symmetrylabs.shows.mikey.Droplet",
+                    "modulationColor": -3014912,
+                    "parameters": {
+                      "label": "Droplet",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true,
+                      "Rate": 6.0,
+                      "Count": 2,
+                      "Speed": 0.08,
+                      "Rings": 3,
+                      "Spacing": 0.06,
+                      "Width": 0.025,
+                      "Reach": 0.35,
+                      "Splash": 0.6,
+                      "Base": 0.0,
+                      "Hue": 200.0,
+                      "Shift": 25.0,
+                      "BaseHue": 230.0,
+                      "Sat": 0.8,
+                      "Strings": 0.6
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true
+                  },
+                  {
+                    "id": 207772,
+                    "class": "com.symmetrylabs.slstudio.pattern.Blank",
+                    "modulationColor": -10944257,
+                    "parameters": {
+                      "label": "Blank",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true
+                  },
+                  {
+                    "id": 207770,
+                    "class": "com.symmetrylabs.slstudio.pattern.Blank",
+                    "modulationColor": -16772353,
+                    "parameters": {
+                      "label": "Blank",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true
+                  },
+                  {
+                    "id": 207423,
+                    "class": "com.symmetrylabs.slstudio.pattern.Sparkle",
+                    "modulationColor": -16760833,
+                    "parameters": {
+                      "label": "Sparkle",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true,
+                      "Dens": 0.15,
+                      "Attack": 0.11999999731779099,
+                      "Decay": 0.3,
+                      "Hue": 0.5,
+                      "HueVar": 0.25,
+                      "Sat": 0.5
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true
+                  },
+                  {
+                    "id": 207774,
+                    "class": "com.symmetrylabs.slstudio.pattern.Blank",
+                    "modulationColor": -15793921,
+                    "parameters": {
+                      "label": "Blank",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true
+                  },
+                  {
+                    "id": 207778,
+                    "class": "com.symmetrylabs.slstudio.pattern.Blank",
+                    "modulationColor": -16726529,
+                    "parameters": {
+                      "label": "Blank",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true
+                  },
+                  {
+                    "id": 207586,
+                    "class": "com.symmetrylabs.shows.mikey.Volley",
+                    "modulationColor": -16711872,
+                    "parameters": {
+                      "label": "Volley",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true,
+                      "Beat": 0.3659999940544366,
+                      "Gap": 0.5,
+                      "Rest": 2.5,
+                      "Motif": 3,
+                      "Decay": 0.9,
+                      "Chorus": 0.12,
+                      "CallHue": 195.0,
+                      "AnsHue": 320.0,
+                      "ChoHue": 45.0,
+                      "Sat": 0.85,
+                      "Floor": 0.06,
+                      "Strings": 0.3700000017881393
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true
+                  },
+                  {
+                    "id": 207780,
+                    "class": "com.symmetrylabs.slstudio.pattern.Blank",
+                    "modulationColor": -16711837,
+                    "parameters": {
+                      "label": "Blank",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true
+                  }
+                ]
+              }
+            ],
+            "patternIndex": 0,
+            "patterns": [
+              {
+                "id": 207132,
+                "class": "com.symmetrylabs.shows.mikey.Resonance",
+                "modulationColor": -65792,
+                "parameters": {},
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              },
+              {
+                "id": 207191,
+                "class": "com.symmetrylabs.shows.mikey.Droplet",
+                "modulationColor": -3014912,
+                "parameters": {
+                  "label": "Droplet",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true,
+                  "Rate": 6.0,
+                  "Count": 2,
+                  "Speed": 0.08,
+                  "Rings": 3,
+                  "Spacing": 0.06,
+                  "Width": 0.025,
+                  "Reach": 0.35,
+                  "Splash": 0.6,
+                  "Base": 0.0,
+                  "Hue": 200.0,
+                  "Shift": 25.0,
+                  "BaseHue": 230.0,
+                  "Sat": 0.8,
+                  "Strings": 0.6
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              },
+              {
+                "id": 207423,
+                "class": "com.symmetrylabs.slstudio.pattern.Sparkle",
+                "modulationColor": -16760833,
+                "parameters": {
+                  "label": "Sparkle",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true,
+                  "Dens": 0.15,
+                  "Attack": 0.11999999731779099,
+                  "Decay": 0.3,
+                  "Hue": 0.5,
+                  "HueVar": 0.25,
+                  "Sat": 0.5
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              },
+              {
+                "id": 207584,
+                "class": "com.symmetrylabs.slstudio.pattern.Blank",
+                "modulationColor": -16760833,
+                "parameters": {
+                  "label": "Blank",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              },
+              {
+                "id": 207586,
+                "class": "com.symmetrylabs.shows.mikey.Volley",
+                "modulationColor": -16711872,
+                "parameters": {
+                  "label": "Volley",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true,
+                  "Beat": 0.3659999940544366,
+                  "Gap": 0.5,
+                  "Rest": 2.5,
+                  "Motif": 3,
+                  "Decay": 0.9,
+                  "Chorus": 0.12,
+                  "CallHue": 195.0,
+                  "AnsHue": 320.0,
+                  "ChoHue": 45.0,
+                  "Sat": 0.85,
+                  "Floor": 0.06,
+                  "Strings": 0.3700000017881393
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              },
+              {
+                "id": 207770,
+                "class": "com.symmetrylabs.slstudio.pattern.Blank",
+                "modulationColor": -16772353,
+                "parameters": {
+                  "label": "Blank",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              },
+              {
+                "id": 207772,
+                "class": "com.symmetrylabs.slstudio.pattern.Blank",
+                "modulationColor": -10944257,
+                "parameters": {
+                  "label": "Blank",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              },
+              {
+                "id": 207774,
+                "class": "com.symmetrylabs.slstudio.pattern.Blank",
+                "modulationColor": -15793921,
+                "parameters": {
+                  "label": "Blank",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              },
+              {
+                "id": 207776,
+                "class": "com.symmetrylabs.slstudio.pattern.Blank",
+                "modulationColor": -9174785,
+                "parameters": {
+                  "label": "Blank",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              },
+              {
+                "id": 207778,
+                "class": "com.symmetrylabs.slstudio.pattern.Blank",
+                "modulationColor": -16726529,
+                "parameters": {
+                  "label": "Blank",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              },
+              {
+                "id": 207780,
+                "class": "com.symmetrylabs.slstudio.pattern.Blank",
+                "modulationColor": -16711837,
+                "parameters": {
+                  "label": "Blank",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              },
+              {
+                "id": 207807,
+                "class": "com.symmetrylabs.shows.mikey.Resonance",
+                "modulationColor": -16711804,
+                "parameters": {},
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              }
+            ]
+          },
+          {
+            "id": 207138,
+            "class": "heronarts.lx.LXChannel",
+            "modulationColor": -65292,
+            "parameters": {
+              "label": "Channel-3",
+              "enabled": false,
+              "cue": false,
+              "midiMonitor": false,
+              "midiChannel": 16,
+              "autoCycleEnabled": false,
+              "autoCycleTimeSecs": 60.0,
+              "fader": 0.0,
+              "crossfadeGroup": 0,
+              "blendMode": 0,
+              "transitionEnabled": false,
+              "transitionTimeSecs": 5.0,
+              "transitionBlendMode": 0,
+              "autoDisable": true,
+              "speed": 1.0,
+              "editorVisible": true,
+              "patternBlendMode": 0,
+              "blendPatterns": false
+            },
+            "warps": [],
+            "effects": [
+              {
+                "id": 207142,
+                "class": "heronarts.lx.effect.BlurEffect",
+                "modulationColor": -5701377,
+                "parameters": {
+                  "label": "Blur",
+                  "expandedInUi": true,
+                  "enabled": true,
+                  "amount": 0.35999999195337296
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                }
+              }
+            ],
+            "banks": [
+              {
+                "id": 207139,
+                "class": "heronarts.lx.LXPatternBank",
+                "modulationColor": -65508,
+                "parameters": {
+                  "label": "Bank-1",
+                  "autoCycleEnabled": false,
+                  "autoCycleTimeSecs": 60.0,
+                  "transitionEnabled": false,
+                  "transitionTimeSecs": 5.0,
+                  "transitionBlendMode": 0,
+                  "bankBlendMode": 0
+                },
+                "patternIndex": 0,
+                "patterns": [
+                  {
+                    "id": 207140,
+                    "class": "com.symmetrylabs.shows.mikey.Volley",
+                    "modulationColor": -12320513,
+                    "parameters": {
+                      "label": "Volley",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true,
+                      "Beat": 0.35,
+                      "Gap": 0.5,
+                      "Rest": 2.5,
+                      "Motif": 3,
+                      "Decay": 0.9,
+                      "Chorus": 0.12,
+                      "CallHue": 195.0,
+                      "AnsHue": 320.0,
+                      "ChoHue": 45.0,
+                      "Sat": 0.85,
+                      "Floor": 0.06,
+                      "Strings": 0.7
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true
+                  }
+                ]
+              }
+            ],
+            "patternIndex": 0,
+            "patterns": [
+              {
+                "id": 207140,
+                "class": "com.symmetrylabs.shows.mikey.Volley",
+                "modulationColor": -12320513,
+                "parameters": {
+                  "label": "Volley",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true,
+                  "Beat": 0.35,
+                  "Gap": 0.5,
+                  "Rest": 2.5,
+                  "Motif": 3,
+                  "Decay": 0.9,
+                  "Chorus": 0.12,
+                  "CallHue": 195.0,
+                  "AnsHue": 320.0,
+                  "ChoHue": 45.0,
+                  "Sat": 0.85,
+                  "Floor": 0.06,
+                  "Strings": 0.7
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              }
+            ]
+          },
+          {
+            "id": 207146,
+            "class": "heronarts.lx.LXChannel",
+            "modulationColor": -16755201,
+            "parameters": {
+              "label": "Channel-4",
+              "enabled": true,
+              "cue": false,
+              "midiMonitor": false,
+              "midiChannel": 16,
+              "autoCycleEnabled": false,
+              "autoCycleTimeSecs": 60.0,
+              "fader": 1.0,
+              "crossfadeGroup": 0,
+              "blendMode": 0,
+              "transitionEnabled": false,
+              "transitionTimeSecs": 5.0,
+              "transitionBlendMode": 0,
+              "autoDisable": true,
+              "speed": 0.23076922725886106,
+              "editorVisible": true,
+              "patternBlendMode": 0,
+              "blendPatterns": false
+            },
+            "warps": [],
+            "effects": [
+              {
+                "id": 207198,
+                "class": "heronarts.lx.effect.BlurEffect",
+                "modulationColor": -16722689,
+                "parameters": {
+                  "label": "Blur",
+                  "expandedInUi": true,
+                  "enabled": true,
+                  "amount": 0.23999999463558197
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                }
+              },
+              {
+                "id": 207204,
+                "class": "com.symmetrylabs.shows.mikey.GroupStripFilter",
+                "modulationColor": -65477,
+                "parameters": {
+                  "label": "GroupStripFilter",
+                  "expandedInUi": true,
+                  "enabled": true,
+                  "g1": false,
+                  "g2": false,
+                  "g3": false,
+                  "g4": false,
+                  "g5": false,
+                  "g6": false,
+                  "g7": false,
+                  "g8": true
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                }
+              }
+            ],
+            "banks": [
+              {
+                "id": 207147,
+                "class": "heronarts.lx.LXPatternBank",
+                "modulationColor": -13824,
+                "parameters": {
+                  "label": "Bank-1",
+                  "autoCycleEnabled": true,
+                  "autoCycleTimeSecs": 60.0,
+                  "transitionEnabled": true,
+                  "transitionTimeSecs": 5.0,
+                  "transitionBlendMode": 0,
+                  "bankBlendMode": 0
+                },
+                "patternIndex": 1,
+                "patterns": [
+                  {
+                    "id": 207196,
+                    "class": "com.symmetrylabs.slstudio.pattern.Rings",
+                    "modulationColor": -16711814,
+                    "parameters": {
+                      "label": "Rings",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true,
+                      "Hue": 0.0,
+                      "Depth": 0.6,
+                      "Bright": 0.75,
+                      "Sat": 0.5,
+                      "Speed1": 0.2,
+                      "Speed2": 0.0800000071525574,
+                      "Scale": 0.65
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true
+                  },
+                  {
+                    "id": 207760,
+                    "class": "com.symmetrylabs.slstudio.pattern.Blank",
+                    "modulationColor": -1572609,
+                    "parameters": {
+                      "label": "Blank",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true
+                  },
+                  {
+                    "id": 207762,
+                    "class": "com.symmetrylabs.slstudio.pattern.Blank",
+                    "modulationColor": -16764161,
+                    "parameters": {
+                      "label": "Blank",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true
+                  },
+                  {
+                    "id": 207764,
+                    "class": "com.symmetrylabs.slstudio.pattern.Blank",
+                    "modulationColor": -8978177,
+                    "parameters": {
+                      "label": "Blank",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true
+                  },
+                  {
+                    "id": 207201,
+                    "class": "com.symmetrylabs.slstudio.pattern.Ripple",
+                    "modulationColor": -16711935,
+                    "parameters": {
+                      "label": "Ripple",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true,
+                      "speed": 2.000000223517418,
+                      "dist": 120.0,
+                      "x": 0.9,
+                      "y": -1.0,
+                      "z": 0.315,
+                      "ampl": 40.0,
+                      "wavel": 40.0,
+                      "period": 8000.0
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true
+                  },
+                  {
+                    "id": 207766,
+                    "class": "com.symmetrylabs.slstudio.pattern.Blank",
+                    "modulationColor": -3997952,
+                    "parameters": {
+                      "label": "Blank",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true
+                  },
+                  {
+                    "id": 207768,
+                    "class": "com.symmetrylabs.slstudio.pattern.Blank",
+                    "modulationColor": -8584961,
+                    "parameters": {
+                      "label": "Blank",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true
+                  },
+                  {
+                    "id": 207782,
+                    "class": "com.symmetrylabs.slstudio.pattern.Swarm",
+                    "modulationColor": -16711840,
+                    "parameters": {
+                      "label": "Swarm",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true
+                  }
+                ]
+              }
+            ],
+            "patternIndex": 0,
+            "patterns": [
+              {
+                "id": 207196,
+                "class": "com.symmetrylabs.slstudio.pattern.Rings",
+                "modulationColor": -16711814,
+                "parameters": {
+                  "label": "Rings",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true,
+                  "Hue": 0.0,
+                  "Depth": 0.6,
+                  "Bright": 0.75,
+                  "Sat": 0.5,
+                  "Speed1": 0.2,
+                  "Speed2": 0.0800000071525574,
+                  "Scale": 0.65
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              },
+              {
+                "id": 207201,
+                "class": "com.symmetrylabs.slstudio.pattern.Ripple",
+                "modulationColor": -16711935,
+                "parameters": {
+                  "label": "Ripple",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true,
+                  "speed": 2.000000223517418,
+                  "dist": 120.0,
+                  "x": 0.9,
+                  "y": -1.0,
+                  "z": 0.315,
+                  "ampl": 40.0,
+                  "wavel": 40.0,
+                  "period": 8000.0
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              },
+              {
+                "id": 207588,
+                "class": "com.symmetrylabs.slstudio.pattern.Awaken",
+                "modulationColor": -16751617,
+                "parameters": {},
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true,
+                "paletteName": "hb/sunrise"
+              },
+              {
+                "id": 207751,
+                "class": "com.symmetrylabs.slstudio.pattern.Balance",
+                "modulationColor": -65380,
+                "parameters": {},
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              },
+              {
+                "id": 207760,
+                "class": "com.symmetrylabs.slstudio.pattern.Blank",
+                "modulationColor": -1572609,
+                "parameters": {
+                  "label": "Blank",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              },
+              {
+                "id": 207762,
+                "class": "com.symmetrylabs.slstudio.pattern.Blank",
+                "modulationColor": -16764161,
+                "parameters": {
+                  "label": "Blank",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              },
+              {
+                "id": 207764,
+                "class": "com.symmetrylabs.slstudio.pattern.Blank",
+                "modulationColor": -8978177,
+                "parameters": {
+                  "label": "Blank",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              },
+              {
+                "id": 207766,
+                "class": "com.symmetrylabs.slstudio.pattern.Blank",
+                "modulationColor": -3997952,
+                "parameters": {
+                  "label": "Blank",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              },
+              {
+                "id": 207768,
+                "class": "com.symmetrylabs.slstudio.pattern.Blank",
+                "modulationColor": -8584961,
+                "parameters": {
+                  "label": "Blank",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              },
+              {
+                "id": 207782,
+                "class": "com.symmetrylabs.slstudio.pattern.Swarm",
+                "modulationColor": -16711840,
+                "parameters": {
+                  "label": "Swarm",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              }
+            ]
+          },
+          {
+            "id": 207209,
+            "class": "heronarts.lx.LXChannel",
+            "modulationColor": -6225665,
+            "parameters": {
+              "label": "Channel-5",
+              "enabled": true,
+              "cue": false,
+              "midiMonitor": false,
+              "midiChannel": 16,
+              "autoCycleEnabled": false,
+              "autoCycleTimeSecs": 60.0,
+              "fader": 1.0,
+              "crossfadeGroup": 0,
+              "blendMode": 0,
+              "transitionEnabled": false,
+              "transitionTimeSecs": 5.0,
+              "transitionBlendMode": 0,
+              "autoDisable": true,
+              "speed": 1.0,
+              "editorVisible": true,
+              "patternBlendMode": 0,
+              "blendPatterns": false
+            },
+            "warps": [],
+            "effects": [
+              {
+                "id": 207213,
+                "class": "com.symmetrylabs.shows.mikey.GroupStripFilter",
+                "modulationColor": -7667968,
+                "parameters": {
+                  "label": "GroupStripFilter",
+                  "expandedInUi": true,
+                  "enabled": true,
+                  "g1": false,
+                  "g2": false,
+                  "g3": false,
+                  "g4": false,
+                  "g5": false,
+                  "g6": true,
+                  "g7": false,
+                  "g8": false
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                }
+              }
+            ],
+            "banks": [
+              {
+                "id": 207210,
+                "class": "heronarts.lx.LXPatternBank",
+                "modulationColor": -11776,
+                "parameters": {
+                  "label": "Bank-1",
+                  "autoCycleEnabled": false,
+                  "autoCycleTimeSecs": 60.0,
+                  "transitionEnabled": false,
+                  "transitionTimeSecs": 5.0,
+                  "transitionBlendMode": 0,
+                  "bankBlendMode": 0
+                },
+                "patternIndex": 0,
+                "patterns": [
+                  {
+                    "id": 207211,
+                    "class": "com.symmetrylabs.slstudio.pattern.Spectrum",
+                    "modulationColor": -5832449,
+                    "parameters": {
+                      "label": "Spectrum",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true,
+                      "degs": 28.799999356269836
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true
+                  }
+                ]
+              }
+            ],
+            "patternIndex": 0,
+            "patterns": [
+              {
+                "id": 207211,
+                "class": "com.symmetrylabs.slstudio.pattern.Spectrum",
+                "modulationColor": -5832449,
+                "parameters": {
+                  "label": "Spectrum",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true,
+                  "degs": 28.799999356269836
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              }
+            ]
+          },
+          {
+            "id": 207218,
+            "class": "heronarts.lx.LXChannel",
+            "modulationColor": -60672,
+            "parameters": {
+              "label": "Channel-6",
+              "enabled": false,
+              "cue": false,
+              "midiMonitor": false,
+              "midiChannel": 16,
+              "autoCycleEnabled": false,
+              "autoCycleTimeSecs": 60.0,
+              "fader": 0.0,
+              "crossfadeGroup": 0,
+              "blendMode": 0,
+              "transitionEnabled": false,
+              "transitionTimeSecs": 5.0,
+              "transitionBlendMode": 0,
+              "autoDisable": true,
+              "speed": 0.18461538758128881,
+              "editorVisible": true,
+              "patternBlendMode": 0,
+              "blendPatterns": false
+            },
+            "warps": [],
+            "effects": [
+              {
+                "id": 207222,
+                "class": "com.symmetrylabs.shows.mikey.Ambient",
+                "modulationColor": -65532,
+                "parameters": {
+                  "label": "Ambient",
+                  "expandedInUi": true,
+                  "enabled": true,
+                  "level": 0.5580000009387731,
+                  "hue": 35.0,
+                  "sat": 0.3,
+                  "skipStrings": true
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                }
+              },
+              {
+                "id": 207225,
+                "class": "heronarts.lx.effect.BlurEffect",
+                "modulationColor": -16711756,
+                "parameters": {
+                  "label": "Blur",
+                  "expandedInUi": true,
+                  "enabled": true,
+                  "amount": 0.3199999984353781
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                }
+              }
+            ],
+            "banks": [
+              {
+                "id": 207219,
+                "class": "heronarts.lx.LXPatternBank",
+                "modulationColor": -16711800,
+                "parameters": {
+                  "label": "Bank-1",
+                  "autoCycleEnabled": false,
+                  "autoCycleTimeSecs": 60.0,
+                  "transitionEnabled": false,
+                  "transitionTimeSecs": 5.0,
+                  "transitionBlendMode": 0,
+                  "bankBlendMode": 0
+                },
+                "patternIndex": 0,
+                "patterns": [
+                  {
+                    "id": 207220,
+                    "class": "com.symmetrylabs.slstudio.pattern.TidalInterference",
+                    "modulationColor": -10419969,
+                    "parameters": {
+                      "label": "TidalInterference",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true,
+                      "palette": 14,
+                      "spdL": 4.0000001788139485,
+                      "spdR": 2.0000001788139485,
+                      "wL": 2113.60791015625,
+                      "wR": 2113.60791015625,
+                      "moire": 0.6,
+                      "dissolve": 0.02,
+                      "pulseMs": 280.0,
+                      "pBoost": 0.65,
+                      "trigger": false
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true
+                  }
+                ]
+              }
+            ],
+            "patternIndex": 0,
+            "patterns": [
+              {
+                "id": 207220,
+                "class": "com.symmetrylabs.slstudio.pattern.TidalInterference",
+                "modulationColor": -10419969,
+                "parameters": {
+                  "label": "TidalInterference",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true,
+                  "palette": 14,
+                  "spdL": 4.0000001788139485,
+                  "spdR": 2.0000001788139485,
+                  "wL": 2113.60791015625,
+                  "wR": 2113.60791015625,
+                  "moire": 0.6,
+                  "dissolve": 0.02,
+                  "pulseMs": 280.0,
+                  "pBoost": 0.65,
+                  "trigger": false
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              }
+            ]
+          },
+          {
+            "id": 207228,
+            "class": "heronarts.lx.LXChannel",
+            "modulationColor": -14483712,
+            "parameters": {
+              "label": "Channel-7",
+              "enabled": false,
+              "cue": false,
+              "midiMonitor": false,
+              "midiChannel": 16,
+              "autoCycleEnabled": false,
+              "autoCycleTimeSecs": 60.0,
+              "fader": 0.0,
+              "crossfadeGroup": 0,
+              "blendMode": 0,
+              "transitionEnabled": false,
+              "transitionTimeSecs": 5.0,
+              "transitionBlendMode": 0,
+              "autoDisable": true,
+              "speed": 1.0,
+              "editorVisible": true,
+              "patternBlendMode": 0,
+              "blendPatterns": false
+            },
+            "warps": [],
+            "effects": [],
+            "banks": [
+              {
+                "id": 207229,
+                "class": "heronarts.lx.LXPatternBank",
+                "modulationColor": -786177,
+                "parameters": {
+                  "label": "Bank-1",
+                  "autoCycleEnabled": false,
+                  "autoCycleTimeSecs": 60.0,
+                  "transitionEnabled": false,
+                  "transitionTimeSecs": 5.0,
+                  "transitionBlendMode": 0,
+                  "bankBlendMode": 0
+                },
+                "patternIndex": 0,
+                "patterns": [
+                  {
+                    "id": 207230,
+                    "class": "com.symmetrylabs.slstudio.pattern.Ripple",
+                    "modulationColor": -2556160,
+                    "parameters": {
+                      "label": "Ripple",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true,
+                      "speed": 2.000000223517418,
+                      "dist": 120.0,
+                      "x": 0.9,
+                      "y": -1.0,
+                      "z": 0.315,
+                      "ampl": 40.0,
+                      "wavel": 40.0,
+                      "period": 19541.999742016196
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true
+                  }
+                ]
+              }
+            ],
+            "patternIndex": 0,
+            "patterns": [
+              {
+                "id": 207230,
+                "class": "com.symmetrylabs.slstudio.pattern.Ripple",
+                "modulationColor": -2556160,
+                "parameters": {
+                  "label": "Ripple",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true,
+                  "speed": 2.000000223517418,
+                  "dist": 120.0,
+                  "x": 0.9,
+                  "y": -1.0,
+                  "z": 0.315,
+                  "ampl": 40.0,
+                  "wavel": 40.0,
+                  "period": 19541.999742016196
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              }
+            ]
+          },
+          {
+            "id": 207233,
+            "class": "heronarts.lx.LXChannel",
+            "modulationColor": -65287,
+            "parameters": {
+              "label": "Channel-8",
+              "enabled": false,
+              "cue": false,
+              "midiMonitor": false,
+              "midiChannel": 16,
+              "autoCycleEnabled": false,
+              "autoCycleTimeSecs": 60.0,
+              "fader": 0.0,
+              "crossfadeGroup": 0,
+              "blendMode": 0,
+              "transitionEnabled": false,
+              "transitionTimeSecs": 5.0,
+              "transitionBlendMode": 0,
+              "autoDisable": true,
+              "speed": 1.0,
+              "editorVisible": true,
+              "patternBlendMode": 0,
+              "blendPatterns": false
+            },
+            "warps": [],
+            "effects": [
+              {
+                "id": 207248,
+                "class": "com.symmetrylabs.shows.mikey.GroupStripFilter",
+                "modulationColor": -17664,
+                "parameters": {
+                  "label": "GroupStripFilter",
+                  "expandedInUi": true,
+                  "enabled": true,
+                  "g1": true,
+                  "g2": true,
+                  "g3": true,
+                  "g4": true,
+                  "g5": true,
+                  "g6": false,
+                  "g7": false,
+                  "g8": false
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                }
+              },
+              {
+                "id": 207277,
+                "class": "com.symmetrylabs.shows.mikey.Ambient",
+                "modulationColor": -57088,
+                "parameters": {
+                  "label": "Ambient",
+                  "expandedInUi": true,
+                  "enabled": false,
+                  "level": 0.5640000008046627,
+                  "hue": 35.0,
+                  "sat": 0.3,
+                  "skipStrings": true
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                }
+              }
+            ],
+            "banks": [
+              {
+                "id": 207234,
+                "class": "heronarts.lx.LXPatternBank",
+                "modulationColor": -8126720,
+                "parameters": {
+                  "label": "Bank-1",
+                  "autoCycleEnabled": false,
+                  "autoCycleTimeSecs": 60.0,
+                  "transitionEnabled": false,
+                  "transitionTimeSecs": 5.0,
+                  "transitionBlendMode": 0,
+                  "bankBlendMode": 0
+                },
+                "patternIndex": 10,
+                "patterns": [
+                  {
+                    "id": 207235,
+                    "class": "com.symmetrylabs.slstudio.pattern.SpaceTime",
+                    "modulationColor": -65351,
+                    "parameters": {
+                      "label": "SpaceTime",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true,
+                      "Speed": 0.21000000648200512,
+                      "Size": 0.640000008046627
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true
+                  },
+                  {
+                    "id": 207256,
+                    "class": "com.symmetrylabs.slstudio.pattern.Noise",
+                    "modulationColor": -65304,
+                    "parameters": {
+                      "label": "Noise",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true,
+                      "Hue": 251.99999503791332,
+                      "Spark": 0.0,
+                      "Wave": 0.0,
+                      "xPos": 0.5,
+                      "yPos": 0.5,
+                      "xRot": 0.5,
+                      "yRot": 0.5,
+                      "zRot": 0.5,
+                      "Spin": 0.5399999991059303,
+                      "X-SYM": false,
+                      "Y-SYM": false,
+                      "R-SYM": false,
+                      "X-DUP": false,
+                      "JOG": false,
+                      "GREY": false,
+                      "Speed": 0.55,
+                      "Symm": 0,
+                      "Anim": 4,
+                      "Dens": 0.5800000004470348,
+                      "AnimResets": false
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true
+                  },
+                  {
+                    "id": 207260,
+                    "class": "com.symmetrylabs.slstudio.pattern.Swim",
+                    "modulationColor": -3539200,
+                    "parameters": {
+                      "label": "Swim",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true,
+                      "HueVar": 0.1,
+                      "Crazy": 0.5,
+                      "Speed": 0.5,
+                      "Hue": 0.0,
+                      "Mono": false
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true
+                  },
+                  {
+                    "id": 207267,
+                    "class": "com.symmetrylabs.slstudio.pattern.texture.TextureCorals",
+                    "modulationColor": -61184,
+                    "parameters": {
+                      "label": "TextureCorals",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true,
+                      "Rate": 2999.99998183921,
+                      "xOffset": 0.0,
+                      "yOffset": 0.0,
+                      "xZoom": 0.0,
+                      "yZoom": 0.0,
+                      "Interp": true
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true
+                  },
+                  {
+                    "id": 207270,
+                    "class": "com.symmetrylabs.slstudio.pattern.texture.TextureSunsets",
+                    "modulationColor": -7274241,
+                    "parameters": {
+                      "label": "TextureSunsets",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true,
+                      "Rate": 3000.0,
+                      "xOffset": 0.0,
+                      "yOffset": 0.0,
+                      "xZoom": 0.0,
+                      "yZoom": 0.0,
+                      "Interp": true
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true
+                  },
+                  {
+                    "id": 207275,
+                    "class": "com.symmetrylabs.slstudio.pattern.Awaken",
+                    "modulationColor": -15531777,
+                    "parameters": {
+                      "label": "Awaken",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true,
+                      "palette": 10,
+                      "speed": 92.00000566244125,
+                      "width": 2113.60791015625,
+                      "wipeOut": true,
+                      "refill": true,
+                      "trigger": false,
+                      "reset": false
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true,
+                    "paletteName": "hb/sunrise"
+                  },
+                  {
+                    "id": 207280,
+                    "class": "com.symmetrylabs.shows.mikey.TidalLight",
+                    "modulationColor": -1024,
+                    "parameters": {
+                      "label": "TidalLight",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true,
+                      "Period": 40.0,
+                      "Reach": 0.35,
+                      "Drift": 0.25,
+                      "Meet": 0.5,
+                      "Soft": 0.12,
+                      "Ripple": 0.3,
+                      "Clash": 0.7,
+                      "SouthHue": 200.0,
+                      "NorthHue": 280.0,
+                      "MeetHue": 40.0,
+                      "Sat": 0.85,
+                      "Floor": 0.05,
+                      "Strings": 0.6
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true
+                  },
+                  {
+                    "id": 207282,
+                    "class": "com.symmetrylabs.slstudio.pattern.texture.TextureOceans",
+                    "modulationColor": -65466,
+                    "parameters": {
+                      "label": "TextureOceans",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true,
+                      "Rate": 3000.0,
+                      "xOffset": 0.0,
+                      "yOffset": 0.0,
+                      "xZoom": 0.0,
+                      "yZoom": 0.0,
+                      "Interp": true
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true
+                  },
+                  {
+                    "id": 207285,
+                    "class": "com.symmetrylabs.slstudio.pattern.Sparkle",
+                    "modulationColor": -1179393,
+                    "parameters": {
+                      "label": "Sparkle",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true,
+                      "Dens": 0.3299999959766865,
+                      "Attack": 0.1400000058114529,
+                      "Decay": 0.0,
+                      "Hue": 0.5,
+                      "HueVar": 0.25,
+                      "Sat": 0.5799999982118607
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true
+                  },
+                  {
+                    "id": 207427,
+                    "class": "com.symmetrylabs.shows.mikey.Aurora",
+                    "modulationColor": -11520,
+                    "parameters": {
+                      "label": "Aurora",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true,
+                      "Speed": 0.3,
+                      "Scale": 0.778999993763864,
+                      "Folds": 0.55,
+                      "Shimmer": 0.6999999955296516,
+                      "HueA": 150.0,
+                      "HueB": 190.0,
+                      "HueC": 290.0,
+                      "Sat": 0.85,
+                      "Floor": 0.3899999950826168,
+                      "Strings": 0.6
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true
+                  },
+                  {
+                    "id": 207435,
+                    "class": "com.symmetrylabs.shows.mikey.BarJewels",
+                    "modulationColor": -65342,
+                    "parameters": {
+                      "label": "BarJewels",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true,
+                      "Set": 0,
+                      "Step": 4.0,
+                      "Fade": 0.6,
+                      "Spread": 1.0,
+                      "Chunk": 3.0,
+                      "Twinkle": 0.15
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true
+                  }
+                ]
+              }
+            ],
+            "patternIndex": 0,
+            "patterns": [
+              {
+                "id": 207235,
+                "class": "com.symmetrylabs.slstudio.pattern.SpaceTime",
+                "modulationColor": -65351,
+                "parameters": {
+                  "label": "SpaceTime",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true,
+                  "Speed": 0.21000000648200512,
+                  "Size": 0.640000008046627
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              },
+              {
+                "id": 207256,
+                "class": "com.symmetrylabs.slstudio.pattern.Noise",
+                "modulationColor": -65304,
+                "parameters": {
+                  "label": "Noise",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true,
+                  "Hue": 251.99999503791332,
+                  "Spark": 0.0,
+                  "Wave": 0.0,
+                  "xPos": 0.5,
+                  "yPos": 0.5,
+                  "xRot": 0.5,
+                  "yRot": 0.5,
+                  "zRot": 0.5,
+                  "Spin": 0.5399999991059303,
+                  "X-SYM": false,
+                  "Y-SYM": false,
+                  "R-SYM": false,
+                  "X-DUP": false,
+                  "JOG": false,
+                  "GREY": false,
+                  "Speed": 0.55,
+                  "Symm": 0,
+                  "Anim": 4,
+                  "Dens": 0.5800000004470348,
+                  "AnimResets": false
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              },
+              {
+                "id": 207260,
+                "class": "com.symmetrylabs.slstudio.pattern.Swim",
+                "modulationColor": -3539200,
+                "parameters": {
+                  "label": "Swim",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true,
+                  "HueVar": 0.1,
+                  "Crazy": 0.5,
+                  "Speed": 0.5,
+                  "Hue": 0.0,
+                  "Mono": false
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              },
+              {
+                "id": 207267,
+                "class": "com.symmetrylabs.slstudio.pattern.texture.TextureCorals",
+                "modulationColor": -61184,
+                "parameters": {
+                  "label": "TextureCorals",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true,
+                  "Rate": 2999.99998183921,
+                  "xOffset": 0.0,
+                  "yOffset": 0.0,
+                  "xZoom": 0.0,
+                  "yZoom": 0.0,
+                  "Interp": true
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              },
+              {
+                "id": 207270,
+                "class": "com.symmetrylabs.slstudio.pattern.texture.TextureSunsets",
+                "modulationColor": -7274241,
+                "parameters": {
+                  "label": "TextureSunsets",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true,
+                  "Rate": 3000.0,
+                  "xOffset": 0.0,
+                  "yOffset": 0.0,
+                  "xZoom": 0.0,
+                  "yZoom": 0.0,
+                  "Interp": true
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              },
+              {
+                "id": 207275,
+                "class": "com.symmetrylabs.slstudio.pattern.Awaken",
+                "modulationColor": -15531777,
+                "parameters": {
+                  "label": "Awaken",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true,
+                  "palette": 10,
+                  "speed": 92.00000566244125,
+                  "width": 2113.60791015625,
+                  "wipeOut": true,
+                  "refill": true,
+                  "trigger": false,
+                  "reset": false
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true,
+                "paletteName": "hb/sunrise"
+              },
+              {
+                "id": 207280,
+                "class": "com.symmetrylabs.shows.mikey.TidalLight",
+                "modulationColor": -1024,
+                "parameters": {
+                  "label": "TidalLight",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true,
+                  "Period": 40.0,
+                  "Reach": 0.35,
+                  "Drift": 0.25,
+                  "Meet": 0.5,
+                  "Soft": 0.12,
+                  "Ripple": 0.3,
+                  "Clash": 0.7,
+                  "SouthHue": 200.0,
+                  "NorthHue": 280.0,
+                  "MeetHue": 40.0,
+                  "Sat": 0.85,
+                  "Floor": 0.05,
+                  "Strings": 0.6
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              },
+              {
+                "id": 207282,
+                "class": "com.symmetrylabs.slstudio.pattern.texture.TextureOceans",
+                "modulationColor": -65466,
+                "parameters": {
+                  "label": "TextureOceans",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true,
+                  "Rate": 3000.0,
+                  "xOffset": 0.0,
+                  "yOffset": 0.0,
+                  "xZoom": 0.0,
+                  "yZoom": 0.0,
+                  "Interp": true
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              },
+              {
+                "id": 207285,
+                "class": "com.symmetrylabs.slstudio.pattern.Sparkle",
+                "modulationColor": -1179393,
+                "parameters": {
+                  "label": "Sparkle",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true,
+                  "Dens": 0.3299999959766865,
+                  "Attack": 0.1400000058114529,
+                  "Decay": 0.0,
+                  "Hue": 0.5,
+                  "HueVar": 0.25,
+                  "Sat": 0.5799999982118607
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              },
+              {
+                "id": 207427,
+                "class": "com.symmetrylabs.shows.mikey.Aurora",
+                "modulationColor": -11520,
+                "parameters": {
+                  "label": "Aurora",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true,
+                  "Speed": 0.3,
+                  "Scale": 0.778999993763864,
+                  "Folds": 0.55,
+                  "Shimmer": 0.6999999955296516,
+                  "HueA": 150.0,
+                  "HueB": 190.0,
+                  "HueC": 290.0,
+                  "Sat": 0.85,
+                  "Floor": 0.3899999950826168,
+                  "Strings": 0.6
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              },
+              {
+                "id": 207435,
+                "class": "com.symmetrylabs.shows.mikey.BarJewels",
+                "modulationColor": -65342,
+                "parameters": {
+                  "label": "BarJewels",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true,
+                  "Set": 0,
+                  "Step": 4.0,
+                  "Fade": 0.6,
+                  "Spread": 1.0,
+                  "Chunk": 3.0,
+                  "Twinkle": 0.15
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              }
+            ]
+          },
+          {
+            "id": 207734,
+            "class": "heronarts.lx.LXChannel",
+            "modulationColor": -16383745,
+            "parameters": {
+              "label": "Channel-9",
+              "enabled": false,
+              "cue": false,
+              "midiMonitor": false,
+              "midiChannel": 16,
+              "autoCycleEnabled": false,
+              "autoCycleTimeSecs": 60.0,
+              "fader": 0.0,
+              "crossfadeGroup": 0,
+              "blendMode": 0,
+              "transitionEnabled": false,
+              "transitionTimeSecs": 5.0,
+              "transitionBlendMode": 0,
+              "autoDisable": true,
+              "speed": 0.23076922725886106,
+              "editorVisible": true,
+              "patternBlendMode": 0,
+              "blendPatterns": false
+            },
+            "warps": [],
+            "effects": [
+              {
+                "id": 207748,
+                "class": "heronarts.lx.effect.BlurEffect",
+                "modulationColor": -59648,
+                "parameters": {
+                  "label": "Blur",
+                  "expandedInUi": true,
+                  "enabled": true,
+                  "amount": 0.30999999307096004
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                }
+              },
+              {
+                "id": 207804,
+                "class": "com.symmetrylabs.shows.mikey.GroupStripFilter",
+                "modulationColor": -65024,
+                "parameters": {
+                  "label": "GroupStripFilter",
+                  "expandedInUi": true,
+                  "enabled": true,
+                  "g1": true,
+                  "g2": true,
+                  "g3": true,
+                  "g4": true,
+                  "g5": true,
+                  "g6": false,
+                  "g7": true,
+                  "g8": true
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                }
+              }
+            ],
+            "banks": [
+              {
+                "id": 207735,
+                "class": "heronarts.lx.LXPatternBank",
+                "modulationColor": -65412,
+                "parameters": {
+                  "label": "Bank-1",
+                  "autoCycleEnabled": false,
+                  "autoCycleTimeSecs": 60.0,
+                  "transitionEnabled": true,
+                  "transitionTimeSecs": 5.0,
+                  "transitionBlendMode": 0,
+                  "bankBlendMode": 0
+                },
+                "patternIndex": 0,
+                "patterns": [
+                  {
+                    "id": 207739,
+                    "class": "com.symmetrylabs.slstudio.pattern.Balance",
+                    "modulationColor": -16756737,
+                    "parameters": {
+                      "label": "Balance",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true,
+                      "Hue": 0.4,
+                      "Speed": 0.5,
+                      "Crazy": 0.20000000298023224
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true
+                  },
+                  {
+                    "id": 207792,
+                    "class": "com.symmetrylabs.slstudio.pattern.Blank",
+                    "modulationColor": -16711913,
+                    "parameters": {
+                      "label": "Blank",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true
+                  },
+                  {
+                    "id": 207794,
+                    "class": "com.symmetrylabs.slstudio.pattern.Blank",
+                    "modulationColor": -3277056,
+                    "parameters": {
+                      "label": "Blank",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true
+                  },
+                  {
+                    "id": 207796,
+                    "class": "com.symmetrylabs.slstudio.pattern.Blank",
+                    "modulationColor": -16775425,
+                    "parameters": {
+                      "label": "Blank",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true
+                  },
+                  {
+                    "id": 207790,
+                    "class": "com.symmetrylabs.slstudio.pattern.Noise",
+                    "modulationColor": -35584,
+                    "parameters": {
+                      "label": "Noise",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true,
+                      "Hue": 327.60000072419643,
+                      "Spark": 0.0,
+                      "Wave": 0.0,
+                      "xPos": 0.5,
+                      "yPos": 0.5,
+                      "xRot": 0.5,
+                      "yRot": 0.5,
+                      "zRot": 0.5,
+                      "Spin": 0.5,
+                      "X-SYM": false,
+                      "Y-SYM": false,
+                      "R-SYM": false,
+                      "X-DUP": false,
+                      "JOG": false,
+                      "GREY": false,
+                      "Speed": 0.55,
+                      "Symm": 0,
+                      "Anim": 5,
+                      "Dens": 0.6,
+                      "AnimResets": false
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true
+                  },
+                  {
+                    "id": 207798,
+                    "class": "com.symmetrylabs.slstudio.pattern.Blank",
+                    "modulationColor": -9175296,
+                    "parameters": {
+                      "label": "Blank",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true
+                  },
+                  {
+                    "id": 207800,
+                    "class": "com.symmetrylabs.slstudio.pattern.Blank",
+                    "modulationColor": -6422784,
+                    "parameters": {
+                      "label": "Blank",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true
+                  },
+                  {
+                    "id": 207802,
+                    "class": "com.symmetrylabs.slstudio.pattern.Blank",
+                    "modulationColor": -11271937,
+                    "parameters": {
+                      "label": "Blank",
+                      "expandedInUi": true,
+                      "Enabled": true,
+                      "Cycle": true
+                    },
+                    "modulation": {
+                      "modulators": [],
+                      "modulations": [],
+                      "triggers": []
+                    },
+                    "autoCycleEnabled": true
+                  }
+                ]
+              }
+            ],
+            "patternIndex": 0,
+            "patterns": [
+              {
+                "id": 207739,
+                "class": "com.symmetrylabs.slstudio.pattern.Balance",
+                "modulationColor": -16756737,
+                "parameters": {
+                  "label": "Balance",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true,
+                  "Hue": 0.4,
+                  "Speed": 0.5,
+                  "Crazy": 0.20000000298023224
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              },
+              {
+                "id": 207790,
+                "class": "com.symmetrylabs.slstudio.pattern.Noise",
+                "modulationColor": -35584,
+                "parameters": {
+                  "label": "Noise",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true,
+                  "Hue": 327.60000072419643,
+                  "Spark": 0.0,
+                  "Wave": 0.0,
+                  "xPos": 0.5,
+                  "yPos": 0.5,
+                  "xRot": 0.5,
+                  "yRot": 0.5,
+                  "zRot": 0.5,
+                  "Spin": 0.5,
+                  "X-SYM": false,
+                  "Y-SYM": false,
+                  "R-SYM": false,
+                  "X-DUP": false,
+                  "JOG": false,
+                  "GREY": false,
+                  "Speed": 0.55,
+                  "Symm": 0,
+                  "Anim": 5,
+                  "Dens": 0.6,
+                  "AnimResets": false
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              },
+              {
+                "id": 207792,
+                "class": "com.symmetrylabs.slstudio.pattern.Blank",
+                "modulationColor": -16711913,
+                "parameters": {
+                  "label": "Blank",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              },
+              {
+                "id": 207794,
+                "class": "com.symmetrylabs.slstudio.pattern.Blank",
+                "modulationColor": -3277056,
+                "parameters": {
+                  "label": "Blank",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              },
+              {
+                "id": 207796,
+                "class": "com.symmetrylabs.slstudio.pattern.Blank",
+                "modulationColor": -16775425,
+                "parameters": {
+                  "label": "Blank",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              },
+              {
+                "id": 207798,
+                "class": "com.symmetrylabs.slstudio.pattern.Blank",
+                "modulationColor": -9175296,
+                "parameters": {
+                  "label": "Blank",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              },
+              {
+                "id": 207800,
+                "class": "com.symmetrylabs.slstudio.pattern.Blank",
+                "modulationColor": -6422784,
+                "parameters": {
+                  "label": "Blank",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              },
+              {
+                "id": 207802,
+                "class": "com.symmetrylabs.slstudio.pattern.Blank",
+                "modulationColor": -11271937,
+                "parameters": {
+                  "label": "Blank",
+                  "expandedInUi": true,
+                  "Enabled": true,
+                  "Cycle": true
+                },
+                "modulation": {
+                  "modulators": [],
+                  "modulations": [],
+                  "triggers": []
+                },
+                "autoCycleEnabled": true
+              }
+            ]
+          }
+        ],
+        "shelf": {
+          "id": 34,
+          "class": "heronarts.lx.modulator.APC40Mk2Shelf",
+          "modulationColor": -65433,
+          "parameters": {
+            "label": "APC40Mk2 Shelf",
+            "running": false,
+            "trigger": false,
+            "K0": 0.0,
+            "K1": 0.0,
+            "K2": 0.0,
+            "K3": 0.0,
+            "K4": 0.0,
+            "K5": 0.0,
+            "K6": 0.0,
+            "K7": 0.0,
+            "T0": false,
+            "T1": false,
+            "T2": false,
+            "T3": false
+          }
+        }
+      }
+    ],
+    "master": {
+      "id": 18,
+      "class": "heronarts.lx.LXMasterChannel",
+      "modulationColor": -16713985,
+      "parameters": {
+        "label": "Master"
+      },
+      "warps": [],
+      "effects": []
+    },
+    "tempo": {
+      "id": 27,
+      "class": "heronarts.lx.Tempo",
+      "modulationColor": -16711887,
+      "parameters": {
+        "label": "",
+        "period": 1190.75,
+        "bpm": 50.38841066554692,
+        "tap": false,
+        "nudgeUp": false,
+        "nudgeDown": false,
+        "beatsPerMeasure": 4,
+        "trigger": false,
+        "enabled": true
+      }
+    },
+    "audio": {
+      "id": 20,
+      "class": "heronarts.lx.audio.LXAudioEngine",
+      "modulationColor": -16711831,
+      "parameters": {
+        "label": "Audio",
+        "enabled": false,
+        "mode": 1
+      },
+      "meter": {
+        "id": 23,
+        "class": "heronarts.lx.audio.GraphicMeter",
+        "modulationColor": -16711858,
+        "parameters": {
+          "label": "Meter",
+          "running": false,
+          "trigger": false,
+          "gain": -2.8799999999999937,
+          "range": 68.7,
+          "attack": 10.0,
+          "release": 100.0,
+          "slope": 4.5,
+          "Band-1": 0.0,
+          "Band-2": 0.0,
+          "Band-3": 0.0,
+          "Band-4": 0.0,
+          "Band-5": 0.0,
+          "Band-6": 0.0,
+          "Band-7": 0.0,
+          "Band-8": 0.0,
+          "Band-9": 0.0,
+          "Band-10": 0.0,
+          "Band-11": 0.0,
+          "Band-12": 0.0,
+          "Band-13": 0.0,
+          "Band-14": 0.0,
+          "Band-15": 0.0,
+          "Band-16": 0.0
+        }
+      },
+      "input": {
+        "id": 21,
+        "class": "heronarts.lx.audio.LXAudioInput",
+        "modulationColor": -16711917,
+        "parameters": {
+          "label": "Audio Input",
+          "device": 0
+        }
+      },
+      "output": {
+        "id": 22,
+        "class": "heronarts.lx.audio.LXAudioOutput",
+        "modulationColor": -16711727,
+        "parameters": {
+          "label": "Audio Output",
+          "file": "../../Music/Music/Media.localized/Music/Unknown Artist/Unknown Album/release-with classical.wav",
+          "trigger": false,
+          "looping": false,
+          "play": false
+        }
+      }
+    },
+    "automation": {
+      "id": 26,
+      "class": "heronarts.lx.LXAutomationRecorder",
+      "modulationColor": -44800,
+      "parameters": {
+        "label": "automation",
+        "TriggerVezer": true,
+        "VezerSequence": "christmas",
+        "VezerPort": "7777",
+        "VezerIpAddress": "localhost",
+        "Loop": false,
+        "AutoPlay": false
+      },
+      "AUTOMATION_EVENTS": []
+    },
+    "output": {
+      "id": 19,
+      "class": "heronarts.lx.LXEngine$Output",
+      "modulationColor": -65446,
+      "parameters": {
+        "label": "Output",
+        "enabled": false,
+        "mode": 0,
+        "fps": 0.0,
+        "gamma": 0,
+        "brightness": 0.0
+      }
+    },
+    "components": {
+      "GammaExpander": {
+        "id": 40,
+        "class": "com.symmetrylabs.slstudio.component.GammaExpander",
+        "modulationColor": -63488,
+        "parameters": {
+          "label": "GammaExpander",
+          "ON": true,
+          "GMA": 0,
+          "RGMA": 2.0,
+          "GGMA": 2.2,
+          "BGMA": 2.8
+        }
+      },
+      "DMXParameterMapper": {
+        "id": 73,
+        "class": "com.symmetrylabs.util.dmx.DMXParameterMapper",
+        "modulationColor": -46592,
+        "parameters": {
+          "label": "DMXParameterMapper"
+        },
+        "mappings": []
+      },
+      "networkSyncManager": {
+        "id": 71,
+        "class": "com.symmetrylabs.slstudio.sync.NetworkSyncManager",
+        "modulationColor": -2816,
+        "parameters": {
+          "label": "NetworkSync",
+          "syncChannelEnabled0": true,
+          "syncChannelParam0": 15,
+          "syncChannelEnabled1": false,
+          "syncChannelParam1": 1,
+          "syncChannelEnabled2": false,
+          "syncChannelParam2": 1,
+          "syncChannelEnabled3": false,
+          "syncChannelParam3": 1,
+          "syncChannelEnabled4": false,
+          "syncChannelParam4": 1,
+          "syncChannelEnabled5": false,
+          "syncChannelParam5": 1,
+          "syncChannelEnabled6": false,
+          "syncChannelParam6": 1,
+          "syncChannelEnabled7": false,
+          "syncChannelParam7": 1,
+          "legacyMigrated": false,
+          "targetChannelParam": 15,
+          "syncEnabled": false
+        }
+      },
+      "envelop": {
+        "id": 35,
+        "class": "com.symmetrylabs.slstudio.envelop.Envelop",
+        "modulationColor": -16711858,
+        "parameters": {
+          "label": "Envelop",
+          "running": true,
+          "trigger": false
+        },
+        "source": {
+          "id": 36,
+          "class": "com.symmetrylabs.slstudio.envelop.Envelop$Source",
+          "modulationColor": -16711847,
+          "parameters": {
+            "label": "Source",
+            "running": true,
+            "trigger": false,
+            "Gain": 0.0,
+            "Range": 24.0,
+            "Attack": 25.0,
+            "Release": 50.0,
+            "Source-1": 0.0,
+            "Source-2": 0.0,
+            "Source-3": 0.0,
+            "Source-4": 0.0,
+            "Source-5": 0.0,
+            "Source-6": 0.0,
+            "Source-7": 0.0,
+            "Source-8": 0.0,
+            "Source-9": 0.0,
+            "Source-10": 0.0,
+            "Source-11": 0.0,
+            "Source-12": 0.0,
+            "Source-13": 0.0,
+            "Source-14": 0.0,
+            "Source-15": 0.0,
+            "Source-16": 0.0
+          }
+        },
+        "decode": {
+          "id": 37,
+          "class": "com.symmetrylabs.slstudio.envelop.Envelop$Decode",
+          "modulationColor": -4783873,
+          "parameters": {
+            "label": "Decode",
+            "running": true,
+            "trigger": false,
+            "Gain": 0.0,
+            "Range": 24.0,
+            "Attack": 25.0,
+            "Release": 50.0,
+            "Decode-1": 0.0,
+            "Decode-2": 0.0,
+            "Decode-3": 0.0,
+            "Decode-4": 0.0,
+            "Decode-5": 0.0,
+            "Decode-6": 0.0,
+            "Decode-7": 0.0,
+            "Decode-8": 0.0
+          }
+        }
+      },
+      "outputControl": {
+        "id": 66,
+        "class": "com.symmetrylabs.slstudio.output.OutputControl",
+        "modulationColor": -16711788,
+        "parameters": {
+          "label": "Output Control",
+          "Broadcast packet enabled": false,
+          "test unicast": false,
+          "broadcast (10.255.255.255)": false
+        }
+      },
+      "swatches": {
+        "id": 29,
+        "class": "com.symmetrylabs.slstudio.palettes.SwatchLibrary",
+        "modulationColor": -11008,
+        "parameters": {
+          "label": "",
+          "transitionTime": 0.0
+        },
+        "swatches": [
+          {
+            "index": 0,
+            "hue": 0.0,
+            "sat": 100.0,
+            "brightness": 100.0
+          },
+          {
+            "index": 1,
+            "hue": 30.0,
+            "sat": 100.0,
+            "brightness": 100.0
+          },
+          {
+            "index": 2,
+            "hue": 60.0,
+            "sat": 100.0,
+            "brightness": 100.0
+          },
+          {
+            "index": 3,
+            "hue": 111.0,
+            "sat": 100.0,
+            "brightness": 100.0
+          },
+          {
+            "index": 4,
+            "hue": 180.0,
+            "sat": 100.0,
+            "brightness": 100.0
+          },
+          {
+            "index": 5,
+            "hue": 225.0,
+            "sat": 100.0,
+            "brightness": 100.0
+          },
+          {
+            "index": 6,
+            "hue": 270.0,
+            "sat": 100.0,
+            "brightness": 100.0
+          }
+        ]
+      }
+    },
+    "modulation": {
+      "modulators": [
+        {
+          "id": 207096,
+          "class": "heronarts.lx.audio.AudioBrain",
+          "modulationColor": -52736,
+          "parameters": {
+            "label": "Brain",
+            "running": false,
+            "trigger": false,
+            "smooth": 350.0,
+            "sensitivity": 0.5,
+            "decay": 350.0,
+            "idle": 0.45,
+            "syncTempo": false,
+            "energy": 0.3494928777217865,
+            "bass": 0.4238780736923218,
+            "mid": 0.22130680084228516,
+            "treble": 0.40329375863075256,
+            "pulse": 0.03782810643315315,
+            "kick": 0.0,
+            "phase": 0.4393342718077197,
+            "confidence": 0.0,
+            "bpm": 123.42107596597987,
+            "beat": false,
+            "onset": false
+          }
+        },
+        {
+          "id": 207145,
+          "class": "heronarts.lx.modulator.VariableLFO",
+          "modulationColor": -65497,
+          "parameters": {
+            "label": "LFO 1",
+            "running": true,
+            "trigger": false,
+            "loop": true,
+            "wave": 0,
+            "period": 41196.177649648445,
+            "skew": 0.0,
+            "shape": 0.0,
+            "phase": 0.0,
+            "exp": 0.0
+          }
+        },
+        {
+          "id": 207216,
+          "class": "heronarts.lx.modulator.VariableLFO",
+          "modulationColor": -16711756,
+          "parameters": {
+            "label": "LFO 1",
+            "running": true,
+            "trigger": false,
+            "loop": true,
+            "wave": 0,
+            "period": 31384.291846722994,
+            "skew": 0.0,
+            "shape": 0.0,
+            "phase": 0.0,
+            "exp": 0.0
+          }
+        },
+        {
+          "id": 207425,
+          "class": "heronarts.lx.modulator.VariableLFO",
+          "modulationColor": -9568512,
+          "parameters": {
+            "label": "LFO 1",
+            "running": true,
+            "trigger": false,
+            "loop": true,
+            "wave": 0,
+            "period": 5585.591401324905,
+            "skew": 0.0,
+            "shape": 0.0,
+            "phase": 0.0,
+            "exp": 0.0
+          }
+        },
+        {
+          "id": 207430,
+          "class": "heronarts.lx.modulator.VariableLFO",
+          "modulationColor": -459008,
+          "parameters": {
+            "label": "LFO 2",
+            "running": true,
+            "trigger": false,
+            "loop": true,
+            "wave": 0,
+            "period": 43032.37337983107,
+            "skew": 0.0,
+            "shape": 0.0,
+            "phase": 0.0,
+            "exp": 0.0
+          }
+        }
+      ],
+      "modulations": [
+        {
+          "source": {
+            "id": 207145
+          },
+          "target": {
+            "componentId": 207094,
+            "parameterPath": "Hue"
+          },
+          "id": 207190,
+          "class": "heronarts.lx.parameter.LXCompoundModulation",
+          "modulationColor": -16711700,
+          "parameters": {
+            "label": "",
+            "enabled": true,
+            "Polarity": 0,
+            "Range": 0.7596153756603599
+          }
+        },
+        {
+          "source": {
+            "id": 207216
+          },
+          "target": {
+            "componentId": 207094,
+            "parameterPath": "Dens"
+          },
+          "id": 207217,
+          "class": "heronarts.lx.parameter.LXCompoundModulation",
+          "modulationColor": -65324,
+          "parameters": {
+            "label": "",
+            "enabled": true,
+            "Polarity": 0,
+            "Range": 0.466346160043031
+          }
+        },
+        {
+          "source": {
+            "id": 207425
+          },
+          "target": {
+            "componentId": 207126,
+            "parameterPath": "Scale"
+          },
+          "id": 207426,
+          "class": "heronarts.lx.parameter.LXCompoundModulation",
+          "modulationColor": -12189441,
+          "parameters": {
+            "label": "",
+            "enabled": true,
+            "Polarity": 0,
+            "Range": 0.9615384782664478
+          }
+        },
+        {
+          "source": {
+            "id": 207430
+          },
+          "target": {
+            "componentId": 207092,
+            "parameterPath": "Twinkle"
+          },
+          "id": 207437,
+          "class": "heronarts.lx.parameter.LXCompoundModulation",
+          "modulationColor": -16776961,
+          "parameters": {
+            "label": "",
+            "enabled": true,
+            "Polarity": 0,
+            "Range": 0.2500000074505806
+          }
+        }
+      ],
+      "triggers": []
+    },
+    "osc": {
+      "id": 24,
+      "class": "heronarts.lx.osc.LXOscEngine",
+      "modulationColor": -15662849,
+      "parameters": {
+        "label": "OSC",
+        "receiveHost": "127.0.0.1",
+        "receivePort": 3030,
+        "receiveActive": true,
+        "transmitHost": "localhost",
+        "transmitPort": 3131,
+        "transmitActive": true
+      },
+      "extraDestinations": []
+    },
+    "artnet": {
+      "id": 25,
+      "class": "com.symmetrylabs.util.artnet.ArtNetEngine",
+      "modulationColor": -16711733,
+      "parameters": {
+        "label": "Art-Net",
+        "subNet": 0,
+        "inputUniverse": 0,
+        "outputUniverse": 1,
+        "inputEnabled": false,
+        "outputEnabled": false
+      }
+    },
+    "midi": {
+      "inputs": [
+        {
+          "name": "Real Time Sequencer",
+          "channel": true,
+          "control": false,
+          "sync": false
+        }
+      ],
+      "surfaces": [],
+      "mapping": []
+    }
+  },
+  "externals": {
+    "channelPresets": {
+      "presets": {}
+    },
+    "ui": {
+      "audioExpanded": true,
+      "paletteExpanded": true,
+      "engineExpanded": true,
+      "clipViewVisible": true,
+      "modulatorExpanded": {
+        "207096": true,
+        "207145": true,
+        "207216": true,
+        "207425": true,
+        "207430": true
+      },
+      "preview": {
+        "radius": 2712.2265357078722,
+        "theta": 0.0,
+        "phi": 0.0,
+        "roll": 0.0,
+        "positionX": 0.0,
+        "positionY": 2106.800048828125,
+        "positionZ": 167.64999389648438,
+        "orientW": 0.37434375,
+        "orientX": 0.5917768,
+        "orientY": -0.58889246,
+        "orientZ": -0.40357485
+      }
+    }
+  }
+}
