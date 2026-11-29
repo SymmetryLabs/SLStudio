@@ -59,6 +59,11 @@ public class UIDoubleBox extends UINumberBox implements UIControlTarget, UIModul
     }
 
     @Override
+    public LXParameter getOscParameter() {
+        return this.parameter;
+    }
+
+    @Override
     public String getDescription() {
         return UIParameterControl.getDescription(this.parameter);
     }

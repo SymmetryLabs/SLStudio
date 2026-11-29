@@ -34,6 +34,7 @@ import heronarts.lx.LXEngine;
 import heronarts.lx.LXLoopTask;
 import heronarts.lx.LXMappingEngine;
 import heronarts.lx.LXModulationEngine;
+import heronarts.lx.osc.LXOscEngine;
 import heronarts.lx.midi.LXMidiEngine;
 import heronarts.lx.midi.LXMidiMapping;
 import heronarts.lx.parameter.LXNormalizedParameter;
@@ -83,6 +84,26 @@ public class UI implements LXEngine.Dispatch {
         @Override
         public float getHeight() {
             return this.ui.applet.height;
+        }
+
+        @Override
+        void mousePressed(MouseEvent mouseEvent, float mx, float my) {
+            suppressMouseClick = false;
+            if ((mouseEvent.getButton() == PConstants.LEFT) && oscContextMenu.isVisible() && !oscContextMenu.contains(mx, my)) {
+                oscContextMenu.close();
+                suppressMouseClick = true;
+                return;
+            }
+            super.mousePressed(mouseEvent, mx, my);
+        }
+
+        @Override
+        void mouseClicked(MouseEvent mouseEvent, float mx, float my) {
+            if (suppressMouseClick) {
+                suppressMouseClick = false;
+                return;
+            }
+            super.mouseClicked(mouseEvent, mx, my);
         }
 
         @Override
@@ -276,6 +297,10 @@ public class UI implements LXEngine.Dispatch {
 
     public final UIRoot root;
 
+    private final UIOscContextMenu oscContextMenu;
+
+    private boolean suppressMouseClick = false;
+
     public final StringParameter contextualHelpText = new StringParameter("Contextual Help");
 
     private boolean hasBackground = false;
@@ -366,6 +391,7 @@ public class UI implements LXEngine.Dispatch {
         this.registry = new UIRegistry();
         LX.initTimer.log("P3LX: UI: Theme");
         this.root = new UIRoot();
+        this.oscContextMenu = new UIOscContextMenu(this);
         LX.initTimer.log("P3LX: UI: Root");
         applet.registerMethod("draw", this);
         applet.registerMethod("keyEvent", this);
@@ -481,6 +507,19 @@ public class UI implements LXEngine.Dispatch {
 
     private boolean isMapping() {
         return this.midiMapping || this.modulationSourceMapping || this.modulationTargetMapping || this.triggerSourceMapping || this.triggerTargetMapping;
+    }
+
+    boolean openOscContextMenu(LXParameter parameter, float x, float y) {
+        String oscAddress = LXOscEngine.getOscAddress(parameter);
+        if (oscAddress == null) {
+            return false;
+        }
+        this.oscContextMenu.open(oscAddress, x, y);
+        return true;
+    }
+
+    void closeOscContextMenu() {
+        this.oscContextMenu.close();
     }
 
     void setMouseoverHelpText(String helpText) {
@@ -794,6 +833,9 @@ public class UI implements LXEngine.Dispatch {
             this.pmx = mouseEvent.getX();
             this.pmy = mouseEvent.getY();
             this.root.mousePressed(mouseEvent, this.pmx, this.pmy);
+            if ((mouseEvent.getButton() == PConstants.RIGHT) && !this.root.mousePressEventConsumed) {
+                closeOscContextMenu();
+            }
             break;
         case processing.event.MouseEvent.RELEASE:
             this.root.mouseReleased(mouseEvent, mouseEvent.getX(), mouseEvent.getY());

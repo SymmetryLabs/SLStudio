@@ -40,6 +40,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+import processing.core.PConstants;
 import processing.core.PGraphics;
 import processing.event.KeyEvent;
 import processing.event.MouseEvent;
@@ -465,11 +466,53 @@ public abstract class UIObject extends UIEventHandler implements LXLoopTask {
         return this;
     }
 
+    /**
+     * Called in a mouse press handler to stop this event from being handled by
+     * parent objects in the hit path.
+     *
+     * @return this
+     */
+    protected UIObject consumeMousePressEvent() {
+        this.mousePressEventConsumed = true;
+        return this;
+    }
+
+    /**
+     * Override in components backed by a parameter with a potential OSC address.
+     *
+     * @return parameter for OSC copy operations, or null
+     */
+    public LXParameter getOscParameter() {
+        return null;
+    }
+
     public boolean keyEventConsumed = false;
+    protected boolean mousePressEventConsumed = false;
     private boolean mouseWheelEventConsumed = false;
     protected boolean mousePressFocused = false;
 
     void mousePressed(MouseEvent mouseEvent, float mx, float my) {
+        this.mousePressEventConsumed = false;
+        if (mouseEvent.getButton() == PConstants.RIGHT) {
+            for (int i = this.mutableChildren.size() - 1; i >= 0; --i) {
+                UIObject child = this.mutableChildren.get(i);
+                if (child.isVisible() && child.contains(mx, my)) {
+                    child.mousePressed(mouseEvent, mx - child.getX(), my - child.getY());
+                    if (child.mousePressEventConsumed) {
+                        consumeMousePressEvent();
+                    }
+                    break;
+                }
+            }
+            if (!this.mousePressEventConsumed) {
+                LXParameter oscParameter = getOscParameter();
+                if ((oscParameter != null) && (getUI() != null)
+                    && getUI().openOscContextMenu(oscParameter, mouseEvent.getX(), mouseEvent.getY())) {
+                    consumeMousePressEvent();
+                }
+            }
+            return;
+        }
         if (isMidiMapping()) {
             this.ui.setControlTarget((UIControlTarget) this);
             return;

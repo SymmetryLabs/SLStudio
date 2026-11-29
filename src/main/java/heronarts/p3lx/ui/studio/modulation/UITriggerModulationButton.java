@@ -67,6 +67,11 @@ public class UITriggerModulationButton extends UIButton implements UITriggerSour
     }
 
     @Override
+    public LXParameter getOscParameter() {
+        return this.trigger;
+    }
+
+    @Override
     public BooleanParameter getTriggerSource() {
         return this.trigger;
     }

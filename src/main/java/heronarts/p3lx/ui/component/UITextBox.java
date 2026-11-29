@@ -51,6 +51,11 @@ public class UITextBox extends UIInputBox {
         super(x, y, w, h);
     }
 
+    @Override
+    public LXParameter getOscParameter() {
+        return this.parameter;
+    }
+
     public UITextBox setParameter(StringParameter parameter) {
         if (this.parameter != null) {
             this.parameter.removeListener(this.parameterListener);

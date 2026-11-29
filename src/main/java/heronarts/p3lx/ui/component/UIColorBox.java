@@ -52,6 +52,11 @@ public class UIColorBox extends UI2dComponent implements UIFocus {
     }
 
     @Override
+    public LXParameter getOscParameter() {
+        return this.parameter;
+    }
+
+    @Override
     public String getDescription() {
         return UIParameterControl.getDescription(this.parameter);
     }

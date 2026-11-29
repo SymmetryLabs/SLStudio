@@ -111,6 +111,11 @@ public class UIButton extends UI2dComponent implements UIControlTarget, UITrigge
         return super.getDescription();
     }
 
+    @Override
+    public LXParameter getOscParameter() {
+        return (this.booleanParameter != null) ? this.booleanParameter : this.enumParameter;
+    }
+
     public BooleanParameter getParameter() {
         return this.booleanParameter;
     }

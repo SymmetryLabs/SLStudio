@@ -80,6 +80,11 @@ public class UIToggleSet extends UI2dComponent implements UIFocus, UIControlTarg
         return this;
     }
 
+    @Override
+    public LXParameter getOscParameter() {
+        return this.parameter;
+    }
+
     public UIToggleSet setParameter(DiscreteParameter parameter) {
         if (this.parameter != parameter) {
             if (this.parameter != null) {

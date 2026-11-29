@@ -39,6 +39,11 @@ public class UIParameterLabel extends UILabel implements LXParameterListener {
         super(x, y, w, h);
     }
 
+    @Override
+    public LXParameter getOscParameter() {
+        return this.parameter;
+    }
+
     public UIParameterLabel setPrefix(String prefix) {
         if (this.prefix != prefix) {
             this.prefix = prefix;

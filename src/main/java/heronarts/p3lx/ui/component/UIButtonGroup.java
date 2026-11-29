@@ -93,6 +93,11 @@ public class UIButtonGroup extends UI2dContainer implements UIControlTarget {
     }
 
     @Override
+    public LXParameter getOscParameter() {
+        return this.parameter;
+    }
+
+    @Override
     public String getDescription() {
         return UIParameterControl.getDescription(this.parameter);
     }

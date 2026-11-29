@@ -78,6 +78,11 @@ public class UIDropMenu extends UI2dComponent implements UIFocus, UIControlTarge
         return UIParameterControl.getDescription(this.parameter);
     }
 
+    @Override
+    public LXParameter getOscParameter() {
+        return this.parameter;
+    }
+
     public UIDropMenu setParameter(DiscreteParameter parameter) {
         if (this.parameter != null) {
             this.parameter.removeListener(this);

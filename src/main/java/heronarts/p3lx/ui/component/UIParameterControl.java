@@ -104,6 +104,11 @@ public abstract class UIParameterControl extends UIInputBox implements UIControl
         return getDescription(this.parameter);
     }
 
+    @Override
+    public LXParameter getOscParameter() {
+        return this.parameter;
+    }
+
     public boolean isEnabled() {
         return (this.parameter != null) && this.enabled;
     }

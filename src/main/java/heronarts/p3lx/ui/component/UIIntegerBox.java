@@ -58,6 +58,11 @@ public class UIIntegerBox extends UINumberBox implements UIControlTarget {
     }
 
     @Override
+    public LXParameter getOscParameter() {
+        return this.parameter;
+    }
+
+    @Override
     public String getDescription() {
         return UIParameterControl.getDescription(this.parameter);
     }

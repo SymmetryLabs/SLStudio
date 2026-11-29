@@ -70,6 +70,11 @@ public class UIColorSwatch extends UI2dComponent implements UIFocus {
     }
 
     @Override
+    public LXParameter getOscParameter() {
+        return this.color;
+    }
+
+    @Override
     protected void onDraw(UI ui, PGraphics pg) {
         // Gradient
         pg.noStroke();
