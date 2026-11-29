@@ -249,7 +249,7 @@ public class UI2dScrollContext extends UI2dContext {
 
     @Override
     public void onMouseWheel(MouseEvent e, float mx, float my, float delta) {
-        if (e.isShiftDown()) {
+        if (e.isShiftDown() || (!this.verticalScrollingEnabled && this.horizontalScrollingEnabled)) {
             if (this.horizontalScrollingEnabled) {
                 if (this.scrollWidth > this.width) {
                     consumeMouseWheelEvent();

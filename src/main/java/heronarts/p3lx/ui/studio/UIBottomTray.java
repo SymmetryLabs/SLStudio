@@ -34,6 +34,7 @@ import heronarts.lx.*;
 import heronarts.lx.parameter.LXParameter;
 import heronarts.lx.parameter.LXParameterListener;
 import heronarts.p3lx.ui.UI;
+import heronarts.p3lx.ui.UI2dComponent;
 import heronarts.p3lx.ui.UI2dContainer;
 import heronarts.p3lx.ui.UI2dContext;
 import heronarts.p3lx.ui.studio.device.UIDeviceBin;
@@ -55,6 +56,7 @@ public class UIBottomTray extends UI2dContext {
     public static final int SIDE_HEIGHT = UIMixer.HEIGHT + 2*PADDING;
     private static final int SEPARATOR = 16;
     private static final int TOGGLE_W = 14;
+    private static final int MIN_DEVICE_WIDTH = 50;
 
     private final UI ui;
     private final LX lx;
@@ -75,7 +77,7 @@ public class UIBottomTray extends UI2dContext {
         this.lx = lx;
         setBackgroundColor(ui.theme.getPaneBackgroundColor());
 
-        this.mixer = new UIMixer(ui, lx, PADDING, PADDING, UIMixer.HEIGHT);
+        this.mixer = new UIMixer(ui, lx, PADDING, PADDING, Math.max(1, getContentWidth() - 2*PADDING), UIMixer.HEIGHT);
         this.mixer.addToContainer(this);
 
         this.rightSection = (UI2dContainer)
@@ -144,6 +146,30 @@ public class UIBottomTray extends UI2dContext {
         this.mutableDeviceBins.remove(channel).removeFromContainer();
     }
 
+    private boolean updatingMixerWidth = false;
+
+    private float getMaxMixerWidth() {
+        if (this.deviceBelow) {
+            return Math.max(1, getContentWidth() - 2*PADDING);
+        }
+        return Math.max(1, getContentWidth() - this.mixer.getX() - SEPARATOR - TOGGLE_W - 2 - PADDING - MIN_DEVICE_WIDTH);
+    }
+
+    private void updateMixerWidth() {
+        if ((this.mixer == null) || this.updatingMixerWidth) {
+            return;
+        }
+        float targetWidth = Math.max(1, Math.min(getMaxMixerWidth(), this.mixer.getScrollWidth()));
+        if (Math.abs(this.mixer.getWidth() - targetWidth) > 0.01) {
+            this.updatingMixerWidth = true;
+            try {
+                this.mixer.setWidth(targetWidth);
+            } finally {
+                this.updatingMixerWidth = false;
+            }
+        }
+    }
+
     // Set from the engine thread (mouse event); processed on the render thread
     // in beginDraw via processPendingLayoutToggle(), because resizing UI2dContexts
     // off the Processing thread crashes the GL renderer.
@@ -155,6 +181,7 @@ public class UIBottomTray extends UI2dContext {
 
     /** Called from UI.beginDraw() on the Processing thread. */
     public void processPendingLayoutToggle() {
+        updateMixerWidth();
         if (!this.pendingLayoutToggle) {
             return;
         }
@@ -182,6 +209,7 @@ public class UIBottomTray extends UI2dContext {
         if (this.rightSection == null) {
             return;
         }
+        updateMixerWidth();
         if (this.deviceBelow) {
             this.rightSection.setX(PADDING + TOGGLE_W + 2);
             this.rightSection.setY(PADDING + this.mixer.getHeight() + PADDING);
@@ -191,7 +219,7 @@ public class UIBottomTray extends UI2dContext {
             float deviceX = this.mixer.getX() + this.mixer.getWidth() + SEPARATOR + TOGGLE_W + 2;
             this.rightSection.setX(deviceX);
             this.rightSection.setY(PADDING);
-            this.rightSection.setWidth(Math.max(50, getContentWidth() - deviceX - PADDING));
+            this.rightSection.setWidth(Math.max(MIN_DEVICE_WIDTH, getContentWidth() - deviceX - PADDING));
             this.rightSection.setHeight(this.mixer.getHeight());
         }
         this.layoutToggle.setPosition(this.rightSection.getX() - TOGGLE_W - 2, this.rightSection.getY());
@@ -204,7 +232,19 @@ public class UIBottomTray extends UI2dContext {
     @Override
     public void onDraw(UI ui, PGraphics pg) {
         pg.stroke(ui.theme.getPrimaryColor());
-        float channelX = PADDING + UIMixer.PADDING + UIMixer.STRIP_SPACING * lx.engine.getFocusedLook().focusedChannel.getValuei() + UIMixerStripControls.WIDTH/2;
+        LXBus focusedChannel = lx.engine.getFocusedChannel();
+        UI2dComponent focusedStrip = null;
+        if (focusedChannel == lx.engine.masterChannel) {
+            focusedStrip = this.mixer.masterStrip;
+        } else {
+            focusedStrip = this.mixer.channelStrips.get(focusedChannel);
+        }
+        float channelX;
+        if (focusedStrip != null) {
+            channelX = this.mixer.getX() + this.mixer.getScrollX() + focusedStrip.getX() + focusedStrip.getWidth()/2;
+        } else {
+            channelX = this.mixer.getX() + this.mixer.getScrollX() + UIMixer.PADDING + UIMixer.STRIP_SPACING * lx.engine.getFocusedLook().focusedChannel.getValuei() + UIMixerStripControls.WIDTH/2;
+        }
         pg.strokeWeight(2);
         if (this.deviceBelow) {
             // Connector from the focused channel strip down to the device row below

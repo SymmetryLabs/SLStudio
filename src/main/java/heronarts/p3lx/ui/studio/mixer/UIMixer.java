@@ -31,12 +31,16 @@ import java.util.HashMap;
 import java.util.Map;
 
 import heronarts.lx.*;
+import heronarts.lx.parameter.LXParameter;
+import heronarts.lx.parameter.LXParameterListener;
 import heronarts.p3lx.ui.UI;
+import heronarts.p3lx.ui.UI2dComponent;
 import heronarts.p3lx.ui.UI2dContainer;
+import heronarts.p3lx.ui.UI2dScrollContext;
 import heronarts.p3lx.ui.component.UIButton;
 import processing.core.PConstants;
 
-public class UIMixer extends UI2dContainer {
+public class UIMixer extends UI2dScrollContext {
 
     private final UI ui;
 
@@ -112,8 +116,8 @@ public class UIMixer extends UI2dContainer {
 
     final LX lx;
 
-    public UIMixer(final UI ui, final LX lx, float x, float y, float h) {
-        super(x, y, 0, h);
+    public UIMixer(final UI ui, final LX lx, float x, float y, float w, float h) {
+        super(ui, x, y, w, h);
         this.ui = ui;
         this.lx = lx;
 
@@ -122,6 +126,8 @@ public class UIMixer extends UI2dContainer {
         setLayout(UI2dContainer.Layout.HORIZONTAL);
         setChildMargin(CHILD_MARGIN);
         setPadding(0, PADDING, 0, PADDING);
+        setHorizontalScrollingEnabled(true);
+        setVerticalScrollingEnabled(false);
 
         for (LXChannel channel : lx.engine.getChannels()) {
             UIChannelStrip strip = new UIChannelStrip(ui, this, lx, channel);
@@ -154,16 +160,70 @@ public class UIMixer extends UI2dContainer {
                 UIChannelStrip strip = new UIChannelStrip(ui, UIMixer.this, lx, channel);
                 mutableChannelStrips.put(channel, strip);
                 strip.addToContainer(UIMixer.this, channel.getIndex());
+                scrollFocusedChannelIntoView();
             }
 
             public void channelRemoved(LXLook look, LXChannel channel) {
                 mutableChannelStrips.remove(channel).removeFromContainer();
+                scrollFocusedChannelIntoView();
             }
 
             public void channelMoved(LXLook look, LXChannel channel) {
                 mutableChannelStrips.get(channel).setContainerIndex(channel.getIndex());
+                scrollFocusedChannelIntoView();
             }
         });
+
+        lx.engine.getFocusedLook().focusedChannel.addListener(new LXParameterListener() {
+            public void onParameterChanged(LXParameter parameter) {
+                scrollFocusedChannelIntoView();
+            }
+        });
+        scrollFocusedChannelIntoView();
+    }
+
+    @Override
+    protected void onResize() {
+        super.onResize();
+        scrollFocusedChannelIntoView();
+    }
+
+    @Override
+    public UI2dScrollContext setScrollX(float scrollX) {
+        float priorScrollX = getScrollX();
+        super.setScrollX(scrollX);
+        if ((priorScrollX != getScrollX()) && (getParent() instanceof UI2dComponent)) {
+            ((UI2dComponent) getParent()).redraw();
+        }
+        return this;
+    }
+
+    void scrollFocusedChannelIntoView() {
+        if ((this.lx == null) || (this.lx.engine == null)) {
+            return;
+        }
+        LXBus focused = this.lx.engine.getFocusedChannel();
+        UI2dComponent strip = null;
+        if (focused == this.lx.engine.masterChannel) {
+            strip = this.masterStrip;
+        } else {
+            strip = this.mutableChannelStrips.get(focused);
+        }
+        if (strip != null) {
+            scrollComponentIntoView(strip);
+        }
+    }
+
+    private void scrollComponentIntoView(UI2dComponent component) {
+        float visibleLeft = -getScrollX();
+        float visibleRight = visibleLeft + getWidth();
+        float componentLeft = component.getX();
+        float componentRight = componentLeft + component.getWidth();
+        if (componentLeft - PADDING < visibleLeft) {
+            setScrollX(PADDING - componentLeft);
+        } else if (componentRight + PADDING > visibleRight) {
+            setScrollX(getWidth() - componentRight - PADDING);
+        }
     }
 
     void focusStrip(LXBus bus) {

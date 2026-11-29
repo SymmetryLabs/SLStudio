@@ -561,7 +561,7 @@ public class SLStudioLX extends P3LX {
             mixer.addChannelButton.setY(controlsY + UIMixer.PADDING);
             mixer.masterStrip.controls.setY(controlsY);
             mixer.masterStrip.setHeight(stripHeight);
-            mixer.setContentHeight(stripHeight + 2 * UIMixer.PADDING);
+            mixer.setHeight(stripHeight + 2 * UIMixer.PADDING);
 
             // Clip/device section — full-width row below the mixer, fixed height
             float binY = UIDeviceBin.PADDING;
