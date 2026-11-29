@@ -350,6 +350,11 @@ public class UIOverriddenRightPane extends UIPane {
     }
 
     private void buildMidiUI() {
+        com.symmetrylabs.slstudio.lightcode.LightCodeChannelTool lightCodeTool =
+            com.symmetrylabs.slstudio.lightcode.LightCodeChannelTool.getInstance();
+        if (lightCodeTool != null) {
+            new com.symmetrylabs.slstudio.lightcode.ui.UILightCode(this.ui, lightCodeTool, 0, 0, this.midi.getContentWidth()).addToContainer(this.midi);
+        }
         new UIOscManager(this.ui, this.lx, 0, 0, this.midi.getContentWidth()).addToContainer(this.midi);
         new UIArtNetConfig(this.ui, this.lx.engine.artNet, 0, 0, this.midi.getContentWidth()).addToContainer(this.midi);
         new UIDmxMappings(this.ui, this.lx, 0, 0, this.midi.getContentWidth()).addToContainer(this.midi);

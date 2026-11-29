@@ -131,6 +131,42 @@ public class LXOscEngine extends LXComponent {
     private final List<Receiver> receivers = new ArrayList<Receiver>();
 
     private Receiver engineReceiver;
+    /**
+     * Listener for the legacy /GoPattern/<name>/ and /AutoCycle/<name> OSC routes used by
+     * LightCode Studio. Registered listeners are consulted in order; the first one to
+     * claim a message stops the chain.
+     */
+    public interface PatternControlListener {
+        /**
+         * Handle a /GoPattern/<name>/ message.
+         *
+         * @param patternName Pattern name segment from the OSC address
+         * @return true if this listener claims the message (even if the pattern was not found)
+         */
+        boolean onGoPattern(String patternName);
+
+        /**
+         * Handle a /AutoCycle/<name> message.
+         *
+         * @param patternName Pattern name segment from the OSC address
+         * @param cycle Whether auto-cycle eligibility is being enabled
+         * @return true if this listener claims the message
+         */
+        boolean onAutoCycle(String patternName, boolean cycle);
+    }
+
+    private final List<PatternControlListener> patternControlListeners = new CopyOnWriteArrayList<PatternControlListener>();
+
+    public LXOscEngine addPatternControlListener(PatternControlListener listener) {
+        this.patternControlListeners.add(listener);
+        return this;
+    }
+
+    public LXOscEngine removePatternControlListener(PatternControlListener listener) {
+        this.patternControlListeners.remove(listener);
+        return this;
+    }
+
     private final EngineListener engineListener = new EngineListener();
     private final List<LXOscListener> engineListenerQueue = new ArrayList<LXOscListener>();
 
@@ -388,274 +424,23 @@ public class LXOscEngine extends LXComponent {
             suppressEcho = true;
             try {
                 String[] parts = message.getAddressPattern().getValue().split("/");
-                LXChannel channel = LXLook.allChannels.get("LXChannel[Look-1 | Channel-9]");
-                // LXChannel channel = LXLook.allChannels.get("LXChannel[Channel-9]");
 
-
-                if (parts[1].equals("AutoCycle")) {
-                    boolean cycle = message.getInt(0) == 0;
-                    switch (parts[2]) {
-                        case ("AskewPlanes"):
-                            setAutoCycle(channel, "AskewPlanes[Look-1 | Channel-9 | AskewPlanes]", cycle);
+                if (parts.length > 2 && parts[1].equals("GoPattern")) {
+                    for (PatternControlListener listener : LXOscEngine.this.patternControlListeners) {
+                        if (listener.onGoPattern(parts[2])) {
                             break;
-                        case ("Awaken"):
-                            setAutoCycle(channel, "Awaken[Look-1 | Channel-9 | Awaken]", cycle);
+                        }
+                    }
+                } else if (parts.length > 2 && parts[1].equals("AutoCycle")) {
+                    // Legacy LightCode controller semantics: an int argument of 0 means enable.
+                    // No argument at all is treated as enable as well.
+                    boolean cycle = !message.iterator().hasNext() || message.getInt(0) == 0;
+                    for (PatternControlListener listener : LXOscEngine.this.patternControlListeners) {
+                        if (listener.onAutoCycle(parts[2], cycle)) {
                             break;
-                        case ("Balance"):
-                            setAutoCycle(channel, "Balance[Look-1 | Channel-9 | Balance]", cycle);
-                            break;
-                        case ("Blinders"):
-                            setAutoCycle(channel, "Blinders[Look-1 | Channel-9 | Blinders]", cycle);
-                            break;
-                        case ("BassPod"):
-                            setAutoCycle(channel, "BassPod[Look-1 | Channel-9 | BassPod]", cycle);
-                            break;
-                        case ("BouncyBalls"):
-                            setAutoCycle(channel, "BouncyBalls[Look-1 | Channel-9 | BouncyBalls]", cycle);
-                            break;
-                        case ("CrossSections"):
-                            setAutoCycle(channel, "CrossSections[Look-1 | Channel-9 | CrossSections]", cycle);
-                            break;
-                        case ("Crystalline"):
-                            setAutoCycle(channel, "Crystalline[Look-1 | Channel-9 | Crystalline]", cycle);
-                            break;
-                        case ("Diamonds"):
-                            setAutoCycle(channel, "Diamonds[Look-1 | Channel-9 | Diamonds]", cycle);
-                            break;
-                        case ("Explosions"):
-                            setAutoCycle(channel, "Explosions[Look-1 | Channel-9 | Explosions]", cycle);
-                            break;
-                        case ("FlockWave"):
-                            setAutoCycle(channel, "FlockWave[Look-1 | Channel-9 | FlockWave]", cycle);
-                            break;
-                        case ("FlockWaveBlues"):
-                            setAutoCycle(channel, "FlockWaveBlues[Look-1 | Channel-9 | FlockWaveBlues]", cycle);
-                            break;
-                        case ("FlockWaveFiery"):
-                            setAutoCycle(channel, "FlockWaveFiery[Look-1 | Channel-9 | FlockWaveFiery]", cycle);
-                            break;
-                        case ("FlockWaveGalaxies"):
-                            setAutoCycle(channel, "FlockWaveGalaxies[Look-1 | Channel-9 | FlockWaveGalaxies]", cycle);
-                            break;
-                        case ("FlockWaveMercury"):
-                            setAutoCycle(channel, "FlockWaveMercury[Look-1 | Channel-9 | FlockWaveMercury]", cycle);
-                            break;
-                        case ("FlockWaveOoze"):
-                            setAutoCycle(channel, "FlockWaveOoze[Look-1 | Channel-9 | FlockWaveOoze]", cycle);
-                            break;
-                        case ("FlockWavePlanets"):
-                            setAutoCycle(channel, "FlockWavePlanets[Look-1 | Channel-9 | FlockWavePlanets]", cycle);
-                            break;
-                        case ("FlockWaveTimewarp"):
-                            setAutoCycle(channel, "FlockWaveTimewarp[Look-1 | Channel-9 | FlockWaveTimewarp]", cycle);
-                            break;
-                        case ("Metaballs"):
-                            setAutoCycle(channel, "Metaballs[Look-1 | Channel-9 | Metaballs]", cycle);
-                            break;
-                        case ("Wasps"):
-                            setAutoCycle(channel, "Wasps[Look-1 | Channel-9 | Wasps]", cycle);
-                            break;
-                        case ("Noise1"):
-                            setAutoCycle(channel, "Noise[Look-1 | Channel-9 | Noise]1", cycle);
-                            break;
-                        case ("Noise2"):
-                            setAutoCycle(channel, "Noise[Look-1 | Channel-9 | Noise]2", cycle);
-                            break;
-                        case ("Pong"):
-                            setAutoCycle(channel, "Pong[Look-1 | Channel-9 | Pong]", cycle);
-                            break;
-                        case ("Psy"):
-                            setAutoCycle(channel, "Psychedelia[Look-1 | Channel-9 | Psychedelia]", cycle);
-                            break;
-                        case ("Raindrops"):
-                            setAutoCycle(channel, "Raindrops[Look-1 | Channel-9 | Raindrops]", cycle);
-                            break;
-                        case ("Rings"):
-                            setAutoCycle(channel, "Rings[Look-1 | Channel-9 | Rings]", cycle);
-                            break;
-                        case ("Ripple"):
-                            setAutoCycle(channel, "Ripple[Look-1 | Channel-9 | Ripple]", cycle);
-                            break;
-                        case ("Raven"):
-                            setAutoCycle(channel, "RKPattern01[Look-1 | Channel-9 | RKPattern01]", cycle);
-                            break;
-                        case ("ShiftingPlane"):
-                            setAutoCycle(channel, "ShiftingPlane[Look-1 | Channel-9 | ShiftingPlane]", cycle);
-                            break;
-                        case ("SimplexNoise"):
-                            setAutoCycle(channel, "SimplexNoisePattern[Look-1 | Channel-9 | SimplexNoise]", cycle);
-                            break;
-                        case ("SineSphere"):
-                            setAutoCycle(channel, "SineSphere[Look-1 | Channel-9 | SineSphere]", cycle);
-                            break;
-                        case ("solid"):
-                            setAutoCycle(channel, "SolidColorPattern[Look-1 | Channel-9 | SolidColor]", cycle);
-                            break;
-                        case ("SpaceTime"):
-                            setAutoCycle(channel, "SpaceTime[Look-1 | Channel-9 | SpaceTime]", cycle);
-                            break;
-                        case ("Sparkle"):
-                            setAutoCycle(channel, "Sparkle[Look-1 | Channel-9 | Sparkle]", cycle);
-                            break;
-                        case ("Swarm"):
-                            setAutoCycle(channel, "Swarm[Look-1 | Channel-9 | Swarm]", cycle);
-                            break;
-                        case ("TimPinwheels"):
-                            setAutoCycle(channel, "TimPinwheels[Look-1 | Channel-9 | TimPinwheels]", cycle);
-                            break;
-                        case ("Swim"):
-                            setAutoCycle(channel, "Swim[Look-1 | Channel-9 | Swim]", cycle);
-                            break;
-                        case ("ViolinWave"):
-                            setAutoCycle(channel, "ViolinWave[Look-1 | Channel-9 | ViolinWave]", cycle);
-                            break;
-                        case ("Voronoi"):
-                            setAutoCycle(channel, "Voronoi[Look-1 | Channel-9 | Voronoi]", cycle);
-                            break;
-                        case ("CubeFlash"):
-                            setAutoCycle(channel, "CubeFlash[Look-1 | Channel-9 | CubeFlash]", cycle);
-                            break;
+                        }
                     }
                 }
-
-                if (parts[1].equals("GoPattern")) {
-                // LXChannel channel = LXEngine.allChannels.get("LXChannel[Channel-9]");
-
-                    switch (parts[2]) {
-                        case ("AskewPlanes"):
-
-                            System.out.println("TEST ASKEW PLANES");
-                            channel.goPattern(LXChannel.allPatterns.get("AskewPlanes[Look-1 | Channel-9 | AskewPlanes]"));
-
-
-                            System.out.println(LXChannel.allPatterns.get("AskewPlanes[Look-1 | Channel-9 | AskewPlanes]"));
-                            
-                            
-    
-
-
-
-                            break;
-                        case ("Awaken"):
-                            channel.goPattern(LXChannel.allPatterns.get("Awaken[Look-1 | Channel-9 | Awaken]"));
-                            break;
-                        case ("Balance"):
-                            channel.goPattern(LXChannel.allPatterns.get("Balance[Look-1 | Channel-9 | Balance]"));
-                            break;
-                        case ("Blinders"):
-                            channel.goPattern(LXChannel.allPatterns.get("Blinders[Look-1 | Channel-9 | Blinders]"));
-                            break;
-                        case ("BassPod"):
-                            channel.goPattern(LXChannel.allPatterns.get("BassPod[Look-1 | Channel-9 | BassPod]"));
-                            break;
-                        case ("BouncyBalls"):
-                            channel.goPattern(LXChannel.allPatterns.get("BouncyBalls[Look-1 | Channel-9 | BouncyBalls]"));
-                            break;
-                        case ("CrossSections"):
-                            channel.goPattern(LXChannel.allPatterns.get("CrossSections[Look-1 | Channel-9 | CrossSections]"));
-                            break;
-                        case ("Crystalline"):
-                            channel.goPattern(LXChannel.allPatterns.get("Crystalline[Look-1 | Channel-9 | Crystalline]"));
-                            break;
-                        case ("Diamonds"):
-                            channel.goPattern(LXChannel.allPatterns.get("Diamonds[Look-1 | Channel-9 | Diamonds]"));
-                            break;
-                        case ("Explosions"):
-                            channel.goPattern(LXChannel.allPatterns.get("Explosions[Look-1 | Channel-9 | Explosions]"));
-                            break;
-                        case ("FlockWave"):
-                            channel.goPattern(LXChannel.allPatterns.get("FlockWave[Look-1 | Channel-9 | FlockWave]"));
-                            break;
-                        case ("FlockWaveBlues"):
-                            channel.goPattern(LXChannel.allPatterns.get("FlockWaveBlues[Look-1 | Channel-9 | FlockWaveBlues]"));
-                            break;
-                        case ("FlockWaveFiery"):
-                            channel.goPattern(LXChannel.allPatterns.get("FlockWaveFiery[Look-1 | Channel-9 | FlockWaveFiery]"));
-                            break;
-                        case ("FlockWaveGalaxies"):
-                            channel.goPattern(LXChannel.allPatterns.get("FlockWaveGalaxies[Look-1 | Channel-9 | FlockWaveGalaxies]"));
-                            break;
-                        case ("FlockWaveMercury"):
-                            channel.goPattern(LXChannel.allPatterns.get("FlockWaveMercury[Look-1 | Channel-9 | FlockWaveMercury]"));
-                            break;
-                        case ("FlockWaveOoze"):
-                            channel.goPattern(LXChannel.allPatterns.get("FlockWaveOoze[Look-1 | Channel-9 | FlockWaveOoze]"));
-                            break;
-                        case ("FlockWavePlanets"):
-                            channel.goPattern(LXChannel.allPatterns.get("FlockWavePlanets[Look-1 | Channel-9 | FlockWavePlanets]"));
-                            break;
-                        case ("FlockWaveTimewarp"):
-                            channel.goPattern(LXChannel.allPatterns.get("FlockWaveTimewarp[Look-1 | Channel-9 | FlockWaveTimewarp]"));
-                            break;
-                        case ("Metaballs"):
-                            channel.goPattern(LXChannel.allPatterns.get("Metaballs[Look-1 | Channel-9 | Metaballs]"));
-                            break;
-                        case ("Wasps"):
-                            channel.goPattern(LXChannel.allPatterns.get("Wasps[Look-1 | Channel-9 | Wasps]"));
-                            break;
-                        case ("Noise1"):
-                            channel.goPattern(LXChannel.allPatterns.get("Noise[Look-1 | Channel-9 | Noise]1"));
-                            break;
-                        case ("Noise2"):
-                            channel.goPattern(LXChannel.allPatterns.get("Noise[Look-1 | Channel-9 | Noise]2"));
-                            break;
-                        case ("Pong"):
-                            channel.goPattern(LXChannel.allPatterns.get("Pong[Look-1 | Channel-9 | Pong]"));
-                            break;
-                        case ("Pyschedelia"):
-                            channel.goPattern(LXChannel.allPatterns.get("Psychedelia[Look-1 | Channel-9 | Psychedelia]"));
-                            break;
-                        case ("Raindrops"):
-                            channel.goPattern(LXChannel.allPatterns.get("Raindrops[Look-1 | Channel-9 | Raindrops]"));
-                            break;
-                        case ("Rings"):
-                            channel.goPattern(LXChannel.allPatterns.get("Rings[Look-1 | Channel-9 | Rings]"));
-                            break;
-                        case ("Ripple"):
-                            channel.goPattern(LXChannel.allPatterns.get("Ripple[Look-1 | Channel-9 | Ripple]"));
-                            break;
-                        case ("Raven"):
-                            channel.goPattern(LXChannel.allPatterns.get("RKPattern01[Look-1 | Channel-9 | RKPattern01]"));
-                            break;
-                        case ("ShiftingPlane"):
-                            channel.goPattern(LXChannel.allPatterns.get("ShiftingPlane[Look-1 | Channel-9 | ShiftingPlane]"));
-                            break;
-                        case ("SimplexNoise"):
-                            channel.goPattern(LXChannel.allPatterns.get("SimplexNoisePattern[Look-1 | Channel-9 | SimplexNoise]"));
-                            break;
-                        case ("SineSphere"):
-                            channel.goPattern(LXChannel.allPatterns.get("SineSphere[Look-1 | Channel-9 | SineSphere]"));
-                            break;
-                        case ("SolidColor"):
-                            channel.goPattern(LXChannel.allPatterns.get("SolidColorPattern[Look-1 | Channel-9 | SolidColor]"));
-                            break;
-                        case ("SpaceTime"):
-                            channel.goPattern(LXChannel.allPatterns.get("SpaceTime[Look-1 | Channel-9 | SpaceTime]"));
-                            break;
-                        case ("Sparkle"):
-                            channel.goPattern(LXChannel.allPatterns.get("Sparkle[Look-1 | Channel-9 | Sparkle]"));
-                            break;
-                        case ("Swim"):
-                            channel.goPattern(LXChannel.allPatterns.get("Swim[Look-1 | Channel-9 | Swim]"));
-                            break;
-                        case ("Swarm"):
-                            channel.goPattern(LXChannel.allPatterns.get("Swarm[Look-1 | Channel-9 | Swarm]"));
-                            break;
-                        case ("TimPinwheels"):
-                            channel.goPattern(LXChannel.allPatterns.get("TimPinwheels[Look-1 | Channel-9 | TimPinwheels]"));
-                            break;
-                        case ("ViolinWave"):
-                            channel.goPattern(LXChannel.allPatterns.get("ViolinWave[Look-1 | Channel-9 | ViolinWave]"));
-                            break;
-                        case ("Voronoi"):
-                            channel.goPattern(LXChannel.allPatterns.get("Voronoi[Look-1 | Channel-9 | Voronoi]"));
-                            break;
-                        case ("CubeFlash"):
-                            channel.goPattern(LXChannel.allPatterns.get("CubeFlash[Look-1 | Channel-9 | CubeFlash]"));
-                            break;
-                    }
-                }
-
 
                 if (parts[1].equals(ROUTE_LX)) {
                     if (parts[2].equals(ROUTE_ENGINE)) {
@@ -918,18 +703,6 @@ public class LXOscEngine extends LXComponent {
             } else {
                 parameter.setValue(message.getFloat());
             }
-        }
-    }
-
-    private void setAutoCycle(LXChannel channel, String patternKey, boolean cycle) {
-        LXPattern pattern = LXChannel.allPatterns.get(patternKey);
-        if (pattern == null) {
-            System.err.println("[OSC] Pattern not found: " + patternKey);
-            return;
-        }
-        pattern.autoCycleEligible.setValue(cycle);
-        if (cycle && channel != null) {
-            channel.goPattern(pattern);
         }
     }
 

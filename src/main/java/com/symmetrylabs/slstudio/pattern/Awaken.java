@@ -24,8 +24,10 @@ public class Awaken extends SLPattern<SLModel> {
     private final PaletteLibrary paletteLibrary = PaletteLibrary.getInstance();
     private final DiscreteParameter palette =
         new DiscreteParameter("palette", paletteLibrary.getNames());
-    private static final float SPEED = 760;
+        //change awaken to a param with a max speed of 760
 
+    private final CompoundParameter speed =
+        new CompoundParameter("speed", 200, 1, 760);
     private final CompoundParameter widthParam =
         new CompoundParameter("width", model.rRange / 2, 1, 2 * model.rRange);
     private final BooleanParameter wipeOutParam = new BooleanParameter("wipeOut", true);
@@ -47,6 +49,7 @@ public class Awaken extends SLPattern<SLModel> {
 
     public Awaken(LX lx) {
         super(lx);
+        addParameter(speed);
         addParameter(palette);
         addParameter(widthParam);
         addParameter(wipeOutParam);
@@ -89,7 +92,7 @@ public class Awaken extends SLPattern<SLModel> {
 
         float width = widthParam.getValuef();
         for (Center c : centers) {
-            c.dist += SPEED / 1000f * (float) elapsedMs;
+            c.dist += speed.getValuef() / 1000f * (float) elapsedMs;
             if (wipeOutParam.getValueb() && c.dist - width > c.killDist) {
                 c.dying = true;
                 c.dist = 0;

@@ -8,6 +8,7 @@ import com.symmetrylabs.shows.ShowRegistry;
 import com.symmetrylabs.shows.base.SLShow;
 import com.symmetrylabs.shows.tree.Anemometer;
 import com.symmetrylabs.slstudio.envelop.Envelop;
+import com.symmetrylabs.slstudio.lightcode.LightCodeChannelTool;
 import com.symmetrylabs.slstudio.envelop.EnvelopOscListener;
 import com.symmetrylabs.slstudio.mappings.Mappings;
 import com.symmetrylabs.slstudio.mappings.SLSculptureControllerMapping;
@@ -75,6 +76,7 @@ public class SLStudio extends PApplet implements ApplicationState.Provider {
     public CueManager cueManager;
     private BlobTracker blobTracker;
     public NetworkSyncManager networkSyncManager;
+    public LightCodeChannelTool lightCodeChannelTool;
     public Anemometer anemometer;
     private Point startupWindowPosition;
 
@@ -262,6 +264,10 @@ public class SLStudio extends PApplet implements ApplicationState.Provider {
                 networkSyncManager = new NetworkSyncManager(lx);
                 lx.engine.registerComponent("networkSyncManager", networkSyncManager);
                 lx.engine.addLoopTask(networkSyncManager::update);
+
+                lightCodeChannelTool = new LightCodeChannelTool(lx);
+                lx.engine.registerComponent("lightCode", lightCodeChannelTool);
+                lx.engine.osc.addPatternControlListener(lightCodeChannelTool);
 
                 ui.theme.setPrimaryColor(0xff008ba0);
                 ui.theme.setSecondaryColor(0xff00a08b);
