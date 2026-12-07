@@ -48,6 +48,8 @@ public class MidiMusic extends SLPattern<SLModel> {
 
     private final CompoundParameter wave = new CompoundParameter("Wave", 0);
     private final BooleanParameter triggerSweep = new BooleanParameter("Sweep", false);
+    private final BooleanParameter bothEnds = new BooleanParameter("BothEnds", false)
+        .setDescription("Sweep comes from both ends of the alley at once and meets in the middle");
     private final CompoundParameter top = new CompoundParameter("Top", 0.72);
 
     private final EnumParameter<Axis> pitchAxis =
@@ -85,6 +87,7 @@ public class MidiMusic extends SLPattern<SLModel> {
         addParameter(top);
         addParameter(wave);
         addParameter(triggerSweep);
+        addParameter(bothEnds);
         addParameter("pitchAxis", pitchAxis);
         addParameter("velAxis", velAxis);
         addParameter("noteMin", noteMin);
@@ -129,11 +132,19 @@ public class MidiMusic extends SLPattern<SLModel> {
                 return;
             }
             float posf = position.getValuef();
+            float front = posf*model.yMax;
+            // Mirror image of the front, travelling in from the other end
+            float back = model.yMax - front;
+            boolean both = bothEnds.isOn();
             for (LXVector p : getVectors()) {
+                float d = Math.abs(p.y - front);
+                if (both) {
+                    d = Math.min(d, Math.abs(p.y - back));
+                }
                 blendColor(p.index, lx.hsb(
                     palette.getHuef() + 0.2f*Math.abs(p.x - model.cx) + 0.2f*Math.abs(p.y - model.cy),
                     100,
-                    Math.max(0, bright - posf*100 - falloff*Math.abs(p.y - posf*model.yMax))
+                    Math.max(0, bright - posf*100 - falloff*d)
                 ), LXColor.Blend.ADD);
             }
         }

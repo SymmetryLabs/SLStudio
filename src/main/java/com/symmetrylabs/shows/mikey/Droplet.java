@@ -6,6 +6,7 @@ import com.symmetrylabs.slstudio.pattern.base.SLPattern;
 import com.symmetrylabs.util.SimplexNoise;
 import heronarts.lx.LX;
 import heronarts.lx.color.LXColor;
+import heronarts.lx.parameter.BooleanParameter;
 import heronarts.lx.parameter.CompoundParameter;
 import heronarts.lx.parameter.DiscreteParameter;
 import heronarts.lx.transform.LXVector;
@@ -50,6 +51,11 @@ public class Droplet extends SLPattern<StripsModel<Strip>> {
     public final CompoundParameter sat = new CompoundParameter("Sat", 0.8, 0, 1);
     public final CompoundParameter strings = new CompoundParameter("Strings", 0.6, 0, 1)
         .setDescription("Brightness of long string runs relative to bars and spots");
+    public final BooleanParameter auto = new BooleanParameter("Auto", true)
+        .setDescription("Drops land on their own at Rate; off = only when Drop is fired");
+    public final BooleanParameter drop = new BooleanParameter("Drop", false)
+        .setDescription("Lands one drop now (fires when switched on)");
+    private boolean dropRequested = false;
 
     private static final int STRING_MIN_POINTS = 20;
     private static final int MAX_DROPS = 6;
@@ -79,6 +85,11 @@ public class Droplet extends SLPattern<StripsModel<Strip>> {
         addParameter(baseHue);
         addParameter(sat);
         addParameter(strings);
+        addParameter(auto);
+        addParameter(drop);
+        drop.addListener(p -> {
+            if (drop.isOn()) dropRequested = true;
+        });
         for (int i = 0; i < MAX_DROPS; i++) age[i] = -1;
     }
 
@@ -132,8 +143,26 @@ public class Droplet extends SLPattern<StripsModel<Strip>> {
             else alive++;
         }
 
+        if (dropRequested) {
+            dropRequested = false;
+            // A free slot, or else the oldest drop makes way for the new one
+            int slot = -1;
+            double oldest = -1;
+            for (int i = 0; i < maxAlive; i++) {
+                if (age[i] < 0) {
+                    slot = i;
+                    break;
+                }
+                if (age[i] > oldest) {
+                    oldest = age[i];
+                    slot = i;
+                }
+            }
+            if (slot >= 0) spawn(slot);
+        }
+
         untilNext -= dt;
-        if (untilNext <= 0 && alive < maxAlive) {
+        if (auto.isOn() && untilNext <= 0 && alive < maxAlive) {
             for (int i = 0; i < maxAlive; i++) {
                 if (age[i] < 0) {
                     spawn(i);
