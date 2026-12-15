@@ -199,6 +199,9 @@ public class SLStudio extends PApplet implements ApplicationState.Provider {
 
                 cueManager = CueManager.attach(lx);
                 ui.addSaveHook(cueManager);
+
+                // Heartbeat for the Flow Guardian (tools/flow_guardian).
+                com.symmetrylabs.slstudio.health.FlowHealth.attach(lx, cueManager, showName);
             }
 
             @Override

@@ -141,6 +141,30 @@ public class LXAutomationRecorder extends LXRunnableComponent implements LXEngin
 
     private FinishAutomationEvent lastDuration = null;
 
+    /**
+     * AutoPlay waits this long after a project opens before starting, so the
+     * audio device, outputs and patterns have settled (e.g. after a crash and
+     * automatic reopen).
+     */
+    public static final double AUTOPLAY_DELAY_MS = 10_000;
+
+    /**
+     * Asked when AutoPlay is about to start. If it returns false (e.g. outside
+     * show hours) the show is not started and output brightness is set to 0,
+     * so a reopen at an off time stays dark and silent. Null means always allowed.
+     */
+    public volatile java.util.function.BooleanSupplier autoPlayAllowed = null;
+
+    /**
+     * Output brightness a show starts at when brightness is 0 at Play time.
+     * Set from flow-show-brightness.txt by FlowHealth (default 1.0).
+     */
+    public volatile double showBrightness = 1.0;
+
+    private volatile double autoPlayCountdownMs = -1;
+    /* Brightness before AutoPlay was held off, restored when a show next starts. */
+    private double heldBrightness = -1;
+
     public LXAutomationRecorder(LX lx, LXEngine engine) {
         super(lx, "automation");
 
@@ -157,6 +181,8 @@ public class LXAutomationRecorder extends LXRunnableComponent implements LXEngin
         addParameter(record);
         addParameter(play);
         addParameter(stop);
+
+        engine.addLoopTask(this::autoPlayLoop);
 
         // Transport state is never saved, so opening a project never starts
         // recording or playing on its own (AutoPlay handles that explicitly).
@@ -231,8 +257,47 @@ public class LXAutomationRecorder extends LXRunnableComponent implements LXEngin
         if (armRecord.isOn() || isEmpty()) {
             return;
         }
+        autoPlayCountdownMs = -1;
+        if (heldBrightness >= 0) {
+            engine.output.brightness.setValue(heldBrightness);
+            heldBrightness = -1;
+        }
+        // A project saved at brightness 0 (or a reopen held dark at brightness 0)
+        // would otherwise play the whole show dark (FLOW, Dec 12 2026).
+        if (engine.output.brightness.getValue() <= 0) {
+            System.out.println("LXAutomationRecorder::show starting with output brightness 0, raising to " + showBrightness);
+            engine.output.brightness.setValue(showBrightness);
+        }
         reset();
         trigger();
+    }
+
+    /** True while an AutoPlay start is counting down after a project open. */
+    public boolean isAutoPlayPending() {
+        return autoPlayCountdownMs >= 0;
+    }
+
+    /* Runs every frame; only does work while an AutoPlay start is pending. */
+    private void autoPlayLoop(double deltaMs) {
+        if (autoPlayCountdownMs < 0) {
+            return;
+        }
+        autoPlayCountdownMs -= deltaMs;
+        if (autoPlayCountdownMs > 0) {
+            return;
+        }
+        autoPlayCountdownMs = -1;
+        java.util.function.BooleanSupplier allowed = autoPlayAllowed;
+        if (allowed == null || allowed.getAsBoolean()) {
+            System.out.println("LXAutomationRecorder::AutoPlay starting show");
+            startPlayback();
+        } else {
+            System.out.println("LXAutomationRecorder::AutoPlay held: outside show hours, output brightness set to 0");
+            if (heldBrightness < 0) {
+                heldBrightness = engine.output.brightness.getValue();
+            }
+            engine.output.brightness.setValue(0);
+        }
     }
 
     private abstract class LXAutomationEvent {
@@ -707,7 +772,10 @@ public class LXAutomationRecorder extends LXRunnableComponent implements LXEngin
         }
 
         if (autoPlay.isOn() && !isEmpty()) {
-            engine.addTask(this::startPlayback);
+            System.out.println("LXAutomationRecorder::AutoPlay in " + (int) (AUTOPLAY_DELAY_MS / 1000) + "s");
+            autoPlayCountdownMs = AUTOPLAY_DELAY_MS;
+        } else {
+            autoPlayCountdownMs = -1;
         }
     }
 

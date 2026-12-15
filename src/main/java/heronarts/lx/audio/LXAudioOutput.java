@@ -150,7 +150,9 @@ public class LXAudioOutput extends LXAudioComponent implements LXOscComponent, L
                     // Write to the output line
                     try {
                         line.write(this.buffer, 0, len);
+                        com.symmetrylabs.slstudio.health.FlowHealthStats.audioWritten(this.buffer, len);
                     } catch (Exception x) {
+                        com.symmetrylabs.slstudio.health.FlowHealthStats.audioFailed(x);
                         System.err.println("LXAudioOutput error: " + x.getLocalizedMessage());
                         x.printStackTrace();
                         play.setValue(false);

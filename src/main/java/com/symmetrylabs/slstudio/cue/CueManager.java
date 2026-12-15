@@ -66,6 +66,60 @@ public class CueManager implements LXLoopTask, CaptionSource, SLStudioLX.SaveHoo
             .appendSeconds()
             .appendSuffix("s")
             .toFormatter();
+        // AutoPlay after a (re)open only starts the show inside show hours.
+        lx.engine.automation.autoPlayAllowed = this::isShowTime;
+    }
+
+    /**
+     * True if the most recent "Start show" cue is later than the most recent
+     * "Stop show" cue, looking back over the last 24 hours (so windows that
+     * cross midnight work). With no start or no stop cues there are no show
+     * hours, and this is always true.
+     */
+    public boolean isShowTime() {
+        return isShowTime(true);
+    }
+
+    /** As isShowTime(), optionally without the log line (for once-a-second health checks). */
+    public boolean isShowTime(boolean log) {
+        List<Integer> starts = new ArrayList<>();
+        List<Integer> stops = new ArrayList<>();
+        try {
+            for (Cue cue : getCues()) {
+                if (cue instanceof AutomationCue) {
+                    int minute = cue.getStartTime().getMinuteOfDay();
+                    if (((AutomationCue) cue).isStop) {
+                        stops.add(minute);
+                    } else {
+                        starts.add(minute);
+                    }
+                }
+            }
+        } catch (RuntimeException e) {
+            // Cue list changed mid-read: fall back to the old behaviour (play).
+            System.err.println("CueManager::show hours check failed, allowing AutoPlay: " + e);
+            return true;
+        }
+        boolean showTime = isShowTime(DateTime.now().getMinuteOfDay(), starts, stops);
+        if (log) {
+            System.out.println("CueManager::show hours check: " + (showTime ? "inside" : "outside"));
+        }
+        return showTime;
+    }
+
+    static boolean isShowTime(int nowMinute, List<Integer> startMinutes, List<Integer> stopMinutes) {
+        if (startMinutes.isEmpty() || stopMinutes.isEmpty()) {
+            return true;
+        }
+        int sinceStart = Integer.MAX_VALUE;
+        for (int m : startMinutes) {
+            sinceStart = Math.min(sinceStart, Math.floorMod(nowMinute - m, 24 * 60));
+        }
+        int sinceStop = Integer.MAX_VALUE;
+        for (int m : stopMinutes) {
+            sinceStop = Math.min(sinceStop, Math.floorMod(nowMinute - m, 24 * 60));
+        }
+        return sinceStart < sinceStop;
     }
 
     public List<Cue> getCues() {

@@ -95,21 +95,26 @@ little setup.
 
 
 ------------------------------------------------------------------------
-3. CRASH RECOVERY: flow-watchdog.bat
+3. CRASH RECOVERY AND ALERTS: flow-guardian.bat
 ------------------------------------------------------------------------
 
- Starts SL Studio and restarts it 10 seconds after it closes or crashes.
- SL Studio reopens the last show and project by itself.
- Every start/restart is written to watchdog.log in this folder.
+ Starts SL Studio, relaunches it if it crashes or freezes, and checks that
+ the show is really running: project loaded, frames advancing, automation
+ playing, Art-Net sent with nonzero levels in show hours, PixLite outputting.
+ If not, it fixes what it can (brightness 0 -> show brightness, presses
+ Play) and sends a Pushover alert to your phone. healthchecks.io alerts you
+ if the computer or internet goes silent.
 
- Start automatically with Windows:
-   Win+R, type  shell:startup , put a SHORTCUT to flow-watchdog.bat there.
+ Setup and details: tools\flow_guardian\README.md
+ Settings: tools\flow_guardian\guardian.properties
+ Status page: http://localhost:8787/
+ flow-watchdog.bat now just starts flow-guardian.bat (startup shortcut OK).
+
+ Maintenance: create GUARDIAN-PAUSED.txt in this folder (no relaunch, no
+ alerts), delete it when done. Or close the black Guardian window first,
+ then SL Studio.
+
  Survive power cuts: Windows auto-login + BIOS "power on after AC loss".
-
- To stop for maintenance: close the black "FLOW watchdog" window FIRST,
- then close SL Studio (otherwise it restarts it).
-
- Limitation: it catches crashes/exits, not a frozen window.
 
 
 ------------------------------------------------------------------------

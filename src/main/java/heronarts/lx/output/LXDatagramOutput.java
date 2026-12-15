@@ -153,6 +153,8 @@ public class LXDatagramOutput extends LXOutput {
                 datagram.onSend(src);
                 try {
                     this.socket.send(datagram.packet);
+                    com.symmetrylabs.slstudio.health.FlowHealthStats.artnetSent(
+                        datagram.packet.getData(), datagram.packet.getLength());
                     if (datagram.destination.failureCount > 0 && logConnections) {
                         System.out.println(this.date.format(now) + " Recovered connectivity to " + datagram.packet.getAddress());
                     }
@@ -160,6 +162,7 @@ public class LXDatagramOutput extends LXOutput {
                     datagram.destination.failureCount = 0;
                     datagram.destination.sendAfter = 0;
                 } catch (IOException iox) {
+                    com.symmetrylabs.slstudio.health.FlowHealthStats.artnetFailed(iox);
                     if (datagram.destination.failureCount == 0 && logConnections) {
                         System.out.println(this.date.format(now) + " IOException sending to "
                                 + datagram.packet.getAddress() + " (" + iox.getLocalizedMessage()
