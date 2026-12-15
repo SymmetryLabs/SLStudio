@@ -149,7 +149,24 @@ public class FlowGuardian {
         int portsOutputting = -1;
         String statusBody = "";
         int failedPolls = 0;
+        // PixLite Mk3 HTTP API v1.9 (firmware 3.15+), as used by Cameron's LightCode Studio monitor.
+        boolean apiOk;
+        String apiError = "";
+        String model = "";
+        String firmware = "";
+        String mode = "";
+        double inFps = -1;
+        double outFps = -1;
+        double tempC = -1;
+        int intensity = -1; // effective pixel output intensity 0-255
+        long diagErrCnt = -1;
+        String diagErr = "";
+        List<String> portFaults = new ArrayList<>();
     }
+
+    volatile int pixApiMinor = -1;
+    long lastDiagErrCnt = -1;
+    long pixNoDataSince = 0;
 
     // ------------------------------------------------------------------ main
 
@@ -404,7 +421,9 @@ public class FlowGuardian {
             pending.put("lit", String.format("nonzero output (brightness %.2f)", brightness));
         }
         Pixlite px = pixlite;
-        if (px.portsOutputting > 0) {
+        if (px.apiOk && px.inFps > 0) {
+            milestone("controller", String.format("PixLite receiving %.0f fps, mode %s", px.inFps, px.mode));
+        } else if (!px.apiOk && px.portsOutputting > 0) {
             milestone("controller", px.shortName + " outputting on " + px.portsOutputting + " port(s)");
         }
 
@@ -549,6 +568,7 @@ public class FlowGuardian {
             } else if (px.failedPolls == 0) {
                 resolve("pixlite");
             }
+            checkPixliteApi(px, pps, showTime, now);
         }
 
         if (darkSince != 0) {
@@ -559,6 +579,55 @@ public class FlowGuardian {
             setOverall("OK");
         }
         dailyReport(b);
+    }
+
+    /** Alerts from the PixLite's own statistics (API v1.9). */
+    void checkPixliteApi(Pixlite px, double slPps, boolean showTime, long now) {
+        if (!px.apiOk) {
+            return;
+        }
+        // SL is sending but the controller says it receives nothing: network, IP or universe problem.
+        if (slPps > 0 && px.inFps == 0) {
+            if (pixNoDataSince == 0) {
+                pixNoDataSince = now;
+            } else if (now - pixNoDataSince > num("pixlite.noDataSec", 30) * 1000L) {
+                alert("pixlite-rx", 1, "PixLite isn't receiving SL Studio's data",
+                    String.format("SL Studio sends %.0f packets/s but the PixLite reports 0 fps in (mode %s).", slPps, px.mode));
+            }
+        } else {
+            pixNoDataSince = 0;
+            resolve("pixlite-rx");
+        }
+        if (!px.mode.isEmpty() && !"live".equalsIgnoreCase(px.mode)) {
+            alert("pixlite-mode", 0, "PixLite is in " + px.mode + " mode",
+                "It is not showing SL Studio's live data (e.g. SD-card playback or test mode).");
+        } else {
+            resolve("pixlite-mode");
+        }
+        if (showTime && px.intensity == 0) {
+            alert("pixlite-intensity", 1, "PixLite output intensity is 0", "The controller's own pixel intensity is 0, so it stays dark whatever SL Studio sends.");
+        } else if (px.intensity > 0) {
+            resolve("pixlite-intensity");
+        }
+        double warn = dbl("pixlite.tempWarnC", 70);
+        if (px.tempC >= warn) {
+            alert("pixlite-temp", px.tempC >= dbl("pixlite.tempCritC", 85) ? 1 : 0, "PixLite is hot",
+                String.format("Controller temperature %.1f C.", px.tempC));
+        } else if (px.tempC >= 0 && px.tempC < warn - 5) {
+            resolve("pixlite-temp");
+        }
+        if (!px.portFaults.isEmpty()) {
+            alert("pixlite-fuse", 1, "PixLite output fault", String.join(", ", px.portFaults));
+        } else {
+            resolve("pixlite-fuse");
+        }
+        if (lastDiagErrCnt >= 0 && px.diagErrCnt > lastDiagErrCnt) {
+            alert("pixdiag-" + px.diagErrCnt, 0, "PixLite diagnostic error",
+                "Error count " + px.diagErrCnt + (px.diagErr.isEmpty() ? "" : ", last: " + px.diagErr));
+        }
+        if (px.diagErrCnt >= 0) {
+            lastDiagErrCnt = px.diagErrCnt;
+        }
     }
 
     Optional<Boolean> litHoursOverride() {
@@ -740,7 +809,7 @@ public class FlowGuardian {
                 try {
                     DatagramPacket p = new DatagramPacket(buf, buf.length);
                     in.receive(p);
-                    beat = FlatJson.parse(new String(p.getData(), 0, p.getLength(), StandardCharsets.UTF_8));
+                    beat = Json.object(Json.parse(new String(p.getData(), 0, p.getLength(), StandardCharsets.UTF_8)));
                     beatAt = System.currentTimeMillis();
                 } catch (Exception e) {
                     event("warn", "Bad heartbeat: " + e);
@@ -806,6 +875,13 @@ public class FlowGuardian {
                     px.statusBody = "error: " + e;
                 }
             }
+            try {
+                pixliteApi(ip, px);
+                answered = true;
+            } catch (Exception e) {
+                px.apiOk = false;
+                px.apiError = String.valueOf(e.getMessage());
+            }
             if (artnet != null) {
                 try {
                     answered |= artPoll(artnet, ip, px);
@@ -822,6 +898,98 @@ public class FlowGuardian {
             pixlite = px;
             sleep(num("pixlite.pollSec", 20) * 1000L);
         }
+    }
+
+    /**
+     * PixLite Mk3 HTTP API v1.9, following Cameron's LightCode Studio monitor
+     * (dynamic-mapping branch, pattern-browser/custom-module.js): GET /ver is open;
+     * everything else is POST /v1.<minor>/?user=admin&auth=<base64url sha256(password)>
+     * with {"req": name, "params": {...}}. Needs PixLite firmware 3.15.0 or newer.
+     */
+    void pixliteApi(String ip, Pixlite px) throws Exception {
+        if (!bool("pixlite.api", true)) {
+            throw new IOException("API disabled");
+        }
+        if (pixApiMinor < 0) {
+            HttpRequest req = HttpRequest.newBuilder(URI.create("http://" + ip + "/ver"))
+                .timeout(Duration.ofSeconds(4)).GET().build();
+            Map<String, Object> ver = Json.object(Json.parse(http.send(req, HttpResponse.BodyHandlers.ofString()).body()));
+            if (!(ver.get("prodName") instanceof String)) {
+                throw new IOException("not a PixLite Mk3 API");
+            }
+            int minor = -1;
+            for (Object v : Json.list(ver.get("apiVer"))) {
+                Map<String, Object> m = Json.object(v);
+                List<Object> range = Json.list(m.get("min"));
+                if ("v1".equals(m.get("maj")) && range.size() == 2) {
+                    int lo = (int) asDouble(range.get(0), 99), hi = (int) asDouble(range.get(1), -1);
+                    if (lo <= 9 && hi >= 9) {
+                        minor = Math.min(hi, 9);
+                    }
+                }
+            }
+            if (minor < 0) {
+                throw new IOException("PixLite firmware too old for API v1.9 (needs 3.15.0+)");
+            }
+            pixApiMinor = minor;
+            event("info", "PixLite API: " + ver.get("prodName") + " fw " + ver.get("fwVer") + ", using v1." + minor);
+        }
+        Map<String, Object> status = Json.object(pixliteRequest(ip, "statusRead", "{\"path\":[\"\"]}").get("status"));
+        Map<String, Object> stats = Json.object(pixliteRequest(ip, "statisticRead",
+            "{\"path\":[\"dev.temp\",\"pixPwrOuts\",\"pixData\",\"diag\"]}").get("statistic"));
+        px.apiOk = true;
+        px.mode = String.valueOf(status.getOrDefault("mode", ""));
+        Map<String, Object> pix = Json.object(stats.get("pixData"));
+        px.inFps = asDouble(pix.get("inFrmRate"), -1);
+        px.outFps = asDouble(pix.get("outFrmRate"), -1);
+        px.tempC = asDouble(Json.object(Json.object(stats.get("dev")).get("temp")).get("current"), -1);
+        Map<String, Object> diag = Json.object(stats.get("diag"));
+        px.diagErrCnt = asLong(diag.get("errCnt"), -1);
+        px.diagErr = diag.get("err") == null ? "" : String.valueOf(diag.get("err"));
+        Map<String, Object> pwr = Json.object(stats.get("pixPwrOuts"));
+        List<Object> fuses = Json.list(pwr.get("fuseGood"));
+        List<Object> stat = Json.list(pwr.get("stat"));
+        for (int i = 0; i < Math.max(fuses.size(), stat.size()); i++) {
+            if (i < fuses.size() && Boolean.FALSE.equals(fuses.get(i))) {
+                px.portFaults.add("output " + (i + 1) + " fuse blown");
+            } else if (i < stat.size() && "OvrCur".equals(stat.get(i))) {
+                px.portFaults.add("output " + (i + 1) + " overcurrent");
+            }
+        }
+        // Effective pixel intensity, the same way Cameron's page computes it.
+        for (Object o : Json.list(status.get("outInt"))) {
+            Map<String, Object> m = Json.object(o);
+            if ("Pix".equals(m.get("out"))) {
+                List<Object> fc = Json.list(m.get("fc"));
+                double live = fc.size() > 0 ? asDouble(fc.get(0), -1) : -1;
+                double prog = fc.size() > 1 ? asDouble(fc.get(1), -1) : -1;
+                boolean liveAv = Boolean.TRUE.equals(pix.get("liveIntAv"));
+                double eff = !"Hi".equals(m.get("progPri")) && liveAv && live >= 0 ? live : prog;
+                px.intensity = (int) eff;
+            }
+        }
+    }
+
+    Map<String, Object> pixliteRequest(String ip, String name, String params) throws Exception {
+        String auth = java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(
+            java.security.MessageDigest.getInstance("SHA-256").digest(str("pixlite.password", "").getBytes(StandardCharsets.UTF_8)));
+        HttpRequest req = HttpRequest.newBuilder(URI.create("http://" + ip + "/v1." + pixApiMinor + "/?user=admin&auth=" + auth))
+            .timeout(Duration.ofSeconds(4))
+            .header("Content-Type", "application/json")
+            .POST(HttpRequest.BodyPublishers.ofString("{\"req\":\"" + name + "\",\"params\":" + params + "}")).build();
+        HttpResponse<String> r = http.send(req, HttpResponse.BodyHandlers.ofString());
+        if (r.statusCode() == 401 || r.statusCode() == 403) {
+            throw new IOException("PixLite API password rejected (set pixlite.password)");
+        }
+        if (r.statusCode() != 200) {
+            pixApiMinor = -1;
+            throw new IOException("PixLite API HTTP " + r.statusCode());
+        }
+        Map<String, Object> data = Json.object(Json.parse(r.body()));
+        if (data.get("err") != null) {
+            throw new IOException("PixLite API " + name + ": " + Json.object(data.get("err")).get("msg"));
+        }
+        return Json.object(data.get("result"));
     }
 
     /** Standard Art-Net ArtPoll / ArtPollReply: name, node report, and per-port "data is being output". */
@@ -871,7 +1039,7 @@ public class FlowGuardian {
     // ----------------------------------------------------------------- alerts
 
     void alert(String key, int priority, String title, String message) {
-        boolean oneShot = key.startsWith("crash-") || key.startsWith("frozen-") || key.startsWith("recovered-") || key.startsWith("daily-")
+        boolean oneShot = key.startsWith("crash-") || key.startsWith("frozen-") || key.startsWith("pixdiag-") || key.startsWith("recovered-") || key.startsWith("daily-")
             || key.startsWith("resolved-");
         if (activeAlerts.containsKey(key)) {
             return;
@@ -988,7 +1156,10 @@ public class FlowGuardian {
         }
         Pixlite px = pixlite;
         sb.append("],\"pixlite\":{\"reachable\":").append(px.failedPolls == 0).append(",\"portsOutputting\":")
-            .append(px.portsOutputting).append(",\"nodeReport\":\"").append(jsonEsc(px.nodeReport)).append("\"}");
+            .append(px.portsOutputting).append(",\"nodeReport\":\"").append(jsonEsc(px.nodeReport))
+            .append("\",\"apiOk\":").append(px.apiOk).append(",\"mode\":\"").append(jsonEsc(px.mode))
+            .append("\",\"inFps\":").append(px.inFps).append(",\"intensity\":").append(px.intensity)
+            .append(",\"tempC\":").append(px.tempC).append("}");
         sb.append(",\"events\":[");
         i = 0;
         for (String e : recentEvents(50)) {
@@ -1026,7 +1197,11 @@ public class FlowGuardian {
             .append(px.failedPolls == 0 ? "answering" : "NOT answering (" + px.failedPolls + " checks)")
             .append(px.httpMs >= 0 ? ", web " + px.httpMs + " ms" : "")
             .append(px.portsOutputting >= 0 ? ", outputting on " + px.portsOutputting + "/" + px.ports + " ports" : "")
-            .append(px.nodeReport.isEmpty() ? "" : "<br>" + esc(px.shortName + ": " + px.nodeReport)).append("</p>");
+            .append(px.nodeReport.isEmpty() ? "" : "<br>" + esc(px.shortName + ": " + px.nodeReport))
+            .append(px.apiOk ? String.format("<br>API: mode %s, in %.0f fps, out %.0f fps, intensity %d/255, %.1f &deg;C, diag errors %d%s",
+                esc(px.mode), px.inFps, px.outFps, px.intensity, px.tempC, px.diagErrCnt,
+                px.portFaults.isEmpty() ? "" : ", " + esc(String.join(", ", px.portFaults)))
+                : "<br>API: " + esc(px.apiError)).append("</p>");
         if (!px.statusBody.isEmpty()) {
             sb.append("<pre>").append(esc(px.statusBody)).append("</pre>");
         }
@@ -1111,80 +1286,130 @@ public class FlowGuardian {
         return o == null ? null : String.valueOf(o);
     }
 
-    /** Parser for the flat JSON object FlowHealth sends (strings, numbers, booleans, null). */
-    static class FlatJson {
-        static Map<String, Object> parse(String s) {
-            Map<String, Object> m = new LinkedHashMap<>();
-            int[] i = {skip(s, 0)};
-            expect(s, i, '{');
-            while (true) {
-                i[0] = skip(s, i[0]);
-                if (s.charAt(i[0]) == '}') {
-                    break;
-                }
-                String key = readString(s, i);
-                i[0] = skip(s, i[0]);
-                expect(s, i, ':');
-                i[0] = skip(s, i[0]);
-                m.put(key, readValue(s, i));
-                i[0] = skip(s, i[0]);
-                if (s.charAt(i[0]) == ',') {
-                    i[0]++;
-                }
-            }
-            return m;
+    /** Small JSON parser: objects -> Map, arrays -> List, numbers -> Double. */
+    static class Json {
+        final String s;
+        int i;
+
+        Json(String s) {
+            this.s = s;
         }
 
-        static int skip(String s, int i) {
+        static Object parse(String text) {
+            Json j = new Json(text);
+            Object v = j.value();
+            j.ws();
+            if (j.i != text.length()) {
+                throw new IllegalArgumentException("trailing data at " + j.i);
+            }
+            return v;
+        }
+
+        @SuppressWarnings("unchecked")
+        static Map<String, Object> object(Object o) {
+            return o instanceof Map ? (Map<String, Object>) o : new LinkedHashMap<>();
+        }
+
+        @SuppressWarnings("unchecked")
+        static List<Object> list(Object o) {
+            return o instanceof List ? (List<Object>) o : new ArrayList<>();
+        }
+
+        void ws() {
             while (i < s.length() && Character.isWhitespace(s.charAt(i))) {
                 i++;
             }
-            return i;
         }
 
-        static void expect(String s, int[] i, char c) {
-            if (s.charAt(i[0]) != c) {
-                throw new IllegalArgumentException("expected " + c + " at " + i[0]);
-            }
-            i[0]++;
-        }
-
-        static String readString(String s, int[] i) {
-            expect(s, i, '"');
-            StringBuilder sb = new StringBuilder();
-            while (s.charAt(i[0]) != '"') {
-                char c = s.charAt(i[0]++);
-                if (c == '\\') {
-                    char n = s.charAt(i[0]++);
-                    if (n == 'u') {
-                        sb.append((char) Integer.parseInt(s.substring(i[0], i[0] + 4), 16));
-                        i[0] += 4;
-                    } else {
-                        sb.append(n == 'n' ? '\n' : n == 't' ? '\t' : n);
+        Object value() {
+            ws();
+            char c = s.charAt(i);
+            if (c == '{') {
+                Map<String, Object> m = new LinkedHashMap<>();
+                i++;
+                ws();
+                if (s.charAt(i) == '}') {
+                    i++;
+                    return m;
+                }
+                while (true) {
+                    ws();
+                    String k = string();
+                    ws();
+                    if (s.charAt(i++) != ':') {
+                        throw new IllegalArgumentException("expected : at " + i);
                     }
-                } else {
-                    sb.append(c);
+                    m.put(k, value());
+                    ws();
+                    char d = s.charAt(i++);
+                    if (d == '}') {
+                        return m;
+                    }
+                    if (d != ',') {
+                        throw new IllegalArgumentException("expected , at " + i);
+                    }
                 }
             }
-            i[0]++;
-            return sb.toString();
-        }
-
-        static Object readValue(String s, int[] i) {
-            char c = s.charAt(i[0]);
+            if (c == '[') {
+                List<Object> l = new ArrayList<>();
+                i++;
+                ws();
+                if (s.charAt(i) == ']') {
+                    i++;
+                    return l;
+                }
+                while (true) {
+                    l.add(value());
+                    ws();
+                    char d = s.charAt(i++);
+                    if (d == ']') {
+                        return l;
+                    }
+                    if (d != ',') {
+                        throw new IllegalArgumentException("expected , at " + i);
+                    }
+                }
+            }
             if (c == '"') {
-                return readString(s, i);
+                return string();
             }
-            int start = i[0];
-            while (i[0] < s.length() && ",}".indexOf(s.charAt(i[0])) < 0) {
-                i[0]++;
+            int start = i;
+            while (i < s.length() && ",}] \t\r\n".indexOf(s.charAt(i)) < 0) {
+                i++;
             }
-            String tok = s.substring(start, i[0]).trim();
+            String tok = s.substring(start, i);
             switch (tok) {
                 case "true": return Boolean.TRUE;
                 case "false": return Boolean.FALSE;
                 case "null": return null;
                 default: return Double.parseDouble(tok);
+            }
+        }
+
+        String string() {
+            if (s.charAt(i++) != '"') {
+                throw new IllegalArgumentException("expected string at " + i);
+            }
+            StringBuilder sb = new StringBuilder();
+            while (true) {
+                char c = s.charAt(i++);
+                if (c == '"') {
+                    return sb.toString();
+                }
+                if (c == '\\') {
+                    char n = s.charAt(i++);
+                    switch (n) {
+                        case 'n': sb.append('\n'); break;
+                        case 't': sb.append('\t'); break;
+                        case 'r': sb.append('\r'); break;
+                        case 'b': sb.append('\b'); break;
+                        case 'f': sb.append('\f'); break;
+                        case 'u': sb.append((char) Integer.parseInt(s.substring(i, i + 4), 16)); i += 4; break;
+                        default: sb.append(n);
+                    }
+                } else {
+                    sb.append(c);
+                }
             }
         }
     }

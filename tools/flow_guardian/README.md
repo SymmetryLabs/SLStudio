@@ -33,8 +33,8 @@ Each is logged with its time after launch:
 5. **automation**: playing, when AutoPlay is on, a recording exists and it is show hours
 6. **artnet**: Art-Net packets being sent
 7. **lit**: packets carry nonzero levels (only required in show hours)
-8. **controller** (extra, not required): the PixLite answers ArtPoll and says it
-   is outputting data on N ports
+8. **controller** (extra, not required): the PixLite reports it is receiving
+   frames (HTTP API), or, without the API, answers ArtPoll saying it outputs data
 
 Show hours come from SL Studio's Start show / Stop show cues, or `lit.hours`.
 
@@ -51,6 +51,10 @@ as **NOT show-ready**, so a bad relaunch never looks like a recovery.
 | Dark during show hours | Set brightness (0 -> show brightness), then press Play | "DARK during show hours" after 90 s |
 | Art-Net send errors | - | "Art-Net send errors" |
 | PixLite not answering | - | "PixLite not responding" |
+| SL sending, PixLite reports 0 fps received for 30 s | - | "PixLite isn't receiving SL Studio's data" |
+| PixLite not in live mode (SD playback, test) | - | "PixLite is in ... mode" |
+| PixLite's own pixel intensity 0 in show hours | - | "PixLite output intensity is 0" |
+| PixLite hot (70 / 85 C), output fuse blown or overcurrent, diagnostic errors | - | matching alert |
 | Audio playing but no samples reaching the sound card | - | "Audio stalled" |
 | Audio flowing but silent (peak 0) for 30 s | - | "Audio is silent" |
 | Show hours, automation playing, its song not playing | - | "Show is playing without its song" |
@@ -81,6 +85,14 @@ stops relaunching and alerting), delete it when done.
 
 Logs: `tools/flow_guardian/logs/` (guardian-YYYY-MM.log, sl-*.log for each
 launch, crashes/ with hs_err and Event Log details).
+
+## PixLite API
+
+The PixLite checks use the documented PixLite Mk3 HTTP API v1.9 (firmware
+3.15.0 or newer), following Cameron's LightCode Studio PixLite page on the
+dynamic-mapping branch (`LightCode Studio/pattern-browser/custom-module.js`).
+Set `pixlite.password` if the controller has a web password. If the firmware
+is older, the status page says so and the Guardian falls back to ArtPoll.
 
 ## Testing without lights
 
