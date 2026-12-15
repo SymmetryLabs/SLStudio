@@ -125,6 +125,9 @@ public class FlowGuardian {
     long darkSince = 0;
     int darkStep = 0;
     long audioStallSince = 0;
+    long audioSilentSince = 0;
+    long songMissingSince = 0;
+    long deviceMissingSince = 0;
     long lastArtnetErrors = -1;
     long artnetErrorsSince = 0;
 
@@ -492,6 +495,51 @@ public class FlowGuardian {
             audioStallSince = 0;
             resolve("audio");
         }
+        // Audio flowing but digital silence (peak 0) for a while.
+        double audioPeak = asDouble(b.get("audioPeak"), 0);
+        if (bool("audio.monitor", true) && audioPlay && audioRate > 0 && audioPeak <= 0) {
+            if (audioSilentSince == 0) {
+                audioSilentSince = now;
+            } else if (now - audioSilentSince > num("audio.silentSec", 30) * 1000L) {
+                alert("audio-silent", 0, "Audio is silent", "SL Studio is playing "
+                    + asString(b.get("audioFile")) + " but the signal has been silent for "
+                    + (now - audioSilentSince) / 1000 + " s.");
+            }
+        } else if (audioPeak > 0 || !audioPlay) {
+            audioSilentSince = 0;
+            resolve("audio-silent");
+        }
+        // Show playing in show hours without its song.
+        String audioFile = asString(b.get("audioFile"));
+        boolean songExpected = bool("audio.expectWithAutomation", true) && showTime && automationRunning
+            && audioFile != null && !audioFile.isEmpty();
+        if (songExpected && !audioPlay) {
+            if (songMissingSince == 0) {
+                songMissingSince = now;
+            } else if (now - songMissingSince > num("audio.songMissingSec", 20) * 1000L) {
+                alert("audio-song", 0, "Show is playing without its song",
+                    "Automation is running but audio (" + audioFile + ") is not playing.");
+            }
+        } else {
+            songMissingSince = 0;
+            resolve("audio-song");
+        }
+        // Sound card (MOTU) disappeared from the audio devices list.
+        String wanted = str("audio.device", "UltraLite");
+        String devices = asString(b.get("audioDevices"));
+        if (bool("audio.monitor", true) && !wanted.isEmpty() && devices != null && !devices.isEmpty()) {
+            if (!devices.toLowerCase().contains(wanted.toLowerCase())) {
+                if (deviceMissingSince == 0) {
+                    deviceMissingSince = now;
+                } else if (now - deviceMissingSince > num("audio.deviceMissingSec", 90) * 1000L) {
+                    alert("audio-device", 1, "Sound card missing", "No audio output named '" + wanted
+                        + "'. Seen: " + devices);
+                }
+            } else {
+                deviceMissingSince = 0;
+                resolve("audio-device");
+            }
+        }
 
         // Controller: reachable, and outputting while we send.
         if (!str("pixlite.ip", "").isEmpty()) {
@@ -550,7 +598,7 @@ public class FlowGuardian {
             asString(b.get("project")), asDouble(b.get("fps"), 0), asBool(b.get("showTime")) ? "yes" : "no",
             asBool(b.get("automationRunning")) ? "playing" : "stopped", asDouble(b.get("brightness"), -1),
             asDouble(b.get("artnetPps"), 0), ageText(asLong(b.get("artnetLastNonzeroAgeMs"), -1)),
-            asBool(b.get("audioPlay")) ? "playing" : "off");
+            asBool(b.get("audioPlay")) ? String.format("playing (peak %.0f%%)", asDouble(b.get("audioPeak"), 0) / 327.68) : "off");
     }
 
     static String ageText(long ms) {

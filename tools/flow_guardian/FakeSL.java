@@ -3,7 +3,7 @@ import java.nio.charset.StandardCharsets;
 
 /**
  * Stand-in for SL Studio, for testing the Guardian without lights:
- *   java FakeSL.java good|dark|darkstuck|freeze|crash|noproject
+ *   java FakeSL.java good|dark|darkstuck|freeze|crash|noproject|audio
  * Sends FlowHealth-style heartbeats to 127.0.0.1:7781 and obeys
  * "brightness x" / "play" on 127.0.0.1:7782.
  */
@@ -48,7 +48,10 @@ public class FakeSL {
                 + "\"showTime\":true,\"autoPlay\":true,\"autoPlayPending\":%b,\"automationRunning\":%b,\"automationEmpty\":false,"
                 + "\"armRecord\":false,\"brightness\":%.2f,\"outputEnabled\":true,\"artnetPackets\":%d,\"artnetPps\":%.1f,"
                 + "\"artnetNonzeroPackets\":0,\"artnetErrors\":0,\"artnetLastError\":\"\",\"artnetPeak\":%d,"
-                + "\"artnetLastNonzeroAgeMs\":%d,\"audioPlay\":false,\"audioFile\":\"\",\"audioBytesPerSec\":0,\"audioPeak\":0,"
+                + "\"artnetLastNonzeroAgeMs\":%d,"
+                + (mode.equals("audio")
+                    ? "\"audioPlay\":true,\"audioFile\":\"song.wav\",\"audioBytesPerSec\":176400,\"audioPeak\":0,\"audioDevices\":\"Speakers (Realtek)\","
+                    : "\"audioPlay\":false,\"audioFile\":\"\",\"audioBytesPerSec\":0,\"audioPeak\":0,")
                 + "\"audioLastWriteAgeMs\":-1,\"audioLastError\":\"\"}",
                 now, pid, start, project, frame, t < 4, playing, brightness, frame * 4, t >= 1 ? 240.0 : 0.0,
                 brightness > 0 ? 255 : 0, lastNonzero == 0 ? -1 : now - lastNonzero);

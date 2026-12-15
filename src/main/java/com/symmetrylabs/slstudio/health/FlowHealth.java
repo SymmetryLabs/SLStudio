@@ -68,6 +68,9 @@ public class FlowHealth {
         Thread commands = new Thread(this::commandLoop, "FlowHealth commands");
         commands.setDaemon(true);
         commands.start();
+        Thread devices = new Thread(this::audioDeviceLoop, "FlowHealth audio devices");
+        devices.setDaemon(true);
+        devices.start();
         System.out.println("FlowHealth: heartbeat to 127.0.0.1:" + HEARTBEAT_PORT
             + ", commands on 127.0.0.1:" + COMMAND_PORT + ", pid " + pid);
     }
@@ -151,7 +154,36 @@ public class FlowHealth {
         j.put("audioPeak", audioPeak);
         j.put("audioLastWriteAgeMs", age(now, FlowHealthStats.audioLastWriteMillis));
         j.put("audioLastError", FlowHealthStats.audioLastError);
+        j.put("audioDevices", audioDevices);
         return j.toString();
+    }
+
+    /* Audio output devices Java can see, refreshed once a minute off the engine thread. */
+    private volatile String audioDevices = "";
+
+    private void audioDeviceLoop() {
+        while (true) {
+            try {
+                StringBuilder sb = new StringBuilder();
+                javax.sound.sampled.Line.Info out = new javax.sound.sampled.Line.Info(javax.sound.sampled.SourceDataLine.class);
+                for (javax.sound.sampled.Mixer.Info info : javax.sound.sampled.AudioSystem.getMixerInfo()) {
+                    if (javax.sound.sampled.AudioSystem.getMixer(info).isLineSupported(out)) {
+                        if (sb.length() > 0) {
+                            sb.append(" | ");
+                        }
+                        sb.append(info.getName());
+                    }
+                }
+                audioDevices = sb.toString();
+            } catch (Throwable t) {
+                audioDevices = "error: " + t;
+            }
+            try {
+                Thread.sleep(60_000);
+            } catch (InterruptedException e) {
+                return;
+            }
+        }
     }
 
     private static long age(long now, long then) {

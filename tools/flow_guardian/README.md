@@ -52,6 +52,9 @@ as **NOT show-ready**, so a bad relaunch never looks like a recovery.
 | Art-Net send errors | - | "Art-Net send errors" |
 | PixLite not answering | - | "PixLite not responding" |
 | Audio playing but no samples reaching the sound card | - | "Audio stalled" |
+| Audio flowing but silent (peak 0) for 30 s | - | "Audio is silent" |
+| Show hours, automation playing, its song not playing | - | "Show is playing without its song" |
+| Sound card (default name contains "UltraLite") no longer listed | - | "Sound card missing" |
 | NUC off, Guardian dead or internet down | - | healthchecks.io alerts (dead-man switch) |
 
 Alerts go to Pushover (critical ones at high priority, which sounds even in
@@ -84,6 +87,10 @@ launch, crashes/ with hs_err and Event Log details).
 `java FakeSL.java good|dark|darkstuck|freeze|crash|noproject` imitates SL
 Studio's heartbeat. Point `sl.command` at it (and `sl.dir` at this folder)
 to watch each recovery path.
+
+Not yet: proof that sound actually leaves the MOTU (CueMix loopback input),
+saved for on-site testing. Nothing here can tell whether the amp or speakers
+work; that would need a microphone in the alley.
 
 ## Ports (all loopback)
 
