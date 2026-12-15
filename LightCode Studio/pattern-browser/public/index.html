@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LED Pattern Browser</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2314151a'/%3E%3Cpath d='M9 1L3 9h3l-1 6 6-8H8l1-6z' fill='%234f8cff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div id="app">
+  <header id="timeline-bar">
+    <div id="tl-head">
+      <div id="tl-switch"><button id="tl-prev" type="button" aria-label="Previous timeline">&#8249;</button><span id="tl-count">1 / 1</span><button id="tl-next" type="button" aria-label="Next timeline">&#8250;</button></div>
+      <input id="tl-name" type="text" maxlength="60" placeholder="Untitled timeline" aria-label="Timeline name" autocomplete="off" spellcheck="false">
+      <div id="tl-transport">
+        <button id="tl-play" type="button" aria-label="Play timeline" title="Play: sends each pattern to the lights as the playhead reaches it"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg></button>
+        <button id="tl-stop" type="button" aria-label="Stop" title="Stop and rewind"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><rect x="3" y="3" width="10" height="10" rx="1.5" fill="currentColor"/></svg></button>
+        <button id="tl-loop" type="button" aria-pressed="true" aria-label="Loop" title="Loop timeline"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M12.5 4.5H5a3 3 0 0 0-3 3v.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M14.5 2.7v3.6h-3.6z" fill="currentColor" transform="translate(-1.6 0)"/><path d="M3.5 11.5H11a3 3 0 0 0 3-3v-.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M1.5 13.3V9.7h3.6z" fill="currentColor" transform="translate(1.6 0)"/></svg></button>
+        <span id="tl-time"><span id="tl-elapsed">0:00</span> / <span id="tl-total">0:00</span></span>
+      </div>
+      <div id="tl-actions"><button id="tl-new" type="button" title="New timeline">+ New</button><button id="tl-delete" type="button" title="Delete this timeline" aria-label="Delete timeline">Delete</button></div>
+    </div>
+    <div id="tl-track" aria-label="Timeline clips">
+      <div id="tl-clips"></div>
+      <div id="tl-playhead" hidden></div>
+      <div id="tl-insert" hidden></div>
+      <div id="tl-empty"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><rect x="3" y="9" width="34" height="22" rx="4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M3 15h34M3 25h34M10 9v22M30 9v22" stroke="currentColor" stroke-width="1.2" opacity="0.6"/><path d="M18 17v6l5-3z" fill="currentColor"/></svg><div class="tl-empty-title">Drag a pattern here to start a timeline</div><div class="tl-empty-sub">Each clip gets its own play time · plays in order · sent to the lights on Play</div></div>
+    </div>
+  </header>
+  <div id="workspace">
+  <aside id="sidebar">
+    <header id="sidebar-head">
+      <div id="sidebar-title-row"><h1>Patterns</h1><button id="add-btn" type="button" title="Add a new pattern with a preview video">+ Add</button></div>
+      <div id="health" title="backend status"><span id="health-dot"></span><span id="health-text">Connecting…</span></div>
+      <button id="pause-btn" type="button" aria-pressed="false" title="Pauses the preview videos only; the lights are not affected">Pause previews</button>
+      <a id="pixlite-btn" href="/pixlite.html" title="Open the PixLite Mk3 status page (demo data)">PixLite Status</a>
+      <div id="controls">
+        <div class="ctl-group"><div class="ctl-label">Columns</div>
+          <button id="cols-btn" type="button" title="Columns in the pattern library">1 col</button>
+        </div>
+        <div class="ctl-group"><div class="ctl-label">Preview Size</div>
+          <button id="size-btn" type="button" aria-pressed="false" title="Switch between thumbnail and large previews">Thumbnails</button>
+        </div>
+      </div>
+      <div class="ctl-group" id="cat-group"><div class="ctl-label">Category Filter</div>
+        <div id="cat-row">
+          <div id="cat-filters" aria-label="Filter by category"></div>
+          <button id="fav-filter" type="button" aria-pressed="false" title="Show favorites only"><span class="heart-icon">&#9829;</span> Favorites only</button>
+        </div>
+      </div>
+    </header>
+    <div id="tiles" role="listbox" aria-label="Patterns"></div>
+    <div id="tiles-empty" hidden>No favorites yet. Tap the heart on a pattern to add one.</div>
+  </aside>
+  <main id="stage">
+    <div id="stage-video-wrap">
+      <video id="stage-video" muted loop playsinline autoplay></video>
+      <div id="stage-placeholder" hidden></div>
+      <button id="play-overlay" hidden>Click to play preview</button>
+      <button id="stage-tag" class="tag" type="button" aria-label="Set categories for this pattern" hidden>#</button>
+      <button id="stage-heart" class="heart" type="button" aria-label="Favorite this pattern" aria-pressed="false" hidden>&#9829;</button>
+    </div>
+    <div id="stage-info">
+      <div id="stage-label">Pattern preview</div>
+      <div id="stage-name">—</div>
+      <div id="running-line"></div>
+      <div id="stage-actions">
+        <button id="run-btn" type="button" hidden>SEND PATTERN</button>
+        <button id="return-btn" type="button" hidden>Return to running pattern</button>
+        <button id="video-btn" type="button" hidden>Add video</button>
+      </div>
+      <div id="status" role="status">Loading…</div>
+    </div>
+  </main>
+  </div>
+</div>
+<div id="cat-menu" hidden></div>
+<div id="add-overlay" hidden>
+  <div id="add-modal" role="dialog" aria-modal="true" aria-labelledby="add-title">
+    <div id="add-title">Add pattern</div>
+    <div id="add-name-static" hidden></div>
+    <label class="add-label add-name-row" for="add-name">Label / Name</label>
+    <input id="add-name" class="add-name-row" type="text" maxlength="60" placeholder="e.g. Sunburst" autocomplete="off" spellcheck="false">
+    <div id="add-osc-row" class="add-name-row">sends <code id="add-osc">—</code></div>
+    <label class="add-label" for="add-pick">Preview video</label>
+    <div id="add-file-row">
+      <button id="add-pick" type="button">Choose video…</button>
+      <span id="add-file-name">No file chosen</span>
+    </div>
+    <div id="add-hint">optional — you can add or change the video later</div>
+    <input id="add-file" type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.m4v" hidden>
+    <video id="add-preview" muted loop playsinline hidden></video>
+    <div id="add-progress" hidden><div id="add-progress-bar"></div></div>
+    <div id="add-error" role="alert" hidden></div>
+    <div id="add-actions">
+      <button id="add-cancel" type="button">Cancel</button>
+      <button id="add-submit" type="button" disabled>Add pattern</button>
+    </div>
+  </div>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>

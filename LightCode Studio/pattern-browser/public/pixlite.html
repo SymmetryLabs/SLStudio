@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PixLite Status</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2314151a'/%3E%3Cpath d='M9 1L3 9h3l-1 6 6-8H8l1-6z' fill='%234f8cff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/pixlite.css">
+</head>
+<body>
+<header id="topbar">
+  <a id="back" href="/">&larr; Patterns</a>
+  <div id="dev-chips" role="tablist" aria-label="Connected PixLite controllers"></div>
+  <div id="top-right">
+    <span id="health-pill" class="pill" hidden><span class="dot"></span><span id="health-label">—</span></span>
+    <span id="updated"></span>
+    <button id="connect-toggle" type="button">+ Connect</button>
+  </div>
+</header>
+
+<div id="connect-bar" hidden>
+  <div id="connect-form">
+    <label class="conn-label" for="conn-ip">Controller IP</label>
+    <input id="conn-ip" type="text" placeholder="e.g. 192.168.1.50" autocomplete="off" spellcheck="false" inputmode="decimal">
+    <label class="conn-label" for="conn-pass">Password <span class="conn-opt">(if set)</span></label>
+    <input id="conn-pass" type="password" autocomplete="off" placeholder="usually blank">
+    <button id="conn-go" type="button">Connect</button>
+    <span id="conn-msg" role="status"></span>
+  </div>
+</div>
+
+<div id="empty" hidden>
+  <div id="empty-inner">
+    <div id="empty-title">No PixLite controllers connected</div>
+    <div id="empty-sub">Enter the controller's IP address to start monitoring it.</div>
+    <button id="empty-connect" type="button">+ Connect a controller</button>
+  </div>
+</div>
+
+<main id="page" hidden>
+  <div id="conn-error" hidden></div>
+  <div id="dev-head">
+    <div id="dev-id">
+      <div id="dev-nick">—</div>
+      <div id="dev-model">—</div>
+    </div>
+    <a id="dev-webui" target="_blank" rel="noopener noreferrer">Open device web UI &#8599;</a>
+    <button id="remove-btn" type="button" title="Stop monitoring this controller and remove it from the list">Remove</button>
+  </div>
+  <section id="cards" class="grid-cards"></section>
+  <section>
+    <h2 class="sec-title">Outputs</h2>
+    <div id="ports" class="grid-ports"></div>
+  </section>
+  <section id="bottom">
+    <div class="card">
+      <h2 class="sec-title card-title">Alerts</h2>
+      <ul id="alerts"></ul>
+    </div>
+    <div class="card">
+      <h2 class="sec-title card-title">Device Info</h2>
+      <dl id="info"></dl>
+    </div>
+  </section>
+</main>
+<div id="toast" hidden></div>
+<script src="/pixlite.js"></script>
+</body>
+</html>

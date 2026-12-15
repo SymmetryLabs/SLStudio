@@ -1,0 +1,97 @@
+[
+  {
+    "id": "AskewPlanes",
+    "name": "Askew Planes",
+    "video": "/previews/AskewPlanes.mp4",
+    "osc": {
+      "address": "/GoPattern/AskewPlanes/",
+      "args": []
+    }
+  },
+  {
+    "id": "Awaken",
+    "name": "Awaken",
+    "video": "/previews/Awaken.mp4",
+    "osc": {
+      "address": "/GoPattern/Awaken/",
+      "args": []
+    }
+  },
+  {
+    "id": "Balance",
+    "name": "Balance",
+    "video": "/previews/Balance.mp4",
+    "thumb": "/previews/thumbs/Balance.mp4",
+    "osc": {
+      "address": "/GoPattern/Balance/",
+      "args": []
+    }
+  },
+  {
+    "id": "Basspod",
+    "name": "Basspod",
+    "video": "/previews/Basspod.mp4",
+    "thumb": "/previews/thumbs/Basspod.mp4",
+    "osc": {
+      "address": "/GoPattern/BassPod/",
+      "args": []
+    }
+  },
+  {
+    "id": "Blinders",
+    "name": "Blinders",
+    "video": "/previews/Blinders.mp4",
+    "thumb": "/previews/thumbs/Blinders.mp4",
+    "osc": {
+      "address": "/GoPattern/Blinders/",
+      "args": []
+    }
+  },
+  {
+    "id": "Crystaline",
+    "name": "Crystaline",
+    "video": "/previews/Crystaline.mp4",
+    "osc": {
+      "address": "/GoPattern/Crystaline/",
+      "args": []
+    }
+  },
+  {
+    "id": "Vortex",
+    "name": "Vortex",
+    "video": "/previews/Vortex.mp4",
+    "osc": {
+      "address": "/GoPattern/Vortex/",
+      "args": []
+    }
+  },
+  {
+    "id": "Diamonds",
+    "name": "Diamonds",
+    "video": "/previews/Diamonds.mp4",
+    "thumb": "/previews/thumbs/Diamonds.mp4",
+    "osc": {
+      "address": "/GoPattern/Diamonds/",
+      "args": []
+    }
+  },
+  {
+    "id": "Explosions",
+    "name": "Explosions",
+    "video": "/previews/Explosions.mp4",
+    "thumb": "/previews/thumbs/Explosions.mp4",
+    "osc": {
+      "address": "/GoPattern/Explosions/",
+      "args": []
+    }
+  },
+  {
+    "id": "FlockWaveGalaxies",
+    "name": "FlockWaveGalaxies",
+    "video": "/previews/FlockWaveGalaxies.mov",
+    "osc": {
+      "address": "/GoPattern/FlockWaveGalaxies/",
+      "args": []
+    }
+  }
+]

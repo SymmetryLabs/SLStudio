@@ -1,0 +1,29 @@
+{
+  "AskewPlanes": [
+    "Medium"
+  ],
+  "Awaken": [
+    "Slow"
+  ],
+  "Balance": [
+    "Slow"
+  ],
+  "Basspod": [
+    "Audio"
+  ],
+  "Blinders": [
+    "Medium"
+  ],
+  "Crystaline": [
+    "Fast"
+  ],
+  "Vortex": [
+    "Fast"
+  ],
+  "Diamonds": [
+    "Fast"
+  ],
+  "Explosions": [
+    "Medium"
+  ]
+}

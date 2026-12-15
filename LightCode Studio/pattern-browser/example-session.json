@@ -1,0 +1,24 @@
+{
+  "version": "1.31.1",
+  "createdWith": "Open Stage Control",
+  "type": "session",
+  "content": {
+    "type": "root",
+    "id": "root",
+    "scroll": false,
+    "innerPadding": false,
+    "padding": 0,
+    "widgets": [
+      {
+        "type": "frame",
+        "id": "pattern-browser",
+        "top": 0,
+        "left": 0,
+        "width": "100%",
+        "height": "100%",
+        "padding": 0,
+        "value": "#{ 'http://' + globals.url.split(':')[0] + ':3000/' }"
+      }
+    ]
+  }
+}

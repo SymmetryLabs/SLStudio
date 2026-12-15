@@ -1,0 +1,48 @@
+{
+  "timelines": [
+    {
+      "id": "mvvkaulmsgd4s6",
+      "name": "Afternoon",
+      "loop": true,
+      "clips": [
+        {
+          "id": "mx1bus0xcfghbs",
+          "patternId": "AskewPlanes",
+          "seconds": 10
+        },
+        {
+          "id": "mx1bvh52cfi9m3",
+          "patternId": "Balance",
+          "seconds": 15
+        },
+        {
+          "id": "mx1buzkme9e6ls",
+          "patternId": "Awaken",
+          "seconds": 15
+        }
+      ]
+    },
+    {
+      "id": "mvvkkdwugtjzf9",
+      "name": "Evening",
+      "loop": true,
+      "clips": [
+        {
+          "id": "mvvkkjrowqdbtj",
+          "patternId": "Balance",
+          "seconds": 10
+        },
+        {
+          "id": "mvvkklsj1bw2bj",
+          "patternId": "Awaken",
+          "seconds": 5
+        },
+        {
+          "id": "mvvkkp8o2z1ov4",
+          "patternId": "Blinders",
+          "seconds": 15
+        }
+      ]
+    }
+  ]
+}
