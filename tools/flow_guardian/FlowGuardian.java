@@ -110,6 +110,8 @@ public class FlowGuardian {
     boolean launchedByUs = false;
     long slPid = -1;
     long slJvmStart = 0;
+    boolean slEverBeat = false;
+    boolean noBeatAlerted = false;
     long relaunchNotBefore = 0;
     long lastJpsCheck = 0;
     Path slLogFile = null;
@@ -171,7 +173,125 @@ public class FlowGuardian {
     // ------------------------------------------------------------------ main
 
     public static void main(String[] args) throws Exception {
-        new FlowGuardian().run(args.length > 0 ? args[0] : "guardian.properties");
+        String config = "guardian.properties";
+        boolean check = false;
+        for (String a : args) {
+            if (a.equals("--check")) {
+                check = true;
+            } else {
+                config = a;
+            }
+        }
+        FlowGuardian g = new FlowGuardian();
+        if (check) {
+            g.selfCheck(config);
+        } else {
+            g.run(config);
+        }
+    }
+
+    /**
+     * java FlowGuardian.java guardian.properties --check
+     * Checks the setup without launching anything, sends a test push, and exits.
+     */
+    void selfCheck(String configPath) throws Exception {
+        Path cfgPath = Paths.get(configPath).toAbsolutePath();
+        System.out.println("FLOW Guardian self-check\n");
+        if (!Files.exists(cfgPath)) {
+            System.out.println("[FAIL] " + cfgPath + " not found (copy guardian.example.properties)");
+            return;
+        }
+        try (InputStream in = Files.newInputStream(cfgPath)) {
+            cfg.load(in);
+        }
+        guardianDir = cfgPath.getParent();
+        slDir = guardianDir.resolve(str("sl.dir", "../..")).normalize();
+        String launcher = windows ? "gradlew.bat" : "gradlew";
+        line(Files.exists(slDir.resolve(launcher)), "SL Studio folder " + slDir + " (" + launcher + ")");
+        line(Files.exists(slDir.resolve("src/main/java/com/symmetrylabs/slstudio/health/FlowHealth.java")),
+            "SL Studio source has the FlowHealth heartbeat (flow-guardian branch checked out)");
+        System.out.println("[info] Java " + System.getProperty("java.version") + " at " + System.getProperty("java.home"));
+        line(!Files.exists(slDir.resolve(str("pause.file", "GUARDIAN-PAUSED.txt"))), "Not paused (no GUARDIAN-PAUSED.txt)");
+        System.out.println("[info] Show hours: " + (str("lit.hours", "").isEmpty()
+            ? "from SL Studio's Start/Stop show cues" : str("lit.hours", "")));
+
+        // Is a Guardian or SL already running?
+        boolean beatPortFree = true;
+        try (DatagramSocket probe = new DatagramSocket(new InetSocketAddress(InetAddress.getLoopbackAddress(), num("heartbeat.port", 7781)))) {
+            probe.setSoTimeout(3000);
+            System.out.println("[info] Listening 3 s for an SL Studio heartbeat...");
+            try {
+                byte[] buf = new byte[8192];
+                DatagramPacket p = new DatagramPacket(buf, buf.length);
+                probe.receive(p);
+                Map<String, Object> b = Json.object(Json.parse(new String(p.getData(), 0, p.getLength(), StandardCharsets.UTF_8)));
+                System.out.println("[ OK ] SL Studio heartbeat: " + summary(b));
+            } catch (java.net.SocketTimeoutException e) {
+                Optional<Long> pid = findSlByJps(System.currentTimeMillis());
+                System.out.println("[info] No heartbeat. " + (pid.isPresent()
+                    ? "SL Studio pid " + pid.get() + " is running WITHOUT the heartbeat (old build?)."
+                    : "SL Studio is not running (the Guardian will start it)."));
+            }
+        } catch (IOException e) {
+            beatPortFree = false;
+            System.out.println("[WARN] Heartbeat port busy: a Guardian is probably already running. Close it before starting another.");
+        }
+
+        String token = str("pushover.token", ""), user = str("pushover.user", "");
+        if (token.isEmpty() || user.isEmpty()) {
+            System.out.println("[FAIL] Pushover token/user not set: you will get NO phone alerts");
+        } else {
+            String form = "token=" + enc(token) + "&user=" + enc(user) + "&title=" + enc("FLOW: Guardian test")
+                + "&message=" + enc("Test alert from the show computer. If you see this, alerts work.") + "&priority=0";
+            try {
+                HttpResponse<String> r = http.send(HttpRequest.newBuilder(URI.create("https://api.pushover.net/1/messages.json"))
+                    .timeout(Duration.ofSeconds(15)).header("Content-Type", "application/x-www-form-urlencoded")
+                    .POST(HttpRequest.BodyPublishers.ofString(form)).build(), HttpResponse.BodyHandlers.ofString());
+                line(r.statusCode() == 200, "Pushover test alert sent" + (r.statusCode() == 200 ? " (check your phone)" : ": " + r.body()));
+            } catch (Exception e) {
+                line(false, "Pushover unreachable (internet?): " + e);
+            }
+        }
+        String hc = str("healthchecks.url", "");
+        if (hc.isEmpty()) {
+            System.out.println("[WARN] healthchecks.url not set: nobody will notice if the NUC goes silent");
+        } else {
+            try {
+                HttpResponse<String> r = http.send(HttpRequest.newBuilder(URI.create(hc)).timeout(Duration.ofSeconds(15))
+                    .POST(HttpRequest.BodyPublishers.ofString("self-check")).build(), HttpResponse.BodyHandlers.ofString());
+                line(r.statusCode() == 200, "healthchecks.io ping (" + r.statusCode() + ")");
+            } catch (Exception e) {
+                line(false, "healthchecks.io unreachable: " + e);
+            }
+        }
+
+        String ip = str("pixlite.ip", "");
+        if (ip.isEmpty()) {
+            System.out.println("[WARN] pixlite.ip not set");
+        } else {
+            Pixlite px = new Pixlite();
+            try {
+                pixliteApi(ip, px);
+                line(true, String.format("PixLite API at %s: mode %s, receiving %.0f fps, intensity %d/255, %.1f C%s",
+                    ip, px.mode, px.inFps, px.intensity, px.tempC,
+                    px.portFaults.isEmpty() ? "" : ", FAULTS: " + String.join(", ", px.portFaults)));
+            } catch (Exception e) {
+                System.out.println("[WARN] PixLite API at " + ip + ": " + e.getMessage() + " (falls back to ArtPoll)");
+                try {
+                    http.send(HttpRequest.newBuilder(URI.create("http://" + ip + "/")).timeout(Duration.ofSeconds(4)).GET().build(),
+                        HttpResponse.BodyHandlers.discarding());
+                    line(true, "PixLite web page answers at " + ip);
+                } catch (Exception e2) {
+                    line(false, "PixLite not reachable at " + ip + " (power, cable, or wrong address?)");
+                }
+            }
+        }
+        System.out.println("\nStatus page will be on http://" + str("status.bind", "127.0.0.1") + ":" + num("status.port", 8787) + "/"
+            + (beatPortFree ? "" : " (already running?)"));
+    }
+
+    static void line(boolean ok, String text) {
+        System.out.println((ok ? "[ OK ] " : "[FAIL] ") + text);
     }
 
     void run(String configPath) throws Exception {
@@ -221,6 +341,9 @@ public class FlowGuardian {
             if (pid > 0 && pid != slPid) {
                 adopt(pid, asLong(b.get("jvmStart"), 0), "heartbeat");
             }
+            if (pid == slPid) {
+                slEverBeat = true;
+            }
         }
 
         if (slPid < 0) {
@@ -254,8 +377,15 @@ public class FlowGuardian {
             return;
         }
         if (beatAge > hbTimeout) {
-            if (b == null && now - launchAt < num("ready.timeoutSec", 180) * 1000L) {
+            if (!slEverBeat) {
+                // Never heard from this SL Studio: still starting, or an older build
+                // without the FlowHealth heartbeat. Never kill it for that.
                 checkReadyTimeout(now);
+                if (!noBeatAlerted && now - launchAt > num("ready.timeoutSec", 180) * 1000L) {
+                    noBeatAlerted = true;
+                    event("warn", "SL Studio pid " + slPid + " is running but has never sent a heartbeat. "
+                        + "Is it a build without FlowHealth (old branch)? Not killing it.");
+                }
                 return;
             }
             if (paused) {
@@ -282,6 +412,10 @@ public class FlowGuardian {
             event("warn", "SL Studio pid changed from " + slPid + " to " + pid);
         }
         boolean fresh = slPid < 0;
+        if (pid != slPid) {
+            slEverBeat = false;
+            noBeatAlerted = false;
+        }
         slPid = pid;
         slJvmStart = jvmStart;
         if (launchAt == 0) {
@@ -341,6 +475,7 @@ public class FlowGuardian {
         }
         gradle = null;
         slPid = -1;
+        slEverBeat = false;
         beat = null;
         launchAt = 0;
         milestones.clear();

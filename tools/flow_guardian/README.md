@@ -76,7 +76,8 @@ acknowledged). Fixes send a low-priority "Resolved".
    `pushover.token`, `pushover.user`, `healthchecks.url`.
 4. Optional: put the normal show brightness (e.g. `0.85`) in
    `flow-show-brightness.txt` in the SL Studio folder (default 1.0).
-5. Run `flow-guardian.bat`. The old `flow-watchdog.bat` now just starts it, so
+5. Double-click `flow-guardian-check.bat`: checks the setup and sends a test
+   push. Then run `flow-guardian.bat`. The old `flow-watchdog.bat` now just starts it, so
    an existing startup shortcut keeps working. Never run two of them.
 6. Open http://localhost:8787/ to see status.
 
@@ -93,6 +94,8 @@ The PixLite checks use the documented PixLite Mk3 HTTP API v1.9 (firmware
 dynamic-mapping branch (`LightCode Studio/pattern-browser/custom-module.js`).
 Set `pixlite.password` if the controller has a web password. If the firmware
 is older, the status page says so and the Guardian falls back to ArtPoll.
+
+Full step-by-step NUC test: `TESTING.md`.
 
 ## Testing without lights
 
