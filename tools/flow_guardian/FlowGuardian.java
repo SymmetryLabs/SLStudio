@@ -329,8 +329,14 @@ public class FlowGuardian {
 
     // ------------------------------------------------------------- main loop
 
+    long lastHousekeeping = 0;
+
     void tick() throws Exception {
         long now = System.currentTimeMillis();
+        if (now - lastHousekeeping > 3600_000L) {
+            lastHousekeeping = now;
+            housekeeping();
+        }
         boolean paused = Files.exists(pauseFile);
         Map<String, Object> b = beat;
         long beatAge = b == null ? Long.MAX_VALUE : now - beatAt;
@@ -762,6 +768,45 @@ public class FlowGuardian {
         }
         if (px.diagErrCnt >= 0) {
             lastDiagErrCnt = px.diagErrCnt;
+        }
+    }
+
+    /** Hourly: low-disk alert, and (if log.keepDays > 0) delete the Guardian's own old logs. */
+    void housekeeping() {
+        try {
+            double freeGb = slDir.toFile().getUsableSpace() / 1e9;
+            double minGb = dbl("disk.minFreeGB", 2);
+            if (minGb > 0 && freeGb < minGb) {
+                alert("disk", 0, "Show computer disk almost full", String.format("%.1f GB free on the SL Studio drive.", freeGb));
+            } else if (freeGb > minGb * 1.2) {
+                resolve("disk");
+            }
+        } catch (Exception e) {
+            event("warn", "Disk check failed: " + e);
+        }
+        int keepDays = num("log.keepDays", 0);
+        if (keepDays <= 0) {
+            return;
+        }
+        long cutoff = System.currentTimeMillis() - keepDays * 86_400_000L;
+        int removed = 0;
+        for (Path dir : new Path[] {logDir, logDir.resolve("crashes")}) {
+            File[] files = dir.toFile().listFiles(f -> f.isFile() && f.lastModified() < cutoff
+                && (f.getName().startsWith("sl-") || f.getName().startsWith("guardian-") || dir.endsWith("crashes")));
+            if (files == null) {
+                continue;
+            }
+            for (File f : files) {
+                if (slLogFile != null && f.toPath().equals(slLogFile)) {
+                    continue;
+                }
+                if (f.delete()) {
+                    removed++;
+                }
+            }
+        }
+        if (removed > 0) {
+            event("info", "Deleted " + removed + " Guardian log file(s) older than " + keepDays + " days");
         }
     }
 

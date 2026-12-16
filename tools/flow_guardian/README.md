@@ -60,6 +60,10 @@ as **NOT show-ready**, so a bad relaunch never looks like a recovery.
 | Show hours, automation playing, its song not playing | - | "Show is playing without its song" |
 | Sound card (default name contains "UltraLite") no longer listed | - | "Sound card missing" |
 | NUC off, Guardian dead or internet down | - | healthchecks.io alerts (dead-man switch) |
+| Disk under 2 GB free | - | "disk almost full" |
+
+Optional extras (off by default): `daily.reportTime=17:30` sends a daily
+status push; `log.keepDays=30` deletes the Guardian's own old logs.
 
 Alerts go to Pushover (critical ones at high priority, which sounds even in
 quiet hours; set `pushover.emergency=true` to make them repeat until
