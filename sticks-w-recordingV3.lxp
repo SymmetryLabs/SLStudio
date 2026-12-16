@@ -1,13 +1,13 @@
 {
   "version": 2,
-  "timestamp": 1796758356601,
+  "timestamp": 1796922300645,
   "engine": {
     "id": 1,
     "class": "heronarts.lx.LXEngine",
     "modulationColor": -16711913,
     "parameters": {
       "label": "Engine",
-      "speed": 0.8862205044784415,
+      "speed": 0.8862205147743225,
       "multithreaded": true,
       "channelMultithreaded": true,
       "networkMultithreaded": true
@@ -44,7 +44,7 @@
         "modulationColor": -9895681,
         "parameters": {
           "label": "Look-1",
-          "focusedChannel": 3
+          "focusedChannel": 0
         },
         "channels": [
           {
@@ -53,13 +53,13 @@
             "modulationColor": -16711902,
             "parameters": {
               "label": "1-BarLoop",
-              "enabled": false,
+              "enabled": true,
               "cue": false,
               "midiMonitor": false,
               "midiChannel": 16,
               "autoCycleEnabled": false,
               "autoCycleTimeSecs": 60.0,
-              "fader": 0.0,
+              "fader": 1.0,
               "crossfadeGroup": 0,
               "blendMode": 0,
               "transitionEnabled": false,
@@ -82,9 +82,9 @@
                   "expandedInUi": true,
                   "enabled": false,
                   "source": 0,
-                  "depth": 0.8419999923557043,
-                  "colour": 0.3799999915063381,
-                  "sat": 0.4799999911338091,
+                  "depth": 0.8420000076293945,
+                  "colour": 0.3799999952316284,
+                  "sat": 0.47999998927116394,
                   "spread": 1.0,
                   "rest": 0.0
                 },
@@ -136,7 +136,7 @@
             ],
             "banks": [
               {
-                "id": 209208,
+                "id": 210695,
                 "class": "heronarts.lx.LXPatternBank",
                 "modulationColor": -13762305,
                 "parameters": {
@@ -161,10 +161,10 @@
                       "Cycle": true,
                       "Set": 0,
                       "Step": 4.0,
-                      "Fade": 0.6600000116974115,
-                      "Spread": 1.900000002235174,
-                      "Chunk": 3.329999992623926,
-                      "Twinkle": 0.4830063794216387
+                      "Fade": 0.6600000262260437,
+                      "Spread": 1.899999976158142,
+                      "Chunk": 3.3299999237060547,
+                      "Twinkle": 0.48300638794898987
                     },
                     "modulation": {
                       "modulators": [],
@@ -182,7 +182,7 @@
                       "expandedInUi": true,
                       "Enabled": true,
                       "Cycle": true,
-                      "Hue": 23.354328023768417,
+                      "Hue": 23.354328155517578,
                       "Spark": 0.0,
                       "Wave": 0.0,
                       "xPos": 0.5,
@@ -197,10 +197,10 @@
                       "X-DUP": false,
                       "JOG": false,
                       "GREY": false,
-                      "Speed": 0.55,
+                      "Speed": 0.550000011920929,
                       "Symm": 0,
                       "Anim": 5,
-                      "Dens": 0.7961208585781381,
+                      "Dens": 0.7961208820343018,
                       "AnimResets": false
                     },
                     "modulation": {
@@ -219,16 +219,16 @@
                       "expandedInUi": true,
                       "Enabled": true,
                       "Cycle": true,
-                      "Speed": 0.34999999888241295,
-                      "Scale": 0.6488162143379872,
-                      "Folds": 0.55,
-                      "Shimmer": 0.5799999982118607,
-                      "HueA": 143.99999662041662,
-                      "HueB": 190.8000037819147,
+                      "Speed": 0.3499999940395355,
+                      "Scale": 0.6488162279129028,
+                      "Folds": 0.550000011920929,
+                      "Shimmer": 0.5799999833106995,
+                      "HueA": 144.0,
+                      "HueB": 190.8000030517578,
                       "HueC": 290.0,
-                      "Sat": 0.85,
-                      "Floor": 0.37199999392032623,
-                      "Strings": 0.6
+                      "Sat": 0.8500000238418579,
+                      "Floor": 0.37199997901916504,
+                      "Strings": 0.6000000238418579
                     },
                     "modulation": {
                       "modulators": [],
@@ -246,8 +246,8 @@
                       "expandedInUi": true,
                       "Enabled": true,
                       "Cycle": true,
-                      "Speed": 0.25000000558793545,
-                      "Size": 0.47000000067055225
+                      "Speed": 0.25,
+                      "Size": 0.4699999988079071
                     },
                     "modulation": {
                       "modulators": [],
@@ -265,7 +265,7 @@
                       "expandedInUi": true,
                       "Enabled": true,
                       "Cycle": true,
-                      "Hue": 255.5999956279993,
+                      "Hue": 255.59999084472656,
                       "Spark": 0.0,
                       "Wave": 0.0,
                       "xPos": 0.5,
@@ -280,10 +280,10 @@
                       "X-DUP": false,
                       "JOG": false,
                       "GREY": false,
-                      "Speed": 0.55,
+                      "Speed": 0.550000011920929,
                       "Symm": 0,
                       "Anim": 4,
-                      "Dens": 0.5700000006705522,
+                      "Dens": 0.5699999928474426,
                       "AnimResets": false
                     },
                     "modulation": {
@@ -304,10 +304,10 @@
                       "Cycle": true,
                       "Set": 1,
                       "Step": 4.0,
-                      "Fade": 0.6,
+                      "Fade": 0.6000000238418579,
                       "Spread": 1.0,
                       "Chunk": 3.0,
-                      "Twinkle": 0.3399999957531691
+                      "Twinkle": 0.3400000035762787
                     },
                     "modulation": {
                       "modulators": [],
@@ -327,10 +327,10 @@
                       "Cycle": true,
                       "Set": 2,
                       "Step": 4.0,
-                      "Fade": 0.6,
+                      "Fade": 0.6000000238418579,
                       "Spread": 1.0,
                       "Chunk": 3.0,
-                      "Twinkle": 0.4999999921768904
+                      "Twinkle": 0.5
                     },
                     "modulation": {
                       "modulators": [],
@@ -355,10 +355,10 @@
                   "Cycle": true,
                   "Set": 0,
                   "Step": 4.0,
-                  "Fade": 0.6600000116974115,
-                  "Spread": 1.900000002235174,
-                  "Chunk": 3.329999992623926,
-                  "Twinkle": 0.4830063794216387
+                  "Fade": 0.6600000262260437,
+                  "Spread": 1.899999976158142,
+                  "Chunk": 3.3299999237060547,
+                  "Twinkle": 0.48300638794898987
                 },
                 "modulation": {
                   "modulators": [],
@@ -376,7 +376,7 @@
                   "expandedInUi": true,
                   "Enabled": true,
                   "Cycle": true,
-                  "Hue": 23.354328023768417,
+                  "Hue": 23.354328155517578,
                   "Spark": 0.0,
                   "Wave": 0.0,
                   "xPos": 0.5,
@@ -391,10 +391,10 @@
                   "X-DUP": false,
                   "JOG": false,
                   "GREY": false,
-                  "Speed": 0.55,
+                  "Speed": 0.550000011920929,
                   "Symm": 0,
                   "Anim": 5,
-                  "Dens": 0.7961208585781381,
+                  "Dens": 0.7961208820343018,
                   "AnimResets": false
                 },
                 "modulation": {
@@ -413,16 +413,16 @@
                   "expandedInUi": true,
                   "Enabled": true,
                   "Cycle": true,
-                  "Speed": 0.34999999888241295,
-                  "Scale": 0.6488162143379872,
-                  "Folds": 0.55,
-                  "Shimmer": 0.5799999982118607,
-                  "HueA": 143.99999662041662,
-                  "HueB": 190.8000037819147,
+                  "Speed": 0.3499999940395355,
+                  "Scale": 0.6488162279129028,
+                  "Folds": 0.550000011920929,
+                  "Shimmer": 0.5799999833106995,
+                  "HueA": 144.0,
+                  "HueB": 190.8000030517578,
                   "HueC": 290.0,
-                  "Sat": 0.85,
-                  "Floor": 0.37199999392032623,
-                  "Strings": 0.6
+                  "Sat": 0.8500000238418579,
+                  "Floor": 0.37199997901916504,
+                  "Strings": 0.6000000238418579
                 },
                 "modulation": {
                   "modulators": [],
@@ -440,8 +440,8 @@
                   "expandedInUi": true,
                   "Enabled": true,
                   "Cycle": true,
-                  "Speed": 0.25000000558793545,
-                  "Size": 0.47000000067055225
+                  "Speed": 0.25,
+                  "Size": 0.4699999988079071
                 },
                 "modulation": {
                   "modulators": [],
@@ -459,7 +459,7 @@
                   "expandedInUi": true,
                   "Enabled": true,
                   "Cycle": true,
-                  "Hue": 255.5999956279993,
+                  "Hue": 255.59999084472656,
                   "Spark": 0.0,
                   "Wave": 0.0,
                   "xPos": 0.5,
@@ -474,10 +474,10 @@
                   "X-DUP": false,
                   "JOG": false,
                   "GREY": false,
-                  "Speed": 0.55,
+                  "Speed": 0.550000011920929,
                   "Symm": 0,
                   "Anim": 4,
-                  "Dens": 0.5700000006705522,
+                  "Dens": 0.5699999928474426,
                   "AnimResets": false
                 },
                 "modulation": {
@@ -498,10 +498,10 @@
                   "Cycle": true,
                   "Set": 1,
                   "Step": 4.0,
-                  "Fade": 0.6,
+                  "Fade": 0.6000000238418579,
                   "Spread": 1.0,
                   "Chunk": 3.0,
-                  "Twinkle": 0.3399999957531691
+                  "Twinkle": 0.3400000035762787
                 },
                 "modulation": {
                   "modulators": [],
@@ -521,10 +521,10 @@
                   "Cycle": true,
                   "Set": 2,
                   "Step": 4.0,
-                  "Fade": 0.6,
+                  "Fade": 0.6000000238418579,
                   "Spread": 1.0,
                   "Chunk": 3.0,
-                  "Twinkle": 0.4999999921768904
+                  "Twinkle": 0.5
                 },
                 "modulation": {
                   "modulators": [],
@@ -569,7 +569,7 @@
                   "label": "Blur",
                   "expandedInUi": true,
                   "enabled": true,
-                  "amount": 0.3299999926239252
+                  "amount": 0.32999998331069946
                 },
                 "modulation": {
                   "modulators": [],
@@ -580,7 +580,7 @@
             ],
             "banks": [
               {
-                "id": 209237,
+                "id": 210724,
                 "class": "heronarts.lx.LXPatternBank",
                 "modulationColor": -16711865,
                 "parameters": {
@@ -603,18 +603,18 @@
                       "expandedInUi": true,
                       "Enabled": true,
                       "Cycle": true,
-                      "Beat": 0.3659999940544366,
+                      "Beat": 0.3659999966621399,
                       "Gap": 0.5,
                       "Rest": 2.5,
                       "Motif": 3,
-                      "Decay": 0.9,
+                      "Decay": 0.8999999761581421,
                       "Chorus": 0.0,
                       "CallHue": 195.0,
                       "AnsHue": 320.0,
                       "ChoHue": 45.0,
-                      "Sat": 0.85,
-                      "Floor": 0.06,
-                      "Strings": 0.3700000017881393
+                      "Sat": 0.8500000238418579,
+                      "Floor": 0.05999999865889549,
+                      "Strings": 0.3700000047683716
                     },
                     "modulation": {
                       "modulators": [],
@@ -637,18 +637,18 @@
                   "expandedInUi": true,
                   "Enabled": true,
                   "Cycle": true,
-                  "Beat": 0.3659999940544366,
+                  "Beat": 0.3659999966621399,
                   "Gap": 0.5,
                   "Rest": 2.5,
                   "Motif": 3,
-                  "Decay": 0.9,
+                  "Decay": 0.8999999761581421,
                   "Chorus": 0.0,
                   "CallHue": 195.0,
                   "AnsHue": 320.0,
                   "ChoHue": 45.0,
-                  "Sat": 0.85,
-                  "Floor": 0.06,
-                  "Strings": 0.3700000017881393
+                  "Sat": 0.8500000238418579,
+                  "Floor": 0.05999999865889549,
+                  "Strings": 0.3700000047683716
                 },
                 "modulation": {
                   "modulators": [],
@@ -751,12 +751,12 @@
                       "Enabled": true,
                       "Cycle": true,
                       "Hue": 0.0,
-                      "Depth": 0.6,
+                      "Depth": 0.6000000238418579,
                       "Bright": 0.75,
                       "Sat": 0.5,
-                      "Speed1": 0.2,
-                      "Speed2": 0.0800000071525574,
-                      "Scale": 0.65
+                      "Speed1": 0.20000000298023224,
+                      "Speed2": 0.08000000566244125,
+                      "Scale": 0.6499999761581421
                     },
                     "modulation": {
                       "modulators": [],
@@ -780,12 +780,12 @@
                   "Enabled": true,
                   "Cycle": true,
                   "Hue": 0.0,
-                  "Depth": 0.6,
+                  "Depth": 0.6000000238418579,
                   "Bright": 0.75,
                   "Sat": 0.5,
-                  "Speed1": 0.2,
-                  "Speed2": 0.0800000071525574,
-                  "Scale": 0.65
+                  "Speed1": 0.20000000298023224,
+                  "Speed2": 0.08000000566244125,
+                  "Scale": 0.6499999761581421
                 },
                 "modulation": {
                   "modulators": [],
@@ -830,7 +830,7 @@
                   "label": "Blur",
                   "expandedInUi": true,
                   "enabled": true,
-                  "amount": 0.3299999926239252
+                  "amount": 0.32999998331069946
                 },
                 "modulation": {
                   "modulators": [],
@@ -841,7 +841,7 @@
             ],
             "banks": [
               {
-                "id": 209271,
+                "id": 210743,
                 "class": "heronarts.lx.LXPatternBank",
                 "modulationColor": -13824,
                 "parameters": {
@@ -866,18 +866,18 @@
                       "Cycle": true,
                       "Rate": 6.0,
                       "Count": 2,
-                      "Speed": 0.08,
+                      "Speed": 0.07999999821186066,
                       "Rings": 3,
-                      "Spacing": 0.06,
-                      "Width": 0.025,
-                      "Reach": 0.35,
-                      "Splash": 0.6,
+                      "Spacing": 0.05999999865889549,
+                      "Width": 0.02500000037252903,
+                      "Reach": 0.3499999940395355,
+                      "Splash": 0.6000000238418579,
                       "Base": 0.0,
                       "Hue": 200.0,
                       "Shift": 25.0,
                       "BaseHue": 230.0,
-                      "Sat": 0.8,
-                      "Strings": 0.6,
+                      "Sat": 0.800000011920929,
+                      "Strings": 0.6000000238418579,
                       "Auto": false,
                       "Drop": false
                     },
@@ -904,18 +904,18 @@
                   "Cycle": true,
                   "Rate": 6.0,
                   "Count": 2,
-                  "Speed": 0.08,
+                  "Speed": 0.07999999821186066,
                   "Rings": 3,
-                  "Spacing": 0.06,
-                  "Width": 0.025,
-                  "Reach": 0.35,
-                  "Splash": 0.6,
+                  "Spacing": 0.05999999865889549,
+                  "Width": 0.02500000037252903,
+                  "Reach": 0.3499999940395355,
+                  "Splash": 0.6000000238418579,
                   "Base": 0.0,
                   "Hue": 200.0,
                   "Shift": 25.0,
                   "BaseHue": 230.0,
-                  "Sat": 0.8,
-                  "Strings": 0.6,
+                  "Sat": 0.800000011920929,
+                  "Strings": 0.6000000238418579,
                   "Auto": false,
                   "Drop": false
                 },
@@ -980,7 +980,7 @@
             ],
             "banks": [
               {
-                "id": 209303,
+                "id": 210751,
                 "class": "heronarts.lx.LXPatternBank",
                 "modulationColor": -11776,
                 "parameters": {
@@ -1003,9 +1003,9 @@
                       "expandedInUi": true,
                       "Enabled": true,
                       "Cycle": true,
-                      "color": -65501,
-                      "color/hue": 351.6870178580284,
-                      "color/brightness": 100.0,
+                      "color": 0,
+                      "color/hue": 294.9783630371094,
+                      "color/brightness": 0.0,
                       "color/saturation": 100.0
                     },
                     "modulation": {
@@ -1029,9 +1029,9 @@
                   "expandedInUi": true,
                   "Enabled": true,
                   "Cycle": true,
-                  "color": -65501,
-                  "color/hue": 351.6870178580284,
-                  "color/brightness": 100.0,
+                  "color": 0,
+                  "color/hue": 294.9783630371094,
+                  "color/brightness": 0.0,
                   "color/saturation": 100.0
                 },
                 "modulation": {
@@ -1077,9 +1077,9 @@
                   "label": "Ambient",
                   "expandedInUi": true,
                   "enabled": true,
-                  "level": 0.5580000009387731,
+                  "level": 0.5580000281333923,
                   "hue": 35.0,
-                  "sat": 0.3,
+                  "sat": 0.30000001192092896,
                   "skipStrings": true
                 },
                 "modulation": {
@@ -1096,7 +1096,7 @@
                   "label": "Blur",
                   "expandedInUi": true,
                   "enabled": true,
-                  "amount": 0.3199999984353781
+                  "amount": 0.3199999928474426
                 },
                 "modulation": {
                   "modulators": [],
@@ -1130,7 +1130,7 @@
             ],
             "banks": [
               {
-                "id": 209311,
+                "id": 210759,
                 "class": "heronarts.lx.LXPatternBank",
                 "modulationColor": -16711800,
                 "parameters": {
@@ -1153,15 +1153,15 @@
                       "expandedInUi": true,
                       "Enabled": true,
                       "Cycle": true,
-                      "palette": 6,
-                      "spdL": 4.0000001788139485,
-                      "spdR": 2.0000001788139485,
+                      "palette": 14,
+                      "spdL": 4.0,
+                      "spdR": 2.000000238418579,
                       "wL": 2113.60791015625,
                       "wR": 2113.60791015625,
-                      "moire": 0.6,
-                      "dissolve": 0.02,
+                      "moire": 0.6000000238418579,
+                      "dissolve": 0.019999999552965164,
                       "pulseMs": 280.0,
-                      "pBoost": 0.65,
+                      "pBoost": 0.6499999761581421,
                       "trigger": false
                     },
                     "modulation": {
@@ -1185,15 +1185,15 @@
                   "expandedInUi": true,
                   "Enabled": true,
                   "Cycle": true,
-                  "palette": 6,
-                  "spdL": 4.0000001788139485,
-                  "spdR": 2.0000001788139485,
+                  "palette": 14,
+                  "spdL": 4.0,
+                  "spdR": 2.000000238418579,
                   "wL": 2113.60791015625,
                   "wR": 2113.60791015625,
-                  "moire": 0.6,
-                  "dissolve": 0.02,
+                  "moire": 0.6000000238418579,
+                  "dissolve": 0.019999999552965164,
                   "pulseMs": 280.0,
-                  "pBoost": 0.65,
+                  "pBoost": 0.6499999761581421,
                   "trigger": false
                 },
                 "modulation": {
@@ -1211,13 +1211,13 @@
             "modulationColor": -14483712,
             "parameters": {
               "label": "7-Sweep",
-              "enabled": false,
+              "enabled": true,
               "cue": false,
               "midiMonitor": false,
               "midiChannel": 16,
               "autoCycleEnabled": false,
               "autoCycleTimeSecs": 60.0,
-              "fader": 0.0,
+              "fader": 1.0,
               "crossfadeGroup": 0,
               "blendMode": 0,
               "transitionEnabled": false,
@@ -1233,7 +1233,7 @@
             "effects": [],
             "banks": [
               {
-                "id": 209322,
+                "id": 210773,
                 "class": "heronarts.lx.LXPatternBank",
                 "modulationColor": -786177,
                 "parameters": {
@@ -1258,11 +1258,11 @@
                       "Cycle": true,
                       "Fire": false,
                       "Origin": 0.5,
-                      "Speed": 1499.9999970197678,
-                      "Decay": 0.9000000387430191,
+                      "Speed": 1500.0,
+                      "Decay": 0.9000000357627869,
                       "Hue": 45.0,
                       "Sat": 0.8500000238418579,
-                      "Strings": 0.37,
+                      "Strings": 0.3700000047683716,
                       "Every": 0.0
                     },
                     "modulation": {
@@ -1288,11 +1288,11 @@
                   "Cycle": true,
                   "Fire": false,
                   "Origin": 0.5,
-                  "Speed": 1499.9999970197678,
-                  "Decay": 0.9000000387430191,
+                  "Speed": 1500.0,
+                  "Decay": 0.9000000357627869,
                   "Hue": 45.0,
                   "Sat": 0.8500000238418579,
-                  "Strings": 0.37,
+                  "Strings": 0.3700000047683716,
                   "Every": 0.0
                 },
                 "modulation": {
@@ -1395,11 +1395,11 @@
                       "expandedInUi": true,
                       "Enabled": true,
                       "Cycle": true,
-                      "speed": 2.000000223517418,
+                      "speed": 2.000000238418579,
                       "dist": 120.0,
-                      "x": 0.9,
+                      "x": 0.8999999761581421,
                       "y": -1.0,
-                      "z": 0.315,
+                      "z": 0.3149999976158142,
                       "ampl": 40.0,
                       "wavel": 40.0,
                       "period": 8000.0
@@ -1425,11 +1425,11 @@
                   "expandedInUi": true,
                   "Enabled": true,
                   "Cycle": true,
-                  "speed": 2.000000223517418,
+                  "speed": 2.000000238418579,
                   "dist": 120.0,
-                  "x": 0.9,
+                  "x": 0.8999999761581421,
                   "y": -1.0,
-                  "z": 0.315,
+                  "z": 0.3149999976158142,
                   "ampl": 40.0,
                   "wavel": 40.0,
                   "period": 8000.0
@@ -1601,9 +1601,9 @@
                   "expandedInUi": true,
                   "enabled": false,
                   "source": 0,
-                  "depth": 0.8419999923557043,
-                  "colour": 0.3799999915063381,
-                  "sat": 0.4799999911338091,
+                  "depth": 0.8420000076293945,
+                  "colour": 0.3799999952316284,
+                  "sat": 0.47999998927116394,
                   "spread": 1.0,
                   "rest": 0.0
                 },
@@ -1655,7 +1655,7 @@
             ],
             "banks": [
               {
-                "id": 207914,
+                "id": 210807,
                 "class": "heronarts.lx.LXPatternBank",
                 "modulationColor": -13762305,
                 "parameters": {
@@ -1680,10 +1680,10 @@
                       "Cycle": true,
                       "Set": 0,
                       "Step": 4.0,
-                      "Fade": 0.6600000116974115,
-                      "Spread": 1.900000002235174,
-                      "Chunk": 3.329999992623926,
-                      "Twinkle": 0.4829999804496765
+                      "Fade": 0.6600000262260437,
+                      "Spread": 1.899999976158142,
+                      "Chunk": 3.3299999237060547,
+                      "Twinkle": 0.595984935760498
                     },
                     "modulation": {
                       "modulators": [],
@@ -1708,10 +1708,10 @@
                   "Cycle": true,
                   "Set": 0,
                   "Step": 4.0,
-                  "Fade": 0.6600000116974115,
-                  "Spread": 1.900000002235174,
-                  "Chunk": 3.329999992623926,
-                  "Twinkle": 0.4829999804496765
+                  "Fade": 0.6600000262260437,
+                  "Spread": 1.899999976158142,
+                  "Chunk": 3.3299999237060547,
+                  "Twinkle": 0.595984935760498
                 },
                 "modulation": {
                   "modulators": [],
@@ -1757,9 +1757,9 @@
                   "expandedInUi": true,
                   "enabled": false,
                   "source": 0,
-                  "depth": 0.8419999923557043,
-                  "colour": 0.3799999915063381,
-                  "sat": 0.4799999911338091,
+                  "depth": 0.8420000076293945,
+                  "colour": 0.3799999952316284,
+                  "sat": 0.47999998927116394,
                   "spread": 1.0,
                   "rest": 0.0
                 },
@@ -1811,7 +1811,7 @@
             ],
             "banks": [
               {
-                "id": 207921,
+                "id": 210821,
                 "class": "heronarts.lx.LXPatternBank",
                 "modulationColor": -13762305,
                 "parameters": {
@@ -1834,7 +1834,7 @@
                       "expandedInUi": true,
                       "Enabled": true,
                       "Cycle": true,
-                      "Hue": 23.354328023768417,
+                      "Hue": 23.354328155517578,
                       "Spark": 0.0,
                       "Wave": 0.0,
                       "xPos": 0.5,
@@ -1849,10 +1849,10 @@
                       "X-DUP": false,
                       "JOG": false,
                       "GREY": false,
-                      "Speed": 0.55,
+                      "Speed": 0.550000011920929,
                       "Symm": 0,
                       "Anim": 5,
-                      "Dens": 0.7961208585781381,
+                      "Dens": 0.7961208820343018,
                       "AnimResets": false
                     },
                     "modulation": {
@@ -1876,7 +1876,7 @@
                   "expandedInUi": true,
                   "Enabled": true,
                   "Cycle": true,
-                  "Hue": 23.354328023768417,
+                  "Hue": 23.354328155517578,
                   "Spark": 0.0,
                   "Wave": 0.0,
                   "xPos": 0.5,
@@ -1891,10 +1891,10 @@
                   "X-DUP": false,
                   "JOG": false,
                   "GREY": false,
-                  "Speed": 0.55,
+                  "Speed": 0.550000011920929,
                   "Symm": 0,
                   "Anim": 5,
-                  "Dens": 0.7961208585781381,
+                  "Dens": 0.7961208820343018,
                   "AnimResets": false
                 },
                 "modulation": {
@@ -1941,9 +1941,9 @@
                   "expandedInUi": true,
                   "enabled": false,
                   "source": 0,
-                  "depth": 0.8419999923557043,
-                  "colour": 0.3799999915063381,
-                  "sat": 0.4799999911338091,
+                  "depth": 0.8420000076293945,
+                  "colour": 0.3799999952316284,
+                  "sat": 0.47999998927116394,
                   "spread": 1.0,
                   "rest": 0.0
                 },
@@ -1995,7 +1995,7 @@
             ],
             "banks": [
               {
-                "id": 207929,
+                "id": 210835,
                 "class": "heronarts.lx.LXPatternBank",
                 "modulationColor": -13762305,
                 "parameters": {
@@ -2018,16 +2018,16 @@
                       "expandedInUi": true,
                       "Enabled": true,
                       "Cycle": true,
-                      "Speed": 0.34999999888241295,
-                      "Scale": 0.6490000128746033,
-                      "Folds": 0.55,
-                      "Shimmer": 0.5799999982118607,
-                      "HueA": 144.0000021457672,
-                      "HueB": 190.79998970031738,
-                      "HueC": 290.00000953674316,
-                      "Sat": 0.85,
-                      "Floor": 0.3720000028610229,
-                      "Strings": 0.6
+                      "Speed": 0.3499999940395355,
+                      "Scale": 0.6489999890327454,
+                      "Folds": 0.550000011920929,
+                      "Shimmer": 0.5799999833106995,
+                      "HueA": 144.0,
+                      "HueB": 190.79998779296875,
+                      "HueC": 290.0,
+                      "Sat": 0.8500000238418579,
+                      "Floor": 0.3720000088214874,
+                      "Strings": 0.6000000238418579
                     },
                     "modulation": {
                       "modulators": [],
@@ -2050,16 +2050,16 @@
                   "expandedInUi": true,
                   "Enabled": true,
                   "Cycle": true,
-                  "Speed": 0.34999999888241295,
-                  "Scale": 0.6490000128746033,
-                  "Folds": 0.55,
-                  "Shimmer": 0.5799999982118607,
-                  "HueA": 144.0000021457672,
-                  "HueB": 190.79998970031738,
-                  "HueC": 290.00000953674316,
-                  "Sat": 0.85,
-                  "Floor": 0.3720000028610229,
-                  "Strings": 0.6
+                  "Speed": 0.3499999940395355,
+                  "Scale": 0.6489999890327454,
+                  "Folds": 0.550000011920929,
+                  "Shimmer": 0.5799999833106995,
+                  "HueA": 144.0,
+                  "HueB": 190.79998779296875,
+                  "HueC": 290.0,
+                  "Sat": 0.8500000238418579,
+                  "Floor": 0.3720000088214874,
+                  "Strings": 0.6000000238418579
                 },
                 "modulation": {
                   "modulators": [],
@@ -2105,9 +2105,9 @@
                   "expandedInUi": true,
                   "enabled": false,
                   "source": 0,
-                  "depth": 0.8419999923557043,
-                  "colour": 0.3799999915063381,
-                  "sat": 0.4799999911338091,
+                  "depth": 0.8420000076293945,
+                  "colour": 0.3799999952316284,
+                  "sat": 0.47999998927116394,
                   "spread": 1.0,
                   "rest": 0.0
                 },
@@ -2159,7 +2159,7 @@
             ],
             "banks": [
               {
-                "id": 207936,
+                "id": 210849,
                 "class": "heronarts.lx.LXPatternBank",
                 "modulationColor": -13762305,
                 "parameters": {
@@ -2183,7 +2183,7 @@
                       "Enabled": true,
                       "Cycle": true,
                       "Speed": 0.25,
-                      "Size": 0.47000000067055225
+                      "Size": 0.4699999988079071
                     },
                     "modulation": {
                       "modulators": [],
@@ -2207,7 +2207,7 @@
                   "Enabled": true,
                   "Cycle": true,
                   "Speed": 0.25,
-                  "Size": 0.47000000067055225
+                  "Size": 0.4699999988079071
                 },
                 "modulation": {
                   "modulators": [],
@@ -2253,9 +2253,9 @@
                   "expandedInUi": true,
                   "enabled": false,
                   "source": 0,
-                  "depth": 0.8419999923557043,
-                  "colour": 0.3799999915063381,
-                  "sat": 0.4799999911338091,
+                  "depth": 0.8420000076293945,
+                  "colour": 0.3799999952316284,
+                  "sat": 0.47999998927116394,
                   "spread": 1.0,
                   "rest": 0.0
                 },
@@ -2307,7 +2307,7 @@
             ],
             "banks": [
               {
-                "id": 207942,
+                "id": 210866,
                 "class": "heronarts.lx.LXPatternBank",
                 "modulationColor": -13762305,
                 "parameters": {
@@ -2330,7 +2330,7 @@
                       "expandedInUi": true,
                       "Enabled": true,
                       "Cycle": true,
-                      "Hue": 255.59999227523804,
+                      "Hue": 255.59999084472656,
                       "Spark": 0.0,
                       "Wave": 0.0,
                       "xPos": 0.5,
@@ -2345,7 +2345,7 @@
                       "X-DUP": false,
                       "JOG": false,
                       "GREY": false,
-                      "Speed": 0.55,
+                      "Speed": 0.550000011920929,
                       "Symm": 0,
                       "Anim": 4,
                       "Dens": 0.5699999928474426,
@@ -2372,7 +2372,7 @@
                   "expandedInUi": true,
                   "Enabled": true,
                   "Cycle": true,
-                  "Hue": 255.59999227523804,
+                  "Hue": 255.59999084472656,
                   "Spark": 0.0,
                   "Wave": 0.0,
                   "xPos": 0.5,
@@ -2387,7 +2387,7 @@
                   "X-DUP": false,
                   "JOG": false,
                   "GREY": false,
-                  "Speed": 0.55,
+                  "Speed": 0.550000011920929,
                   "Symm": 0,
                   "Anim": 4,
                   "Dens": 0.5699999928474426,
@@ -2437,9 +2437,9 @@
                   "expandedInUi": true,
                   "enabled": false,
                   "source": 0,
-                  "depth": 0.8419999923557043,
-                  "colour": 0.3799999915063381,
-                  "sat": 0.4799999911338091,
+                  "depth": 0.8420000076293945,
+                  "colour": 0.3799999952316284,
+                  "sat": 0.47999998927116394,
                   "spread": 1.0,
                   "rest": 0.0
                 },
@@ -2491,7 +2491,7 @@
             ],
             "banks": [
               {
-                "id": 207948,
+                "id": 210880,
                 "class": "heronarts.lx.LXPatternBank",
                 "modulationColor": -13762305,
                 "parameters": {
@@ -2514,9 +2514,9 @@
                       "expandedInUi": true,
                       "Enabled": true,
                       "Cycle": true,
-                      "Set": 5,
+                      "Set": 1,
                       "Step": 4.0,
-                      "Fade": 0.6,
+                      "Fade": 0.6000000238418579,
                       "Spread": 1.0,
                       "Chunk": 3.0,
                       "Twinkle": 0.3400000035762787
@@ -2542,9 +2542,9 @@
                   "expandedInUi": true,
                   "Enabled": true,
                   "Cycle": true,
-                  "Set": 5,
+                  "Set": 1,
                   "Step": 4.0,
-                  "Fade": 0.6,
+                  "Fade": 0.6000000238418579,
                   "Spread": 1.0,
                   "Chunk": 3.0,
                   "Twinkle": 0.3400000035762787
@@ -2593,9 +2593,9 @@
                   "expandedInUi": true,
                   "enabled": false,
                   "source": 0,
-                  "depth": 0.8419999923557043,
-                  "colour": 0.3799999915063381,
-                  "sat": 0.4799999911338091,
+                  "depth": 0.8420000076293945,
+                  "colour": 0.3799999952316284,
+                  "sat": 0.47999998927116394,
                   "spread": 1.0,
                   "rest": 0.0
                 },
@@ -2647,7 +2647,7 @@
             ],
             "banks": [
               {
-                "id": 207954,
+                "id": 210894,
                 "class": "heronarts.lx.LXPatternBank",
                 "modulationColor": -13762305,
                 "parameters": {
@@ -2672,10 +2672,10 @@
                       "Cycle": true,
                       "Set": 2,
                       "Step": 4.0,
-                      "Fade": 0.6,
+                      "Fade": 0.6000000238418579,
                       "Spread": 1.0,
                       "Chunk": 3.0,
-                      "Twinkle": 0.4999999921768904
+                      "Twinkle": 0.5
                     },
                     "modulation": {
                       "modulators": [],
@@ -2700,10 +2700,10 @@
                   "Cycle": true,
                   "Set": 2,
                   "Step": 4.0,
-                  "Fade": 0.6,
+                  "Fade": 0.6000000238418579,
                   "Spread": 1.0,
                   "Chunk": 3.0,
-                  "Twinkle": 0.4999999921768904
+                  "Twinkle": 0.5
                 },
                 "modulation": {
                   "modulators": [],
@@ -2748,7 +2748,7 @@
                   "label": "Blur",
                   "expandedInUi": true,
                   "enabled": true,
-                  "amount": 0.8600000031292439
+                  "amount": 0.8600000143051147
                 },
                 "modulation": {
                   "modulators": [],
@@ -2764,7 +2764,7 @@
                   "label": "ColorFilter",
                   "expandedInUi": true,
                   "enabled": true,
-                  "Hue": 223.19999501109123,
+                  "Hue": 223.1999969482422,
                   "Sat": 100.0,
                   "Alpha": false
                 },
@@ -2777,7 +2777,7 @@
             ],
             "banks": [
               {
-                "id": 208059,
+                "id": 210908,
                 "class": "heronarts.lx.LXPatternBank",
                 "modulationColor": -21248,
                 "parameters": {
@@ -2801,9 +2801,9 @@
                       "Enabled": true,
                       "Cycle": true,
                       "Size": 1.0,
-                      "Top": 0.72,
+                      "Top": 0.7200000286102295,
                       "Wave": 0.0,
-                      "Sweep": true,
+                      "Sweep": false,
                       "BothEnds": true,
                       "pitchAxis": 0,
                       "velAxis": 1,
@@ -2835,9 +2835,9 @@
                   "Enabled": true,
                   "Cycle": true,
                   "Size": 1.0,
-                  "Top": 0.72,
+                  "Top": 0.7200000286102295,
                   "Wave": 0.0,
-                  "Sweep": true,
+                  "Sweep": false,
                   "BothEnds": true,
                   "pitchAxis": 0,
                   "velAxis": 1,
@@ -2908,7 +2908,7 @@
             ],
             "banks": [
               {
-                "id": 208065,
+                "id": 210922,
                 "class": "heronarts.lx.LXPatternBank",
                 "modulationColor": -5504769,
                 "parameters": {
@@ -2931,7 +2931,7 @@
                       "expandedInUi": true,
                       "Enabled": true,
                       "Cycle": true,
-                      "Rate": 1050.0000435858965,
+                      "Rate": 1050.0,
                       "xOffset": 0.0,
                       "yOffset": 0.0,
                       "xZoom": 0.0,
@@ -2954,9 +2954,9 @@
                       "expandedInUi": true,
                       "Enabled": true,
                       "Cycle": true,
-                      "color": -16731905,
+                      "color": 0,
                       "color/hue": 198.58824157714844,
-                      "color/brightness": 100.0,
+                      "color/brightness": 0.0,
                       "color/saturation": 100.0
                     },
                     "modulation": {
@@ -2980,7 +2980,7 @@
                   "expandedInUi": true,
                   "Enabled": true,
                   "Cycle": true,
-                  "Rate": 1050.0000435858965,
+                  "Rate": 1050.0,
                   "xOffset": 0.0,
                   "yOffset": 0.0,
                   "xZoom": 0.0,
@@ -3003,9 +3003,9 @@
                   "expandedInUi": true,
                   "Enabled": true,
                   "Cycle": true,
-                  "color": -16731905,
+                  "color": 0,
                   "color/hue": 198.58824157714844,
-                  "color/brightness": 100.0,
+                  "color/brightness": 0.0,
                   "color/saturation": 100.0
                 },
                 "modulation": {
@@ -3069,7 +3069,7 @@
             ],
             "banks": [
               {
-                "id": 208072,
+                "id": 210933,
                 "class": "heronarts.lx.LXPatternBank",
                 "modulationColor": -16711793,
                 "parameters": {
@@ -3092,7 +3092,7 @@
                       "expandedInUi": false,
                       "Enabled": true,
                       "Cycle": true,
-                      "Rate": 737.4999891035259,
+                      "Rate": 737.5,
                       "xOffset": 0.0,
                       "yOffset": 2.2351741790771484E-8,
                       "xZoom": 0.0,
@@ -3120,7 +3120,7 @@
                   "expandedInUi": false,
                   "Enabled": true,
                   "Cycle": true,
-                  "Rate": 737.4999891035259,
+                  "Rate": 737.5,
                   "xOffset": 0.0,
                   "yOffset": 2.2351741790771484E-8,
                   "xZoom": 0.0,
@@ -3200,7 +3200,7 @@
             ],
             "banks": [
               {
-                "id": 208077,
+                "id": 210942,
                 "class": "heronarts.lx.LXPatternBank",
                 "modulationColor": -65499,
                 "parameters": {
@@ -3223,9 +3223,9 @@
                       "expandedInUi": true,
                       "Enabled": true,
                       "Cycle": true,
-                      "color": -65536,
+                      "color": 0,
                       "color/hue": 0.0,
-                      "color/brightness": 100.0,
+                      "color/brightness": 0.0,
                       "color/saturation": 100.0
                     },
                     "modulation": {
@@ -3270,9 +3270,9 @@
                   "expandedInUi": true,
                   "Enabled": true,
                   "Cycle": true,
-                  "color": -65536,
+                  "color": 0,
                   "color/hue": 0.0,
-                  "color/brightness": 100.0,
+                  "color/brightness": 0.0,
                   "color/saturation": 100.0
                 },
                 "modulation": {
@@ -3333,7 +3333,7 @@
             "effects": [],
             "banks": [
               {
-                "id": 208085,
+                "id": 210953,
                 "class": "heronarts.lx.LXPatternBank",
                 "modulationColor": -57088,
                 "parameters": {
@@ -3356,9 +3356,9 @@
                       "expandedInUi": true,
                       "Enabled": true,
                       "Cycle": true,
-                      "color": -65536,
+                      "color": 0,
                       "color/hue": 0.0,
-                      "color/brightness": 100.0,
+                      "color/brightness": 0.0,
                       "color/saturation": 100.0
                     },
                     "modulation": {
@@ -3403,9 +3403,9 @@
                   "expandedInUi": true,
                   "Enabled": true,
                   "Cycle": true,
-                  "color": -65536,
+                  "color": 0,
                   "color/hue": 0.0,
-                  "color/brightness": 100.0,
+                  "color/brightness": 0.0,
                   "color/saturation": 100.0
                 },
                 "modulation": {
@@ -3473,9 +3473,9 @@
                   "expandedInUi": false,
                   "enabled": true,
                   "Attack": 0.5,
-                  "Decay": 1.0199999995529652,
-                  "In": 1.4399998486042023,
-                  "Out": 0.7199999839067459,
+                  "Decay": 1.0199999809265137,
+                  "In": 1.4399998188018799,
+                  "Out": 0.7199999690055847,
                   "Brt": 1.0,
                   "PitchLo": 24,
                   "PitchHi": 72,
@@ -3519,7 +3519,7 @@
             ],
             "banks": [
               {
-                "id": 208093,
+                "id": 210960,
                 "class": "heronarts.lx.LXPatternBank",
                 "modulationColor": -8448,
                 "parameters": {
@@ -3546,11 +3546,11 @@
                       "cx": -8.398162841796875,
                       "cy": 231.179931640625,
                       "cz": 0.0,
-                      "width": 12.000005543231929,
-                      "lvel": 1.0599999767541881,
+                      "width": 12.000005722045898,
+                      "lvel": 1.059999942779541,
                       "rwidth": 60.0,
-                      "rvel": 0.1,
-                      "cutwhite": 0.35999999195337296,
+                      "rvel": 0.10000000149011612,
+                      "cutwhite": 0.35999998450279236,
                       "symm": 5,
                       "radial": 0,
                       "alpha": true
@@ -3573,10 +3573,10 @@
                       "Cycle": true,
                       "Set": 0,
                       "Step": 4.0,
-                      "Fade": 0.6,
+                      "Fade": 0.6000000238418579,
                       "Spread": 1.0,
                       "Chunk": 3.0,
-                      "Twinkle": 0.939999982342124
+                      "Twinkle": 0.9399999976158142
                     },
                     "modulation": {
                       "modulators": [],
@@ -3603,11 +3603,11 @@
                   "cx": -8.398162841796875,
                   "cy": 231.179931640625,
                   "cz": 0.0,
-                  "width": 12.000005543231929,
-                  "lvel": 1.0599999767541881,
+                  "width": 12.000005722045898,
+                  "lvel": 1.059999942779541,
                   "rwidth": 60.0,
-                  "rvel": 0.1,
-                  "cutwhite": 0.35999999195337296,
+                  "rvel": 0.10000000149011612,
+                  "cutwhite": 0.35999998450279236,
                   "symm": 5,
                   "radial": 0,
                   "alpha": true
@@ -3630,10 +3630,10 @@
                   "Cycle": true,
                   "Set": 0,
                   "Step": 4.0,
-                  "Fade": 0.6,
+                  "Fade": 0.6000000238418579,
                   "Spread": 1.0,
                   "Chunk": 3.0,
-                  "Twinkle": 0.939999982342124
+                  "Twinkle": 0.9399999976158142
                 },
                 "modulation": {
                   "modulators": [],
@@ -3690,7 +3690,7 @@
                   "label": "Blur",
                   "expandedInUi": true,
                   "enabled": true,
-                  "amount": 0.7
+                  "amount": 0.699999988079071
                 },
                 "modulation": {
                   "modulators": [],
@@ -3724,7 +3724,7 @@
             ],
             "banks": [
               {
-                "id": 208105,
+                "id": 210973,
                 "class": "heronarts.lx.LXPatternBank",
                 "modulationColor": -14745345,
                 "parameters": {
@@ -3747,9 +3747,9 @@
                       "expandedInUi": true,
                       "Enabled": true,
                       "Cycle": true,
-                      "release": 1599.9999709427357,
-                      "size": 4227.2158203125,
-                      "shrink": 0.5399999901652336,
+                      "release": 1600.0,
+                      "size": 2088.24462890625,
+                      "shrink": 0.5399999618530273,
                       "reup": 0.0,
                       "alpha": false,
                       "trigger": true
@@ -3796,9 +3796,9 @@
                   "expandedInUi": true,
                   "Enabled": true,
                   "Cycle": true,
-                  "release": 1599.9999709427357,
-                  "size": 4227.2158203125,
-                  "shrink": 0.5399999901652336,
+                  "release": 1600.0,
+                  "size": 2088.24462890625,
+                  "shrink": 0.5399999618530273,
                   "reup": 0.0,
                   "alpha": false,
                   "trigger": true
@@ -3901,7 +3901,7 @@
             ],
             "banks": [
               {
-                "id": 208112,
+                "id": 210987,
                 "class": "heronarts.lx.LXPatternBank",
                 "modulationColor": -13828352,
                 "parameters": {
@@ -3925,7 +3925,7 @@
                       "Enabled": true,
                       "Cycle": true,
                       "scale": -1.0,
-                      "rate": 1.134915984858568,
+                      "rate": 1.1349159479141235,
                       "exp": 1.5,
                       "offset": 0.0
                     },
@@ -3951,7 +3951,7 @@
                   "Enabled": true,
                   "Cycle": true,
                   "scale": -1.0,
-                  "rate": 1.134915984858568,
+                  "rate": 1.1349159479141235,
                   "exp": 1.5,
                   "offset": 0.0
                 },
@@ -3970,13 +3970,13 @@
             "modulationColor": -65329,
             "parameters": {
               "label": "SP1-Sparkle",
-              "enabled": true,
+              "enabled": false,
               "cue": false,
               "midiMonitor": false,
               "midiChannel": 16,
               "autoCycleEnabled": false,
               "autoCycleTimeSecs": 60.0,
-              "fader": 1.0,
+              "fader": 0.0,
               "crossfadeGroup": 0,
               "blendMode": 0,
               "transitionEnabled": false,
@@ -4016,7 +4016,7 @@
             ],
             "banks": [
               {
-                "id": 208217,
+                "id": 210998,
                 "class": "heronarts.lx.LXPatternBank",
                 "modulationColor": -16711824,
                 "parameters": {
@@ -4040,11 +4040,11 @@
                       "Enabled": true,
                       "Cycle": true,
                       "Dens": 1.0,
-                      "Attack": 0.4,
-                      "Decay": 0.3,
+                      "Attack": 0.4000000059604645,
+                      "Decay": 0.30000001192092896,
                       "Hue": 0.5,
                       "HueVar": 0.25,
-                      "Sat": 0.650000000372529
+                      "Sat": 0.6499999761581421
                     },
                     "modulation": {
                       "modulators": [],
@@ -4068,11 +4068,11 @@
                   "Enabled": true,
                   "Cycle": true,
                   "Dens": 1.0,
-                  "Attack": 0.4,
-                  "Decay": 0.3,
+                  "Attack": 0.4000000059604645,
+                  "Decay": 0.30000001192092896,
                   "Hue": 0.5,
                   "HueVar": 0.25,
-                  "Sat": 0.650000000372529
+                  "Sat": 0.6499999761581421
                 },
                 "modulation": {
                   "modulators": [],
@@ -4087,7 +4087,7 @@
         "shelf": {
           "id": 34,
           "class": "heronarts.lx.modulator.APC40Mk2Shelf",
-          "modulationColor": -35328,
+          "modulationColor": -55808,
           "parameters": {
             "label": "APC40Mk2 Shelf",
             "running": false,
@@ -4189,7 +4189,7 @@
         "modulationColor": -16711727,
         "parameters": {
           "label": "Audio Output",
-          "file": "../audio/xmas mix-16bit.wav",
+          "file": "..\\Audio\\xmas mix-16bit.wav",
           "trigger": false,
           "looping": false,
           "play": false
@@ -915659,11 +915659,11 @@
       "modulationColor": -65446,
       "parameters": {
         "label": "Output",
-        "enabled": false,
+        "enabled": true,
         "mode": 0,
         "fps": 0.0,
         "gamma": 0,
-        "brightness": 1.0
+        "brightness": 0.0
       }
     },
     "components": {
@@ -915683,7 +915683,7 @@
       "DMXParameterMapper": {
         "id": 73,
         "class": "com.symmetrylabs.util.dmx.DMXParameterMapper",
-        "modulationColor": -54272,
+        "modulationColor": -12058880,
         "parameters": {
           "label": "DMXParameterMapper"
         },
