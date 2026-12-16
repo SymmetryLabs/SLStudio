@@ -22,7 +22,7 @@ import java.nio.file.Files;
  * Because it runs on the engine thread, a frozen engine stops the heartbeat.
  *
  * Also listens on 127.0.0.1:7782 for a few plain-text recovery commands from
- * the Guardian ("brightness 0.8", "play"), applied on the engine thread.
+ * the Guardian ("brightness 0.8", "live on", "play"), applied on the engine thread.
  * Both sockets are loopback only. Works the same on Windows and macOS.
  */
 public class FlowHealth {
@@ -224,6 +224,12 @@ public class FlowHealth {
                     } catch (NumberFormatException e) {
                         System.err.println("FlowHealth: bad brightness " + parts[1]);
                     }
+                }
+                break;
+            case "live":
+                // "live on": turn the master Live (output enabled) switch on.
+                if (parts.length > 1 && parts[1].equals("on")) {
+                    lx.engine.addTask(() -> lx.engine.output.enabled.setValue(true));
                 }
                 break;
             case "play":

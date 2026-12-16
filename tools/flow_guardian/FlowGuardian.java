@@ -593,7 +593,7 @@ public class FlowGuardian {
 
         // Dark during show hours: recover step by step, then alert.
         boolean settled = readyAnnounced || now - launchAt > num("ready.timeoutSec", 180) * 1000L;
-        if (showTime && !lit && !autoPlayPending && settled || showTime && !lit && brightness <= 0.001 && !autoPlayPending) {
+        if (showTime && !lit && !autoPlayPending && settled || showTime && !lit && (brightness <= 0.001 || !outputEnabled) && !autoPlayPending) {
             if (darkSince == 0) {
                 darkSince = now;
                 darkStep = 0;
@@ -602,6 +602,10 @@ public class FlowGuardian {
             long darkFor = now - darkSince;
             if (darkStep == 0) {
                 darkStep = 1;
+                if (!outputEnabled) {
+                    event("recover", "Output (Live) is off during show hours: turning it on");
+                    command("live on");
+                }
                 if (brightness <= 0.001) {
                     double v = showBrightness();
                     event("recover", "Output brightness is 0 during show hours: setting it to " + v);
@@ -1356,7 +1360,10 @@ public class FlowGuardian {
             .append("</title><style>body{font:15px system-ui;margin:16px;max-width:900px}td{padding:2px 10px 2px 0;vertical-align:top}")
             .append(".s{color:#fff;background:").append(color).append(";padding:10px 14px;font-size:22px;border-radius:6px}")
             .append("pre{white-space:pre-wrap;font-size:12px;background:#f4f4f4;padding:8px}</style>")
-            .append("<div class=s>FLOW: ").append(overall).append("</div>");
+            .append("<div class=s>FLOW: ").append(overall).append("</div>")
+            .append("<p><b>SL Studio pid: ").append(slPid > 0 ? String.valueOf(slPid) : "not running").append("</b>")
+            .append(slPid > 0 ? " &nbsp;(test a crash: <code>kill -9 " + slPid + "</code>, a freeze: <code>kill -STOP " + slPid
+                + "</code>, or end it in Task Manager on Windows)" : "").append("</p>");
         sb.append("<h3>Show-ready milestones</h3><table>");
         for (String k : new String[] {"launched", "process", "project", "frames", "automation", "artnet", "lit", "controller"}) {
             Long t = milestones.get(k);
