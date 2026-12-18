@@ -149,6 +149,20 @@ public class LXPatternBankTest {
         assertSame(target, bank.getActivePattern());
     }
 
+    @Test public void firstBankCanBlendOverAnotherLayer() {
+        ((Solid) bank.patterns.get(0)).color = 0xff0000ff;
+        LXPatternBank first = channel.banks.get(0);
+        first.blendMode.setValue(2); // Blue minus red, not red minus blue
+        channel.loop(200);
+        assertEquals(0xff0000ff, channel.getColors()[0]);
+        first.blendMode.setValue(1); // Multiply
+        channel.loop(200);
+        assertEquals(0xff000000, channel.getColors()[0]);
+        channel.removeBank(bank);
+        channel.loop(200);
+        assertEquals(0xffff0000, channel.getColors()[0]);
+    }
+
     @Test public void dissolvesCompletedRowsAndCyclesEligibleLooks() {
         Solid second = new Solid(lx);
         second.color = 0xff0000ff;

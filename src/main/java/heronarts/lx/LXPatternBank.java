@@ -107,7 +107,7 @@ public class LXPatternBank extends LXModulatorComponent implements LXOscComponen
                 .setDescription("Which pattern has focus in the UI");
 
         this.blendMode = new ObjectParameter<>("Blend", lx.engine.channelBlends)
-            .setDescription("Blend this bank over the banks to its left in the same look");
+            .setDescription("Blend this bank into the look. The first populated Add layer is the base, otherwise the last populated layer.");
         addParameter("blendMode", blendMode);
         this.focusedPattern.addListener(p -> this.channel.onBankPatternFocused(this));
     }

@@ -72,24 +72,16 @@ public class UIPatternBank extends UI2dContainer {
         this.patternList = new UIBankPatternList(ui, 0, HEADER_HEIGHT, BANK_WIDTH, h - HEADER_HEIGHT - FOOTER_HEIGHT, bank);
         this.patternList.addToContainer(this);
 
-        UILabel layer = new UILabel(0, h - 36, BANK_WIDTH, 16);
-        layer.setTextAlignment(PConstants.CENTER, PConstants.CENTER).addToContainer(this);
-        UIDropMenu blend = new UIDropMenu(0, h - 16, BANK_WIDTH, 16, bank.blendMode);
-        blend.setDirection(UIDropMenu.Direction.UP).addToContainer(this);
-        Runnable updateLayer = () -> {
-            layer.setLabel(bank.getIndex() == 0 ? "Base layer" : "Layer blend");
-            blend.setVisible(bank.getIndex() != 0);
-        };
-        updateLayer.run();
+        new UILabel(1, h - FOOTER_HEIGHT, BANK_WIDTH - 2, 16)
+            .setLabel("Layer blend")
+            .setTextAlignment(PConstants.CENTER, PConstants.CENTER)
+            .setBackgroundColor(ui.theme.getDarkBackgroundColor())
+            .addToContainer(this);
+        new UIDropMenu(1, h - 16, BANK_WIDTH - 2, 16, bank.blendMode)
+            .setDirection(UIDropMenu.Direction.UP)
+            .addToContainer(this);
 
-        // Listen for label changes
-        bank.label.addListener(new LXParameterListener() {
-            @Override
-            public void onParameterChanged(LXParameter parameter) {
-                headerLabel.setLabel(bank.getLabel());
-                updateLayer.run();
-            }
-        });
+        bank.label.addListener(p -> headerLabel.setLabel(bank.getLabel()));
     }
 
     public LXPatternBank getBank() {
