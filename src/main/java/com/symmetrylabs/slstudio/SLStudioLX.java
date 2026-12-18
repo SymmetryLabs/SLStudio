@@ -5,8 +5,10 @@ import java.io.File;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import heronarts.lx.data.Project;
 import heronarts.lx.LX.ProjectListener;
 
@@ -783,6 +785,24 @@ public class SLStudioLX extends P3LX {
 
     public final UI ui;
 
+    // P3LX builds the UI inside super(), before SLStudioLX field initializers run.
+    // Show setup can activate and remove patterns during that construction.
+    private Set<SLPattern<?>> pendingPatternSources;
+
+    public void setPatternSourcesActive(SLPattern<?> pattern, boolean active) {
+        if (ui == null) {
+            if (pendingPatternSources == null) pendingPatternSources = new LinkedHashSet<>();
+            if (active) pendingPatternSources.add(pattern);
+            else pendingPatternSources.remove(pattern);
+        } else if (active) {
+            ui.addMarkerSource(pattern);
+            ui.addCaptionSource(pattern);
+        } else {
+            ui.removeMarkerSource(pattern);
+            ui.removeCaptionSource(pattern);
+        }
+    }
+
     public SLStudioLX(PApplet applet, LXModel model) {
         this(applet, model, true);
     }
@@ -791,6 +811,10 @@ public class SLStudioLX extends P3LX {
         super(applet, model);
 
         this.ui = (UI)super.ui;
+        if (pendingPatternSources != null) {
+            for (SLPattern<?> pattern : pendingPatternSources) setPatternSourcesActive(pattern, true);
+            pendingPatternSources = null;
+        }
 
         onUIReady(this, ui);
         registerExternal(KEY_UI, ui);

@@ -100,8 +100,7 @@ public abstract class SLPattern<M extends SLModel> extends LXPattern implements 
     public void onActive() {
         super.onActive();
         if (lx instanceof SLStudioLX) {
-            ((SLStudioLX) lx).ui.addMarkerSource(this);
-            ((SLStudioLX) lx).ui.addCaptionSource(this);
+            ((SLStudioLX) lx).setPatternSourcesActive(this, true);
         }
 
         synchronized (this) {
@@ -116,8 +115,7 @@ public abstract class SLPattern<M extends SLModel> extends LXPattern implements 
     public void onInactive() {
         super.onInactive();
         if (lx instanceof SLStudioLX) {
-            ((SLStudioLX) lx).ui.removeMarkerSource(this);
-            ((SLStudioLX) lx).ui.removeCaptionSource(this);
+            ((SLStudioLX) lx).setPatternSourcesActive(this, false);
         }
 
         synchronized (this) {

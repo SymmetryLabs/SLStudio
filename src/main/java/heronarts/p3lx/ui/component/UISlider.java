@@ -29,6 +29,7 @@ package heronarts.p3lx.ui.component;
 import heronarts.lx.LXUtils;
 import heronarts.lx.color.LXColor;
 import heronarts.lx.parameter.CompoundParameter;
+import heronarts.lx.parameter.DiscreteParameter;
 import heronarts.lx.parameter.LXCompoundModulation;
 import heronarts.p3lx.ui.UI;
 import heronarts.p3lx.ui.UIFocus;
@@ -274,6 +275,7 @@ public class UISlider extends UICompoundParameterControl implements UIFocus {
 
     private float doubleClickMode = 0;
     private float doubleClickP = 0;
+    private double discreteDragValue;
 
     @Override
     public void onMousePressed(MouseEvent mouseEvent, float mx, float my) {
@@ -294,6 +296,9 @@ public class UISlider extends UICompoundParameterControl implements UIFocus {
         }
         if ((mouseEvent.getCount() > 1) && Math.abs(mp - this.doubleClickP) < 3) {
             setNormalized(this.doubleClickMode);
+        }
+        if (this.parameter instanceof DiscreteParameter) {
+            this.discreteDragValue = this.parameter.getValue();
         }
         this.doubleClickP = mp;
         if (mp < dim * .25) {
@@ -353,7 +358,16 @@ public class UISlider extends UICompoundParameterControl implements UIFocus {
                     if (mouseEvent.isShiftDown()) {
                         delta /= 10;
                     }
-                    setNormalized(LXUtils.constrain(getNormalized() + delta, 0, 1));
+                    if (this.parameter instanceof DiscreteParameter) {
+                        // Keep sub-step motion between events instead of dragging from the rounded value.
+                        DiscreteParameter discrete = (DiscreteParameter) this.parameter;
+                        this.discreteDragValue = LXUtils.constrain(
+                            this.discreteDragValue + delta * (discrete.getRange() - 1),
+                            discrete.getMinValue(), discrete.getMaxValue());
+                        discrete.setValue(Math.round(this.discreteDragValue));
+                    } else {
+                        setNormalized(LXUtils.constrain(getNormalized() + delta, 0, 1));
+                    }
                 }
             }
         }

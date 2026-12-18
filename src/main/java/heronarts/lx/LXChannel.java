@@ -107,6 +107,18 @@ public class LXChannel extends LXBus implements LXComponent.Renamable, PolyBuffe
 
         /** Fired when a pattern-scoped warp is reordered. */
         default void patternWarpMoved(LXChannel channel, LXPattern pattern, LXWarp warp) {}
+
+        /** Fired when a pattern bank is added. */
+        default void bankAdded(LXChannel channel, LXPatternBank bank) {}
+
+        /** Fired when a pattern bank is removed. */
+        default void bankRemoved(LXChannel channel, LXPatternBank bank) {}
+
+        /** Fired when a pattern bank is moved. */
+        default void bankMoved(LXChannel channel, LXPatternBank bank) {}
+        default void lookAdded(LXChannel channel, LXPatternLook look) {}
+        default void lookRemoved(LXChannel channel, LXPatternLook look) {}
+        default void lookChanged(LXChannel channel) {}
     }
 
     public interface MidiListener {
@@ -305,18 +317,28 @@ public class LXChannel extends LXBus implements LXComponent.Renamable, PolyBuffe
     /** Per-pattern warp chains. Warps in here are only applied when their key pattern is active. */
     private final Map<LXPattern, List<LXWarp>> patternWarps = new IdentityHashMap<>();
 
+    /** Pattern banks - each bank can run concurrently with its own active pattern */
+    private final List<LXPatternBank> mutableBanks = new ArrayList<>();
+    public final List<LXPatternBank> banks = Collections.unmodifiableList(mutableBanks);
+
+    /** Currently focused bank for UI operations */
+    public final DiscreteParameter focusedBank;
+    private boolean updatingFocus;
+
     /**
      * A local buffer used for transition blending and effects on this channel
      */
     private final PolyBuffer polyBuffer;
 
-    private double autoCycleProgress = 0;
-    private double transitionProgress = 0;
-    private int activePatternIndex = 0;
-    private int nextPatternIndex = 0;
-
-    private LXBlend transition = null;
-    private long transitionMillis = 0;
+    private final List<LXPatternLook> mutableLooks = new ArrayList<>();
+    public final List<LXPatternLook> looks = Collections.unmodifiableList(mutableLooks);
+    public final DiscreteParameter focusedLook = new DiscreteParameter("Focused Look", 0, 1);
+    private int activeLook, nextLook;
+    private long lookStartMillis;
+    private double transitionProgress, autoCycleProgress;
+    private LXBlend lookTransition;
+    private PolyBuffer incoming;
+    private boolean loadingLooks;
 
     public int linkedPreset = 0;
 
@@ -383,6 +405,30 @@ public class LXChannel extends LXBus implements LXComponent.Renamable, PolyBuffe
                 new DiscreteParameter("Focused Pattern", 0, Integer.max(patterns.length, 1))
                         .setDescription("Which pattern has focus in the UI");
 
+        this.focusedBank =
+                new DiscreteParameter("Focused Bank", 0, 1)
+                        .setDescription("Which pattern bank has focus in the UI");
+
+        this.focusedBank.addListener(p -> {
+            LXPatternBank focused = getFocusedBank();
+            if (focused != null) {
+                onBankPatternFocused(focused);
+            }
+        });
+        this.focusedPattern.addListener(p -> {
+            int flatIndex = focusedPattern.getValuei();
+            if (updatingFocus || focusedPattern.isBanging() || flatIndex >= this.patterns.size()) return;
+            LXPattern selected = getPattern(flatIndex);
+            for (LXPatternBank bank : banks) {
+                int local = bank.patterns.indexOf(selected);
+                if (local >= 0) {
+                    bank.focusedPattern.setValue(local);
+                    focusedBank.setValue(bank.getIndex());
+                    break;
+                }
+            }
+        });
+
         this.blendMode = new ObjectParameter<LXBlend>("Blend", lx.engine.channelBlends)
                 .setDescription("Specifies the blending function used for the channel fader");
         this.patternBlendMode = new ObjectParameter<LXBlend>("Blending", lx.engine.channelBlends)
@@ -391,8 +437,27 @@ public class LXChannel extends LXBus implements LXComponent.Renamable, PolyBuffe
         this.transitionBlendMode = new ObjectParameter<LXBlend>("Trans Blend", lx.engine.crossfaderBlends)
                 .setDescription("Specifies the blending function used for transitions between patterns on the channel");
 
-        this.transitionMillis = lx.engine.nowMillis;
-        _updatePatterns(patterns);
+
+        lookStartMillis = lx.engine.nowMillis;
+        focusedLook.addListener(p -> {
+            int row = focusedLook.getValuei();
+            LXPatternBank first = null;
+            for (LXPatternBank bank : banks) {
+                if (row < bank.patterns.size()) {
+                    if (first == null) first = bank;
+                    bank.focusedPattern.setValue(row);
+                }
+            }
+            if (first != null && row >= getFocusedBank().patterns.size()) {
+                focusedBank.setValue(first.getIndex());
+            }
+        });
+
+        LXPatternBank defaultBank = new LXPatternBank(lx, this, 0);
+        this.mutableBanks.add(defaultBank);
+        for (LXPattern pattern : patterns) {
+            defaultBank.addPattern(pattern);
+        }
 
         this.autoCycleEnabled.addListener(p -> {
             if (((BooleanParameter) p).isOn()) {
@@ -454,10 +519,8 @@ public class LXChannel extends LXBus implements LXComponent.Renamable, PolyBuffe
 
     @Override
     public void onParameterChanged(LXParameter p) {
-        if (p == this.autoCycleEnabled) {
-            if (this.transition == null) {
-                this.transitionMillis = this.lx.engine.nowMillis;
-            }
+        if (p == autoCycleEnabled && lookTransition == null) {
+            lookStartMillis = lx.engine.nowMillis;
         } else if (p == this.cueActive) {
             if (this.cueActive.isOn()) {
                 LXLook parent = getParentLook();
@@ -472,8 +535,12 @@ public class LXChannel extends LXBus implements LXComponent.Renamable, PolyBuffe
     @Override
     protected void onModelChanged(LXModel model) {
         super.onModelChanged(model);
+        for (LXPatternLook look : looks) look.setModel(model);
         for (LXPattern pattern : this.mutablePatterns) {
             pattern.setModel(model);
+        }
+        for (LXPatternBank bank : banks) {
+            for (LXEffect effect : bank.bankEffects) effect.setModel(model);
         }
         for (List<LXEffect> list : this.patternEffects.values()) {
             for (LXEffect e : list) {
@@ -516,7 +583,7 @@ public class LXChannel extends LXBus implements LXComponent.Renamable, PolyBuffe
 
     public void midiDispatch(LXShortMessage message) {
         LXPattern activePattern = getActivePattern();
-        message.dispatch(activePattern);
+        if (activePattern != null) message.dispatch(activePattern);
         LXPattern nextPattern = getNextPattern();
         if (nextPattern != null && nextPattern != activePattern) {
             message.dispatch(nextPattern);
@@ -564,25 +631,51 @@ public class LXChannel extends LXBus implements LXComponent.Renamable, PolyBuffe
     }
 
     public final LXChannel setPatterns(LXPattern[] patterns) {
-        if (this.transition != null) {
-            finishTransition();
-        } else if (getActivePattern() != null) {
-            getActivePattern().onInactive();
-        }
-        _updatePatterns(patterns);
-        this.activePatternIndex = this.nextPatternIndex = 0;
-        this.transition = null;
-        LXPattern active = getActivePattern();
-        if (active != null) {
-            active.onActive();
-        }
+        if (patterns == null) throw new IllegalArgumentException("May not set null pattern array");
+        for (LXPattern pattern : patterns) Objects.requireNonNull(pattern, "Null pattern");
+        for (LXPattern pattern : new ArrayList<>(this.patterns)) removePattern(pattern);
+        for (LXPattern pattern : patterns) addPattern(pattern);
         return this;
     }
 
     private int noiseNumber = 1;
     public final LXChannel addPattern(LXPattern pattern) {
-        pattern.setChannel(this);
-        pattern.setModel(this.model);
+        getFocusedBank().addPattern(pattern);
+        return this;
+    }
+
+    // Legacy channel/OSC indexes follow bank order, never the bank-local selection index.
+    void reindexPatterns() {
+        mutablePatterns.clear();
+        for (LXPatternBank bank : banks) mutablePatterns.addAll(bank.patterns);
+        LXUtils.updateIndexes(mutablePatterns);
+        int rows = 0;
+        for (LXPatternBank bank : banks) rows = Math.max(rows, bank.patterns.size());
+        while (looks.size() > rows) {
+            LXPatternLook look = mutableLooks.remove(looks.size() - 1);
+            for (Listener listener : listeners) listener.lookRemoved(this, look);
+            look.dispose();
+        }
+        while (looks.size() < rows) {
+            LXPatternLook look = new LXPatternLook(this, looks.size());
+            mutableLooks.add(look);
+            for (Listener listener : listeners) listener.lookAdded(this, look);
+        }
+        int last = Math.max(0, rows - 1);
+        activeLook = Math.min(activeLook, last);
+        nextLook = Math.min(nextLook, last);
+        focusedLook.setValue(Math.min(focusedLook.getValuei(), last));
+        focusedLook.setRange(last + 1);
+        updatingFocus = true;
+        focusedPattern.setRange(Math.max(1, patterns.size()));
+        updatingFocus = false;
+        if (!loadingLooks) {
+            for (LXPatternBank bank : banks) bank.reconcileActivePattern();
+        }
+    }
+
+    void onPatternAdded(LXPattern pattern) {
+        reindexPatterns();
         String patternString = pattern.toString();
         if (patternString.equals("Noise[Channel-9 | Noise]")) {
 
@@ -594,121 +687,66 @@ public class LXChannel extends LXBus implements LXComponent.Renamable, PolyBuffe
         }
         System.out.println(patternString);
 
-        this.mutablePatterns.add(pattern);
-        LXUtils.updateIndexes(mutablePatterns);
-        this.focusedPattern.setRange(this.mutablePatterns.size());
         this.listenerSnapshot.clear();
         this.listenerSnapshot.addAll(this.listeners);
         for (Listener listener : this.listenerSnapshot) {
             listener.patternAdded(this, pattern);
         }
-        if (this.mutablePatterns.size() == 1) {
-            this.focusedPattern.bang();
-        }
-
+        onBankPatternFocused(getFocusedBank());
         com.symmetrylabs.slstudio.lightcode.PatternOscRouter.handlePatternAdded(this, pattern);
-
-        return this;
     }
 
     public final LXChannel removePattern(LXPattern pattern) {
-        int index = this.mutablePatterns.indexOf(pattern);
-        if (index >= 0) {
-            boolean wasActive = (this.activePatternIndex == index);
-            int focusedPatternIndex = this.focusedPattern.getValuei();
-            if ((this.transition != null) && (
-                    (this.activePatternIndex == index) ||
-                    (this.nextPatternIndex == index)
-                 )) {
-                finishTransition();
+        for (LXPatternBank bank : banks) {
+            if (bank.patterns.contains(pattern)) {
+                bank.removePattern(pattern);
+                break;
             }
-            this.mutablePatterns.remove(index);
-            LXUtils.updateIndexes(mutablePatterns);
-
-            if (this.activePatternIndex > index) {
-                --this.activePatternIndex;
-            } else if (this.activePatternIndex >= this.mutablePatterns.size()) {
-                this.activePatternIndex = this.mutablePatterns.size() - 1;
-            }
-            if (this.nextPatternIndex > index) {
-                --this.nextPatternIndex;
-            } else if (this.nextPatternIndex >= this.mutablePatterns.size()) {
-                this.nextPatternIndex = this.mutablePatterns.size() - 1;
-            }
-            if (focusedPatternIndex > index) {
-                --focusedPatternIndex;
-            } else if (focusedPatternIndex >= this.mutablePatterns.size()) {
-                focusedPatternIndex = this.mutablePatterns.size() - 1;
-            }
-            if (this.activePatternIndex < 0) {
-                this.activePatternIndex = 0;
-                this.nextPatternIndex = 0;
-            }
-            if (focusedPatternIndex >= 0) {
-                if (this.focusedPattern.getValuei() != focusedPatternIndex) {
-                    this.focusedPattern.setValue(focusedPatternIndex);
-                } else {
-                    this.focusedPattern.bang();
-                }
-            }
-            this.focusedPattern.setRange(Math.max(1, this.mutablePatterns.size()));
-            this.listenerSnapshot.clear();
-            this.listenerSnapshot.addAll(this.listeners);
-            for (Listener listener : this.listenerSnapshot) {
-                listener.patternRemoved(this, pattern);
-            }
-            if (wasActive && (this.mutablePatterns.size() > 0)) {
-                LXPattern newActive = getActivePattern();
-                if (newActive != null) {
-                    newActive.onActive();
-                }
-                for (Listener listener : this.listeners) {
-                    listener.patternDidChange(this, newActive);
-                }
-            }
-            disposePatternScopedComponents(pattern);
-            pattern.dispose();
         }
         return this;
     }
 
-    private void _updatePatterns(LXPattern[] patterns) {
-        if (patterns == null) {
-            throw new IllegalArgumentException("May not set null pattern array");
-        }
-        for (LXPattern pattern : this.mutablePatterns) {
-            pattern.dispose();
-        }
-        this.mutablePatterns.clear();
-        for (LXPattern pattern : patterns) {
-            if (pattern == null) {
-                throw new IllegalArgumentException("Pattern array may not include null elements");
-            }
-            addPattern(pattern);
-        }
+    void onPatternRemoved(LXPattern pattern) {
+        disposePatternScopedComponents(pattern);
+        for (Listener listener : new ArrayList<>(listeners)) listener.patternRemoved(this, pattern);
+        onBankPatternFocused(getFocusedBank());
     }
 
     public LXChannel movePattern(LXPattern pattern, int index) {
-        LXPattern focusedPattern = getFocusedPattern();
-        LXPattern activePattern = getActivePattern();
-        LXPattern nextPattern = getNextPattern();
-        this.mutablePatterns.remove(pattern);
-        this.mutablePatterns.add(index, pattern);
-        LXUtils.updateIndexes(mutablePatterns);
-        this.activePatternIndex = activePattern.getIndex();
-        this.nextPatternIndex = nextPattern.getIndex();
-        for (Listener listener : this.listeners) {
-            listener.patternMoved(this, pattern);
-        }
-        if (pattern == focusedPattern) {
-            this.focusedPattern.setValue(pattern.getIndex());
+        for (LXPatternBank bank : banks) {
+            if (bank.patterns.contains(pattern)) {
+                int local = index - bank.patterns.get(0).getIndex();
+                if (local >= 0 && local < bank.patterns.size()) bank.movePattern(pattern, local);
+                break;
+            }
         }
         return this;
+    }
+
+    void onPatternMoved(LXPattern pattern) {
+        for (Listener listener : listeners) listener.patternMoved(this, pattern);
+        onBankPatternFocused(getFocusedBank());
+    }
+
+    void onPatternWillChange(LXPattern active, LXPattern next) {
+        for (Listener listener : listeners) listener.patternWillChange(this, active, next);
+    }
+
+    void onPatternDidChange(LXPattern active) {
+        for (Listener listener : listeners) listener.patternDidChange(this, active);
     }
 
     public Collection<LXComponent> allComponents() {
         ArrayList<LXComponent> components = new ArrayList<>();
         components.addAll(mutablePatterns);
+        for (LXPatternLook look : looks) {
+            components.add(look);
+            components.addAll(look.effects);
+        }
+        for (LXPatternBank bank : banks) {
+            components.add(bank);
+            components.addAll(bank.bankEffects);
+        }
         components.addAll(mutableEffects);
         components.addAll(mutableWarps);
         for (List<LXEffect> es : patternEffects.values()) components.addAll(es);
@@ -814,15 +852,108 @@ public class LXChannel extends LXBus implements LXComponent.Renamable, PolyBuffe
         return this;
     }
 
-    private void disposePatternScopedComponents(LXPattern pattern) {
+    void disposePatternScopedComponents(LXPattern pattern) {
         List<LXEffect> es = patternEffects.remove(pattern);
         if (es != null) {
-            for (LXEffect e : es) e.dispose();
+            for (LXEffect e : es) {
+                for (Listener listener : listeners) listener.patternEffectRemoved(this, pattern, e);
+                e.dispose();
+            }
         }
         List<LXWarp> ws = patternWarps.remove(pattern);
         if (ws != null) {
-            for (LXWarp w : ws) w.dispose();
+            for (LXWarp w : ws) {
+                for (Listener listener : listeners) listener.patternWarpRemoved(this, pattern, w);
+                w.dispose();
+            }
         }
+    }
+
+    public LXChannel addBank() {
+        LXPatternBank bank = new LXPatternBank(this.lx, this, 0);
+        this.mutableBanks.add(bank);
+        LXUtils.updateIndexes(this.mutableBanks);
+        this.focusedBank.setRange(this.mutableBanks.size());
+        for (Listener listener : this.listeners) {
+            listener.bankAdded(this, bank);
+        }
+        return this;
+    }
+
+    public LXChannel removeBank(LXPatternBank bank) {
+        if (this.mutableBanks.size() <= 1) {
+            return this;
+        }
+        int index = this.mutableBanks.indexOf(bank);
+        if (index >= 0) {
+            LXPatternBank focused = getFocusedBank();
+            bank.clearContents();
+            this.mutableBanks.remove(index);
+            LXUtils.updateIndexes(this.mutableBanks);
+            this.focusedBank.setRange(Math.max(1, this.mutableBanks.size()));
+            if (focused != bank) focusedBank.setValue(focused.getIndex());
+            onBankPatternFocused(getFocusedBank());
+            for (Listener listener : this.listeners) {
+                listener.bankRemoved(this, bank);
+            }
+            bank.dispose();
+        }
+        return this;
+    }
+
+    public LXChannel moveBank(LXPatternBank bank, int index) {
+        LXPatternBank focused = getFocusedBank();
+        this.mutableBanks.remove(bank);
+        this.mutableBanks.add(index, bank);
+        LXUtils.updateIndexes(this.mutableBanks);
+        reindexPatterns();
+        focusedBank.setValue(focused.getIndex());
+        onBankPatternFocused(focused);
+        for (Listener listener : this.listeners) {
+            listener.bankMoved(this, bank);
+        }
+        return this;
+    }
+
+    public LXPatternBank getFocusedBank() {
+        if (this.mutableBanks.isEmpty()) {
+            return null;
+        }
+        int index = this.focusedBank.getValuei();
+        if (index < 0 || index >= this.mutableBanks.size()) {
+            return null;
+        }
+        return this.mutableBanks.get(index);
+    }
+
+    /**
+     * Mirrors the focused bank's focused pattern onto this channel, so that the UI
+     * shows the parameters of the pattern selected within the focused bank.
+     */
+    void onBankPatternFocused(LXPatternBank bank) {
+        if (bank != getFocusedBank()) {
+            return;
+        }
+        LXPattern pattern = bank.getFocusedPattern();
+        if (pattern == null) {
+            focusedPattern.bang();
+            return;
+        }
+        focusedLook.setValue(bank.focusedPattern.getValuei());
+        int index = this.mutablePatterns.indexOf(pattern);
+        if (index >= 0 && index < this.focusedPattern.getRange()) {
+            updatingFocus = true;
+            if (this.focusedPattern.getValuei() == index) {
+                this.focusedPattern.bang();
+            } else {
+                this.focusedPattern.setValue(index);
+            }
+            updatingFocus = false;
+        }
+    }
+
+    public List<LXPatternBank> getBanks() {
+        return this.banks;
     }
 
     public final int getFocusedPatternIndex() {
@@ -830,82 +961,101 @@ public class LXChannel extends LXBus implements LXComponent.Renamable, PolyBuffe
     }
 
     public final LXPattern getFocusedPattern() {
-        if (mutablePatterns.isEmpty()) {
-            return null;
-        }
-        return this.mutablePatterns.get(this.focusedPattern.getValuei());
+        return getFocusedBank().getFocusedPattern();
     }
 
     public final int getActivePatternIndex() {
-        return this.activePatternIndex;
+        LXPattern active = getActivePattern();
+        return active == null ? -1 : active.getIndex();
     }
 
     public final LXPattern getActivePattern() {
-        if (mutablePatterns.isEmpty()) {
-            return null;
-        }
-        return this.mutablePatterns.get(this.activePatternIndex);
+        return patternAtRow(activeLook);
     }
 
     public final int getNextPatternIndex() {
-        return this.nextPatternIndex;
+        LXPattern next = getNextPattern();
+        return next == null ? -1 : next.getIndex();
     }
 
     public final LXPattern getNextPattern() {
-        if (mutablePatterns.isEmpty()) {
-            return null;
-        }
-        return this.mutablePatterns.get(this.nextPatternIndex);
+        return patternAtRow(nextLook);
     }
 
+    private LXPattern patternAtRow(int row) {
+        LXPatternBank focused = getFocusedBank();
+        if (row < focused.patterns.size()) return focused.patterns.get(row);
+        for (LXPatternBank bank : banks) {
+            if (row < bank.patterns.size()) return bank.patterns.get(row);
+        }
+        return null;
+    }
+
+    public LXPatternLook getFocusedLook() {
+        int row = focusedLook.getValuei();
+        return row < looks.size() ? looks.get(row) : null;
+    }
+
+    public int getActiveLookIndex() { return activeLook; }
+    public int getNextLookIndex() { return nextLook; }
+
     public final LXBus goPrev() {
-        if (this.transition != null || mutablePatterns.isEmpty()) {
-            return this;
-        }
-        this.nextPatternIndex = this.activePatternIndex - 1;
-        if (this.nextPatternIndex < 0) {
-            this.nextPatternIndex = this.mutablePatterns.size() - 1;
-        }
-        startTransition();
+        if (!looks.isEmpty()) goLook((activeLook + looks.size() - 1) % looks.size());
         return this;
     }
 
     public final LXBus goNext() {
-        if (this.transition != null || mutablePatterns.isEmpty()) {
-            return this;
-        }
-        this.nextPatternIndex = this.activePatternIndex;
-        do {
-            this.nextPatternIndex = (this.nextPatternIndex + 1)
-                    % this.mutablePatterns.size();
-        } while ((this.nextPatternIndex != this.activePatternIndex)
-                && !getNextPattern().isAutoCycleEligible());
-        if (this.nextPatternIndex != this.activePatternIndex) {
-            startTransition();
+        for (int offset = 1; offset < looks.size(); offset++) {
+            int row = (activeLook + offset) % looks.size();
+            if (looks.get(row).isCycleEligible()) {
+                goLook(row);
+                break;
+            }
         }
         return this;
     }
 
+    public void goLook(int row) {
+        if (row < 0 || row >= looks.size()) return;
+        finishLookTransition();
+        if (row == activeLook) return;
+        nextLook = row;
+        lookStartMillis = lx.engine.nowMillis;
+        lookTransition = transitionEnabled.isOn() ? transitionBlendMode.getObject() : null;
+        onPatternWillChange(getActivePattern(), getNextPattern());
+        for (LXPatternBank bank : banks) bank.startLookChange(lookTransition != null);
+        if (lookTransition == null) finishLookTransition();
+        else for (Listener listener : listeners) listener.lookChanged(this);
+    }
+
+    void finishLookTransition() {
+        if (activeLook == nextLook) return;
+        for (LXPatternBank bank : banks) {
+            LXPattern old = bank.getActivePattern();
+            if (old != null) old.onInactive();
+        }
+        activeLook = nextLook;
+        boolean transitioning = lookTransition != null;
+        lookTransition = null;
+        lookStartMillis = lx.engine.nowMillis;
+        transitionProgress = autoCycleProgress = 0;
+        for (LXPatternBank bank : banks) bank.endLookChange(transitioning);
+        onPatternDidChange(getActivePattern());
+        for (Listener listener : listeners) listener.lookChanged(this);
+    }
+
     public final LXBus goPattern(LXPattern pattern) {
-        int pi = 0;
-        for (LXPattern p : this.mutablePatterns) {
-            if (p == pattern) {
-                return goIndex(pi);
+        for (LXPatternBank bank : banks) {
+            if (bank.patterns.contains(pattern)) {
+                bank.goPattern(pattern);
+                break;
             }
-            ++pi;
         }
         return this;
     }
 
     public final LXBus goIndex(int i) {
-        if (i < 0 || i >= this.mutablePatterns.size()) {
-            return this;
-        }
-        if (this.transition != null) {
-            finishTransition();
-        }
-        this.nextPatternIndex = i;
-        startTransition();
+        if (i >= 0 && i < patterns.size()) goPattern(patterns.get(i));
         return this;
     }
 
@@ -940,7 +1090,7 @@ public class LXChannel extends LXBus implements LXComponent.Renamable, PolyBuffe
      * @return amount of progress towards the next cycle
      */
     public double getAutoCycleProgress() {
-        return this.autoCycleProgress;
+        return autoCycleProgress;
     }
 
     /**
@@ -949,40 +1099,7 @@ public class LXChannel extends LXBus implements LXComponent.Renamable, PolyBuffe
      * @return amount of progress thru current transition
      */
     public double getTransitionProgress() {
-        return this.transitionProgress;
-    }
-
-    private void startTransition() {
-        LXPattern activePattern = getActivePattern();
-        LXPattern nextPattern = getNextPattern();
-        if (activePattern == nextPattern || activePattern == null || nextPattern == null) {
-            return;
-        }
-        nextPattern.onActive();
-        for (Listener listener : this.listeners) {
-            listener.patternWillChange(this, activePattern, nextPattern);
-        }
-        if (this.transitionEnabled.isOn()) {
-            this.transition = lx.engine.crossfaderBlends[this.transitionBlendMode.getValuei()];
-            nextPattern.onTransitionStart();
-            this.transitionMillis = this.lx.engine.nowMillis;
-        } else {
-            finishTransition();
-        }
-    }
-
-    private void finishTransition() {
-        getActivePattern().onInactive();
-        this.activePatternIndex = this.nextPatternIndex;
-        LXPattern activePattern = getActivePattern();
-        if (this.transition != null) {
-            activePattern.onTransitionEnd();
-        }
-        this.transition = null;
-        this.transitionMillis = this.lx.engine.nowMillis;
-        for (Listener listener : listeners) {
-            listener.patternDidChange(this, activePattern);
-        }
+        return transitionProgress;
     }
 
     protected void setVectorArray(LXVector[] newVectorArray, LXWarp newVectorSource) {
@@ -992,16 +1109,65 @@ public class LXChannel extends LXBus implements LXComponent.Renamable, PolyBuffe
         }
     }
 
+    private void renderLooks(double deltaMs, PolyBuffer.Space space) {
+        if (looks.isEmpty()) {
+            polyBuffer.setZero();
+            return;
+        }
+        for (LXPatternBank bank : banks) bank.loop(deltaMs);
+        // The legacy single-bank editor can explicitly enable simultaneous patterns.
+        if (banks.size() == 1 && blendPatterns.isOn()) {
+            boolean first = true;
+            for (LXPatternLook look : looks) {
+                if (!patterns.get(look.index).enabled.isOn()) continue;
+                if (first) {
+                    look.render(deltaMs, polyBuffer, space, false);
+                    first = false;
+                } else {
+                    if (incoming == null) incoming = new PolyBuffer(lx);
+                    look.render(deltaMs, incoming, space, false);
+                    patternBlendMode.getObject().blend(polyBuffer, incoming, 1, polyBuffer, space);
+                }
+            }
+            if (first) polyBuffer.setZero();
+            return;
+        }
+        if (lookTransition != null) {
+            transitionProgress = (lx.engine.nowMillis - lookStartMillis) / (1000 * transitionTimeSecs.getValue());
+            if (transitionProgress >= 1) finishLookTransition();
+        }
+        if (lookTransition == null) {
+            autoCycleProgress = Math.min(1, (lx.engine.nowMillis - lookStartMillis) / (1000 * autoCycleTimeSecs.getValue()));
+            if (autoCycleEnabled.isOn() && autoCycleProgress >= 1) goNext();
+        }
+        looks.get(activeLook).render(deltaMs, polyBuffer, space, lookTransition != null);
+        if (lookTransition != null) {
+            if (incoming == null) incoming = new PolyBuffer(lx);
+            looks.get(nextLook).render(deltaMs, incoming, space, false);
+            lookTransition.loop(deltaMs);
+            if (transitionProgress < .5) {
+                lookTransition.blend(polyBuffer, incoming, transitionProgress * 2, polyBuffer, space);
+            } else {
+                lookTransition.blend(incoming, polyBuffer, (1 - transitionProgress) * 2, polyBuffer, space);
+            }
+        }
+    }
+
+    static double scaledTime(double deltaMs, List<LXEffect> chain) {
+        if (chain != null) {
+            for (LXEffect effect : chain) {
+                if (effect instanceof SpeedEffect && effect.isEnabled()) {
+                    return deltaMs * ((SpeedEffect) effect).speed.getValue();
+                }
+            }
+        }
+        return deltaMs;
+    }
+
     @Override
     public void loop(double deltaMs) {
         long loopStart = System.nanoTime();
-        deltaMs *= this.speed.getValue();
-        for (LXEffect effect : effects) {
-            if (effect instanceof SpeedEffect && effect.isEnabled()) {
-                deltaMs *= ((SpeedEffect) effect).speed.getValue();
-                break;
-            }
-        }
+        deltaMs = scaledTime(deltaMs * this.speed.getValue(), effects);
 
         // Run modulators and components
         super.loop(deltaMs);
@@ -1028,22 +1194,7 @@ public class LXChannel extends LXBus implements LXComponent.Renamable, PolyBuffe
             setVectorArray(nextInputVectors, nextInputSource);
         }
 
-        // Snapshot channel-warped vectors so per-pattern warps can temporarily
-        // override and we can restore before running channel-level effects.
-        LXVector[] channelVectors = vectorArray;
-        LXWarp channelVectorSource = vectorSource;
-
-        if (!blendPatterns.isOn()) {
-            loopNoPatternBlend(deltaMs, channelVectors, channelVectorSource);
-        } else {
-            loopWithPatternBlend(deltaMs, channelVectors, channelVectorSource);
-        }
-
-        // Restore channel vectors so channel-level effects see the channel chain output,
-        // not whatever the last pattern's warps left behind.
-        if (vectorArray != channelVectors || vectorSource != channelVectorSource) {
-            setVectorArray(channelVectors, channelVectorSource);
-        }
+        renderLooks(deltaMs, colorSpace.getEnum());
 
         // Apply channel-level effects
         final double effectDeltaMs = deltaMs;
@@ -1063,7 +1214,7 @@ public class LXChannel extends LXBus implements LXComponent.Renamable, PolyBuffe
      * Warps temporarily mutate the channel's vectorArray; the caller is responsible
      * for restoring it after all patterns have run.
      */
-    private void runPatternScoped(LXPattern pat, double deltaMs, PolyBuffer.Space space,
+    void runPatternScoped(LXPattern pat, double deltaMs, PolyBuffer.Space space,
                                   LXVector[] baseVectors, LXWarp baseVectorSource) {
         if (PatternErrorGuard.isQuarantined(pat)) {
             return;
@@ -1101,17 +1252,7 @@ public class LXChannel extends LXBus implements LXComponent.Renamable, PolyBuffe
 
         // Scale deltaMs by any SpeedEffect in this pattern's per-pattern effects
         List<LXEffect> pEffects = patternEffects.get(pat);
-        double patDeltaMs = deltaMs;
-        if (pEffects != null) {
-            for (LXEffect e : pEffects) {
-                if (e instanceof SpeedEffect && e.isEnabled()) {
-                    patDeltaMs *= ((SpeedEffect) e).speed.getValue();
-                    break;
-                }
-            }
-        }
-
-        final double loopDeltaMs = patDeltaMs;
+        final double loopDeltaMs = scaledTime(deltaMs, pEffects);
         boolean patternOk = PatternErrorGuard.run(pat, "pattern " + pat.getLabel(), () -> {
             pat.setPreferredSpace(space);
             pat.loop(loopDeltaMs);
@@ -1131,92 +1272,6 @@ public class LXChannel extends LXBus implements LXComponent.Renamable, PolyBuffe
                         effect.loop(loopDeltaMs);
                     });
             }
-        }
-    }
-
-    public void loopWithPatternBlend(double deltaMs) {
-        loopWithPatternBlend(deltaMs, vectorArray, vectorSource);
-    }
-
-    public void loopWithPatternBlend(double deltaMs, LXVector[] baseVectors, LXWarp baseVectorSource) {
-        PolyBuffer.Space space = colorSpace.getEnum();
-        LXBlend blend = patternBlendMode.getObject();
-
-        polyBuffer.setZero();
-        boolean first = true;
-        for (int i = 0; i < patterns.size(); i++) {
-            LXPattern pat = patterns.get(i);
-            if (!pat.enabled.isOn()) {
-                continue;
-            }
-            runPatternScoped(pat, deltaMs, space, baseVectors, baseVectorSource);
-
-            if (first) {
-                polyBuffer.copyFrom(pat, space);
-                first = false;
-            } else {
-                blend.blend(polyBuffer, pat, 1, polyBuffer, space);
-            }
-        }
-    }
-
-    /**
-     * Implements the old one-pattern-per-channel behavior of LXChannel, called only if blendPatterns is off.
-     */
-    public void loopNoPatternBlend(double deltaMs) {
-        loopNoPatternBlend(deltaMs, vectorArray, vectorSource);
-    }
-
-    public void loopNoPatternBlend(double deltaMs, LXVector[] baseVectors, LXWarp baseVectorSource) {
-        // Check for transition completion
-        if (this.transition != null) {
-            double transitionMs = this.lx.engine.nowMillis - this.transitionMillis;
-            double transitionDone = 1000 * this.transitionTimeSecs.getValue();
-            if (transitionMs >= transitionDone) {
-                finishTransition();
-            }
-        }
-
-        // Auto-cycle if appropriate
-        if (this.transition == null) {
-            this.autoCycleProgress = (this.lx.engine.nowMillis - this.transitionMillis) / (1000 * this.autoCycleTimeSecs.getValue());
-            if (this.autoCycleProgress >= 1) {
-                this.autoCycleProgress = 1;
-                if (this.autoCycleEnabled.isOn()) {
-                    goNext();
-                }
-            }
-        }
-
-        // Run active pattern (with its per-pattern warps & effects)
-        PolyBuffer.Space space = colorSpace.getEnum();
-        LXPattern active = getActivePattern();
-        if (active != null) {
-            runPatternScoped(active, deltaMs, space, baseVectors, baseVectorSource);
-        }
-
-        // Run transition!
-        if (this.transition != null) {
-            this.autoCycleProgress = 1;
-            this.transitionProgress = (this.lx.engine.nowMillis - this.transitionMillis) / (1000 * this.transitionTimeSecs.getValue());
-            LXPattern next = getNextPattern();
-            runPatternScoped(next, deltaMs, space, baseVectors, baseVectorSource);
-            // TODO(mcslee): this is incorrect. the blend objects are shared, so the same one may be run on multiple
-            // channels. either they need to be per-channel instances, or they are not loopable with modulators etc.
-            this.transition.loop(deltaMs);
-
-            if (transitionProgress < 0.5) {
-                transition.blend(getActivePattern(), getNextPattern(),
-                        transitionProgress * 2, polyBuffer, space);
-            } else {
-                transition.blend(getNextPattern(), getActivePattern(),
-                        (1 - transitionProgress) * 2, polyBuffer, space);
-            }
-        } else if (active != null) {
-            this.transitionProgress = 0;
-            polyBuffer.copyFrom(active, space);
-        } else {
-            polyBuffer.setZero();
         }
     }
 
@@ -1240,10 +1295,10 @@ public class LXChannel extends LXBus implements LXComponent.Renamable, PolyBuffe
                 this.thread.join();
             } catch (InterruptedException e) {}
         }
-        for (LXPattern pattern : this.mutablePatterns) {
-            disposePatternScopedComponents(pattern);
-            pattern.dispose();
-        }
+        for (LXPatternLook look : looks) look.dispose();
+        mutableLooks.clear();
+        for (LXPatternBank bank : banks) bank.dispose();
+        mutableBanks.clear();
         this.mutablePatterns.clear();
         patternEffects.clear();
         patternWarps.clear();
@@ -1252,93 +1307,91 @@ public class LXChannel extends LXBus implements LXComponent.Renamable, PolyBuffe
 
     private static final String KEY_PATTERNS = "patterns";
     private static final String KEY_PATTERN_INDEX = "patternIndex";
-    private static final String KEY_PATTERN_EFFECTS = "patternEffects";
-    private static final String KEY_PATTERN_WARPS = "patternWarps";
+    private static final String KEY_BANKS = "banks";
 
     @Override
     public void save(LX lx, JsonObject obj) {
         super.save(lx, obj);
-        obj.addProperty(KEY_PATTERN_INDEX, this.activePatternIndex);
-        // Patch each pattern's JSON with its per-pattern effect/warp chains so
-        // they're saved alongside the pattern (and loaded together).
+
+        // Save pattern banks
+        JsonArray banksArr = new JsonArray();
         JsonArray patternsArr = new JsonArray();
-        for (LXPattern p : this.mutablePatterns) {
-            JsonObject pObj = new JsonObject();
-            p.save(lx, pObj);
-            List<LXEffect> es = patternEffects.get(p);
-            if (es != null && !es.isEmpty()) {
-                pObj.add(KEY_PATTERN_EFFECTS, LXSerializable.Utils.toArray(lx, es));
-            }
-            List<LXWarp> ws = patternWarps.get(p);
-            if (ws != null && !ws.isEmpty()) {
-                pObj.add(KEY_PATTERN_WARPS, LXSerializable.Utils.toArray(lx, ws));
-            }
-            patternsArr.add(pObj);
+        for (LXPatternBank bank : this.mutableBanks) {
+            JsonObject bankObj = new JsonObject();
+            bank.save(lx, bankObj);
+            banksArr.add(bankObj);
+            patternsArr.addAll(bankObj.getAsJsonArray(KEY_PATTERNS));
         }
+        obj.add(KEY_BANKS, banksArr);
+        obj.add("patternLooks", LXSerializable.Utils.toArray(lx, looks));
+        obj.addProperty("activeLook", activeLook);
+
+        // Legacy: also save flat pattern list for backward compatibility
+        obj.addProperty(KEY_PATTERN_INDEX, getActivePatternIndex());
         obj.add(KEY_PATTERNS, patternsArr);
     }
 
     @Override
     public void load(LX lx, JsonObject obj) {
-        // Remove patterns
-        for (int i = this.mutablePatterns.size() - 1; i >= 0; --i) {
-            removePattern(this.mutablePatterns.get(i));
+        finishLookTransition();
+        loadingLooks = true;
+        try {
+            loadLooks(lx, obj);
+        } finally {
+            loadingLooks = false;
         }
-
-        // Add patterns
-        JsonArray patternsArray = obj.getAsJsonArray(KEY_PATTERNS);
-        for (JsonElement patternElement : patternsArray) {
-            JsonObject patternObj = (JsonObject) patternElement;
-            LXPattern pattern = this.lx.instantiatePattern(patternObj.get(KEY_CLASS).getAsString());
-            if (pattern != null) {
-                pattern.load(lx, patternObj);
-                addPattern(pattern);
-
-                // Restore per-pattern effects
-                if (patternObj.has(KEY_PATTERN_EFFECTS)) {
-                    for (JsonElement el : patternObj.getAsJsonArray(KEY_PATTERN_EFFECTS)) {
-                        JsonObject eObj = (JsonObject) el;
-                        LXEffect e = this.lx.instantiateEffect(eObj.get("class").getAsString());
-                        if (e != null) {
-                            e.load(lx, eObj);
-                            addPatternEffect(pattern, e);
-                        }
-                    }
-                }
-                // Restore per-pattern warps
-                if (patternObj.has(KEY_PATTERN_WARPS)) {
-                    for (JsonElement el : patternObj.getAsJsonArray(KEY_PATTERN_WARPS)) {
-                        JsonObject wObj = (JsonObject) el;
-                        LXWarp w = this.lx.instantiateWarp(wObj.get("class").getAsString());
-                        if (w != null) {
-                            w.load(lx, wObj);
-                            addPatternWarp(pattern, w);
-                        }
-                    }
-                }
-            }
-        }
-
-        // Set the active index instantly, do not transition!
-        this.activePatternIndex = this.nextPatternIndex = 0;
-        if (obj.has(KEY_PATTERN_INDEX)) {
-            int patternIndex = obj.get(KEY_PATTERN_INDEX).getAsInt();
-            if (patternIndex < this.patterns.size()) {
-                this.activePatternIndex = this.nextPatternIndex = patternIndex;
-            }
-        }
-        LXPattern activePattern = getActivePattern();
-        if (activePattern != null) {
-            activePattern.onActive();
-            for (Listener listener : listeners) {
-                listener.patternDidChange(this, activePattern);
-            }
-        }
-
-        // Set the focused pattern to the active one
-        this.focusedPattern.setValue(this.activePatternIndex);
-
-        super.load(lx, obj);
+        for (LXPatternBank bank : banks) bank.reconcileActivePattern();
+        if (!looks.isEmpty()) onPatternDidChange(getActivePattern());
+        focusedLook.setValue(activeLook);
+        for (Listener listener : listeners) listener.lookChanged(this);
     }
 
+    private void loadLooks(LX lx, JsonObject obj) {
+        while (banks.size() > 1) removeBank(banks.get(banks.size() - 1));
+        banks.get(0).clearContents();
+        super.load(lx, obj);
+        JsonArray saved = obj.getAsJsonArray(KEY_BANKS);
+        if (saved != null && saved.size() > 0) {
+            // Early bank projects wrote UI-added chains only to the flat list.
+            // Its order could differ from bank order, so match by component ID.
+            Map<Integer, JsonObject> flat = new HashMap<>();
+            if (obj.has(KEY_PATTERNS)) {
+                for (JsonElement element : obj.getAsJsonArray(KEY_PATTERNS)) {
+                    JsonObject pattern = element.getAsJsonObject();
+                    if (pattern.has(KEY_ID)) flat.put(pattern.get(KEY_ID).getAsInt(), pattern);
+                }
+            }
+            for (int i = 0; i < saved.size(); ++i) {
+                if (i > 0) addBank();
+                banks.get(i).load(lx, saved.get(i).getAsJsonObject(), flat);
+            }
+        } else if (obj.has(KEY_PATTERNS)) {
+            // Legacy projects store the pattern list and playback settings on the channel.
+            banks.get(0).loadPatterns(lx, obj, Collections.emptyMap());
+        }
+        JsonArray rows = obj.getAsJsonArray("patternLooks");
+        if (rows != null) {
+            for (int i = 0; i < Math.min(rows.size(), looks.size()); i++) {
+                looks.get(i).load(lx, rows.get(i).getAsJsonObject());
+            }
+        } else {
+            for (LXPatternLook look : looks) {
+                for (LXPatternBank bank : banks) {
+                    if (look.index < bank.patterns.size()) {
+                        look.autoCycleEligible.setValue(bank.patterns.get(look.index).autoCycleEligible.isOn());
+                        break;
+                    }
+                }
+            }
+        }
+        int row = obj.has("activeLook") && rows != null && saved != null ? obj.get("activeLook").getAsInt()
+            : obj.has(KEY_PATTERN_INDEX) ? obj.get(KEY_PATTERN_INDEX).getAsInt() : 0;
+        if (rows == null && saved != null && saved.size() > 0) {
+            JsonObject first = saved.get(0).getAsJsonObject();
+            if (first.has(KEY_PATTERN_INDEX)) row = first.get(KEY_PATTERN_INDEX).getAsInt();
+        }
+        activeLook = nextLook = row >= 0 && row < looks.size() ? row : 0;
+        lookStartMillis = lx.engine.nowMillis;
+        transitionProgress = autoCycleProgress = 0;
+    }
 }

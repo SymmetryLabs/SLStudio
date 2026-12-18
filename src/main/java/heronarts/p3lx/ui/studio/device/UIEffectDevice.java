@@ -31,6 +31,7 @@ import heronarts.lx.LXChannel;
 import heronarts.lx.LXComponent;
 import heronarts.lx.LXEffect;
 import heronarts.lx.LXPattern;
+import heronarts.lx.LXPatternLook;
 import heronarts.lx.parameter.LXParameter;
 import heronarts.p3lx.ui.UI;
 import processing.event.KeyEvent;
@@ -53,13 +54,23 @@ class UIEffectDevice extends UIDevice {
         this.bus = bus;
         this.pattern = pattern;
         this.effect = effect;
-        setTitle(effect.label);
+        if (bus instanceof LXPatternLook) {
+            setTitle(bus.getLabel() + ": " + effect.getLabel());
+        } else if (effect.getBank() != null) {
+            setTitle(effect.getBank().getLabel() + ": " + effect.getLabel());
+        } else if (pattern != null) {
+            setTitle("Pattern: " + effect.getLabel());
+        } else {
+            setTitle(effect.label);
+        }
         setEnabledButton(effect.enabled);
         buildDefaultControlUI(effect);
     }
 
     private void doRemove() {
-        if (pattern != null && bus instanceof LXChannel) {
+        if (effect.getBank() != null) {
+            effect.getBank().removeBankEffect(effect);
+        } else if (pattern != null && bus instanceof LXChannel) {
             ((LXChannel) bus).removePatternEffect(pattern, effect);
         } else {
             bus.removeEffect(effect);
@@ -67,7 +78,9 @@ class UIEffectDevice extends UIDevice {
     }
 
     private void doMove(int newIndex) {
-        if (pattern != null && bus instanceof LXChannel) {
+        if (effect.getBank() != null) {
+            effect.getBank().moveBankEffect(effect, newIndex);
+        } else if (pattern != null && bus instanceof LXChannel) {
             ((LXChannel) bus).movePatternEffect(pattern, effect, newIndex);
         } else {
             bus.moveEffect(effect, newIndex);
@@ -75,6 +88,7 @@ class UIEffectDevice extends UIDevice {
     }
 
     private int chainSize() {
+        if (effect.getBank() != null) return effect.getBank().bankEffects.size();
         if (pattern != null && bus instanceof LXChannel) {
             return ((LXChannel) bus).getPatternEffects(pattern).size();
         }

@@ -65,6 +65,15 @@ public abstract class LXEffect extends LXBusComponent implements LXComponent.Ren
     private int index = -1;
 
     private LXPattern pattern = null;
+    private LXPatternBank bank;
+
+    void setBank(LXPatternBank bank) {
+        this.bank = bank;
+    }
+
+    public LXPatternBank getBank() {
+        return bank;
+    }
 
     // An alias for the 8-bit color buffer array, for compatibility with old-style
     // implementations of run(deltaMs, amount) that directly read from and write
@@ -94,6 +103,9 @@ public abstract class LXEffect extends LXBusComponent implements LXComponent.Ren
     }
 
     public String getOscAddress() {
+        if (bank != null) {
+            return bank.getOscAddress() + "/effect/" + (index + 1);
+        }
         if (this.pattern != null) {
             return this.pattern.getOscAddress() + "/effect/" + (this.index+1);
         }

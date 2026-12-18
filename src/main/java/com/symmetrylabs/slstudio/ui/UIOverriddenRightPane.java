@@ -41,6 +41,7 @@ import com.symmetrylabs.util.dmx.ui.UIDmxMappings;
 import com.symmetrylabs.shows.tree.*;
 import com.symmetrylabs.shows.tree.ui.*;
 import com.symmetrylabs.slstudio.SLStudio;
+import com.symmetrylabs.slstudio.SLStudioLX;
 import com.symmetrylabs.slstudio.sync.NetworkSyncManager;
 
 
@@ -342,6 +343,12 @@ public class UIOverriddenRightPane extends UIPane {
         backgroundLightParam.addListener(p -> {
             ui.setBackgroundColor(LXColor.gray(p.getValue() * 100));
         });
+
+        if (ui instanceof SLStudioLX.UI) {
+            new UISlider(UISlider.Direction.HORIZONTAL, PADDING, PADDING, utility.getWidth() - 2 * PADDING, 20)
+                .setParameter(((SLStudioLX.UI) ui).preview.pointSize)
+                .addToContainer(utility);
+        }
 
         new UICuePanel(lx, ui, 0, 0, this.utility.getContentWidth()).addToContainer(utility);
     }

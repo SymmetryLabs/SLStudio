@@ -35,6 +35,8 @@ import heronarts.lx.LXBus;
 import heronarts.lx.LXChannel;
 import heronarts.lx.LXEffect;
 import heronarts.lx.LXPattern;
+import heronarts.lx.LXPatternBank;
+import heronarts.lx.LXPatternLook;
 import heronarts.lx.warp.LXWarp;
 import heronarts.lx.parameter.LXParameter;
 import heronarts.lx.parameter.LXParameterListener;
@@ -68,6 +70,60 @@ public class UIDeviceBin extends UI2dScrollContext {
 
     private final LXBus bus;
     private final LXChannel channel;
+    private final Map<LXEffect, UIEffectDevice> bankDevices = new IdentityHashMap<>();
+    private final Map<LXEffect, UIEffectDevice> lookDevices = new IdentityHashMap<>();
+    private final LXBus.Listener lookListener = new LXChannel.AbstractListener() {
+        @Override public void effectAdded(LXBus look, LXEffect effect) {
+            UIEffectDevice device = new UIEffectDevice(ui, look, effect);
+            lookDevices.put(effect, device);
+            if (channel.getFocusedLook() == look) device.addToContainer(UIDeviceBin.this);
+        }
+
+        @Override public void effectRemoved(LXBus look, LXEffect effect) {
+            UIEffectDevice device = lookDevices.remove(effect);
+            if (device.getParent() != null) device.removeFromContainer();
+        }
+
+        @Override public void effectMoved(LXBus look, LXEffect effect) {
+            showLookEffects();
+        }
+    };
+
+    private void showLookEffects() {
+        for (UIEffectDevice device : lookDevices.values()) {
+            if (device.getParent() != null) device.removeFromContainer();
+        }
+        LXPatternLook look = channel.getFocusedLook();
+        if (look != null) {
+            for (LXEffect effect : look.effects) {
+                UIEffectDevice device = lookDevices.get(effect);
+                device.setTitle(look.getLabel() + ": " + effect.getLabel());
+                device.addToContainer(this);
+            }
+        }
+    }
+    private final LXPatternBank.Listener bankListener = new LXPatternBank.AbstractListener() {
+        @Override
+        public void bankEffectAdded(LXPatternBank bank, LXEffect effect) {
+            UIEffectDevice device = new UIEffectDevice(ui, channel, effect);
+            bankDevices.put(effect, device);
+            device.addToContainer(UIDeviceBin.this);
+        }
+
+        @Override
+        public void bankEffectRemoved(LXPatternBank bank, LXEffect effect) {
+            bankDevices.remove(effect).removeFromContainer();
+        }
+
+        @Override
+        public void bankEffectMoved(LXPatternBank bank, LXEffect effect) {
+            for (LXEffect e : bank.bankEffects) {
+                UIEffectDevice device = bankDevices.get(e);
+                device.removeFromContainer();
+                device.addToContainer(UIDeviceBin.this);
+            }
+        }
+    };
 
     public UIDeviceBin(final UI ui, LXBus bus, float y, float w) {
         super(ui, PADDING, y, w, HEIGHT);
@@ -83,7 +139,31 @@ public class UIDeviceBin extends UI2dScrollContext {
         if (bus instanceof LXChannel) {
             this.channel = (LXChannel) bus;
 
-            this.channel.addListener(new LXChannel.AbstractListener() {
+            LXChannel.Listener devices = new LXChannel.AbstractListener() {
+                @Override public void lookAdded(LXChannel ch, LXPatternLook look) {
+                    look.addListener(lookListener);
+                    for (LXEffect effect : look.effects) lookListener.effectAdded(look, effect);
+                    look.label.addListener(p -> {
+                        if (look == ch.getFocusedLook()) showLookEffects();
+                    });
+                }
+
+                @Override public void lookRemoved(LXChannel ch, LXPatternLook look) {
+                    look.removeListener(lookListener);
+                    for (LXEffect effect : look.effects) lookListener.effectRemoved(look, effect);
+                }
+
+                @Override
+                public void bankAdded(LXChannel channel, LXPatternBank bank) {
+                    bank.addListener(bankListener);
+                    for (LXEffect effect : bank.bankEffects) bankListener.bankEffectAdded(bank, effect);
+                }
+
+                @Override
+                public void bankRemoved(LXChannel channel, LXPatternBank bank) {
+                    bank.removeListener(bankListener);
+                }
+
                 @Override
                 public void patternAdded(LXChannel channel, LXPattern pattern) {
                     addPatternDevice(pattern);
@@ -114,6 +194,16 @@ public class UIDeviceBin extends UI2dScrollContext {
                     if (pattern == channel.getFocusedPattern()) {
                         device.addToContainer(UIDeviceBin.this);  // appended at end
                     }
+                }
+
+                @Override
+                public void patternEffectMoved(LXChannel channel, LXPattern pattern, LXEffect effect) {
+                    List<UIEffectDevice> devices = patternEffectDevices.get(pattern);
+                    devices.sort((a, b) -> Integer.compare(a.effect.getIndex(), b.effect.getIndex()));
+                    for (UIEffectDevice device : devices) {
+                        if (device.getParent() != null) device.removeFromContainer();
+                    }
+                    setFocusedPattern(channel.getFocusedPattern());
                 }
 
                 @Override
@@ -150,7 +240,8 @@ public class UIDeviceBin extends UI2dScrollContext {
                         }
                     }
                 }
-            });
+            };
+            channel.addListener(devices);
 
             this.channelDevice = new UIChannelDevice(ui, this, this.channel);
             this.channelDevice.addToContainer(this);
@@ -158,7 +249,12 @@ public class UIDeviceBin extends UI2dScrollContext {
 
             for (LXPattern pattern : this.channel.patterns) {
                 addPatternDevice(pattern);
+                for (LXEffect e : channel.getPatternEffects(pattern)) devices.patternEffectAdded(channel, pattern, e);
+                for (LXWarp warp : channel.getPatternWarps(pattern)) devices.patternWarpAdded(channel, pattern, warp);
             }
+            for (LXPatternBank bank : channel.banks) devices.bankAdded(channel, bank);
+            for (LXPatternLook look : channel.looks) devices.lookAdded(channel, look);
+            channel.focusedLook.addListener(p -> showLookEffects());
             setFocusedPattern(this.channel.getFocusedPattern());
 
             this.channel.focusedPattern.addListener(new LXParameterListener() {

@@ -57,6 +57,8 @@ import heronarts.lx.parameter.LXCompoundModulation;
 import heronarts.lx.parameter.CompoundParameter;
 import heronarts.lx.parameter.StringParameter;
 import heronarts.lx.warp.LXWarp;
+import heronarts.lx.LXPatternBank;
+import heronarts.lx.LXPatternLook;
 
 public class LXOscEngine extends LXComponent {
 
@@ -542,8 +544,60 @@ public class LXOscEngine extends LXComponent {
             oscComponent(message, look, parts, index);
         }
 
+        private <T extends LXComponent> T resolve(List<T> list, String key) {
+            if (key.matches("\\d+")) {
+                int i = Integer.parseInt(key) - 1;
+                return i >= 0 && i < list.size() ? list.get(i) : null;
+            }
+            for (T component : list) {
+                if (component.getLabel().equals(key)) return component;
+            }
+            return null;
+        }
+
+        private void oscBank(OscMessage message, LXPatternBank bank, String[] parts, int index) {
+            if (bank == null || index >= parts.length) return;
+            String route = parts[index];
+            if (route.equals(ROUTE_ACTIVE_PATTERN) || route.equals(ROUTE_NEXT_PATTERN)) {
+                bank.goIndex(message.getInt());
+            } else if (route.equals(ROUTE_PATTERN) || route.equals(ROUTE_EFFECT)) {
+                if (index + 2 >= parts.length) return;
+                String key = parts[index + 1];
+                if (route.equals(ROUTE_PATTERN)) {
+                    LXPattern pattern = key.equals(ROUTE_ACTIVE) ? bank.getActivePattern()
+                        : key.equals(ROUTE_FOCUSED) ? bank.getFocusedPattern() : resolve(bank.patterns, key);
+                    if (pattern != null) oscPattern(message, pattern, parts, index + 2);
+                } else {
+                    LXEffect effect = resolve(bank.bankEffects, key);
+                    if (effect != null) oscEffect(message, effect, parts, index + 2);
+                }
+            } else {
+                oscComponent(message, bank, parts, index);
+            }
+        }
+
         private void oscChannel(OscMessage message, LXBus channel, String[] parts, int index) {
             if (channel instanceof LXChannel) {
+                LXChannel owner = (LXChannel) channel;
+                if (parts[index].equals("activeLook")) {
+                    owner.goLook(message.getInt());
+                    return;
+                }
+                if (parts[index].equals("look") && index + 2 < parts.length) {
+                    String key = parts[index + 1];
+                    LXPatternLook look = key.equals(ROUTE_FOCUSED) ? owner.getFocusedLook()
+                        : key.equals(ROUTE_ACTIVE) && !owner.looks.isEmpty()
+                            ? owner.looks.get(owner.getActiveLookIndex()) : resolve(owner.looks, key);
+                    if (look != null) oscChannel(message, look, parts, index + 2);
+                    return;
+                }
+                if (parts[index].equals("bank") && index + 1 < parts.length) {
+                    LXChannel ch = (LXChannel) channel;
+                    String key = parts[index + 1];
+                    oscBank(message, key.equals(ROUTE_FOCUSED) ? ch.getFocusedBank() : resolve(ch.banks, key),
+                        parts, index + 2);
+                    return;
+                }
                 if (parts[index].equals(ROUTE_PATTERN)) {
                     if (parts[index+1].equals(ROUTE_ACTIVE)) {
                         oscPattern(message, ((LXChannel) channel).getActivePattern(), parts, index+2);
@@ -754,14 +808,67 @@ public class LXOscEngine extends LXComponent {
             registerComponent(lx.engine.masterChannel);
             for (LXLook look : lx.engine.getLooks()) {
                 registerComponent(look);
-                for (LXComponent comp : look.allComponents()) {
-                    registerComponent(comp);
-                }
+                for (LXChannel channel : look.channels) registerChannel(channel);
             }
             lx.engine.getFocusedLook().addListener(this);
         }
 
+        private final LXPatternBank.Listener bankListener = new LXPatternBank.AbstractListener() {
+            @Override
+            public void patternWillChange(LXPatternBank bank, LXPattern pattern, LXPattern next) {
+                sendMessage(bank.getOscAddress() + "/" + ROUTE_NEXT_PATTERN, bank.patterns.indexOf(next));
+            }
+
+            @Override
+            public void patternDidChange(LXPatternBank bank, LXPattern pattern) {
+                sendMessage(bank.getOscAddress() + "/" + ROUTE_ACTIVE_PATTERN, bank.patterns.indexOf(pattern));
+                sendMessage(bank.getOscAddress() + "/" + ROUTE_NEXT_PATTERN, -1);
+            }
+
+            @Override
+            public void bankEffectAdded(LXPatternBank bank, LXEffect effect) {
+                registerComponent(effect);
+            }
+
+            @Override
+            public void bankEffectRemoved(LXPatternBank bank, LXEffect effect) {
+                unregisterComponent(effect);
+            }
+        };
+
+        @Override
+        public void bankAdded(LXChannel channel, LXPatternBank bank) {
+            registerComponent(bank);
+            bank.addListener(bankListener);
+        }
+
+        @Override
+        public void bankRemoved(LXChannel channel, LXPatternBank bank) {
+            bank.removeListener(bankListener);
+            unregisterComponent(bank);
+        }
+
+        @Override
+        public void lookAdded(LXChannel channel, LXPatternLook look) {
+            registerComponent(look);
+            look.addListener(this);
+        }
+
+        @Override
+        public void lookRemoved(LXChannel channel, LXPatternLook look) {
+            look.removeListener(this);
+            for (LXEffect effect : look.effects) unregisterComponent(effect);
+            unregisterComponent(look);
+        }
+
+        @Override
+        public void lookChanged(LXChannel channel) {
+            sendMessage(channel.getOscAddress() + "/activeLook", channel.getActiveLookIndex());
+        }
+
         private void registerChannel(LXChannel channel) {
+            for (LXPatternLook look : channel.looks) look.addListener(this);
+            for (LXPatternBank bank : channel.banks) bank.addListener(bankListener);
             registerComponent(channel);
             for (LXComponent p : channel.allComponents()) {
                 registerComponent(p);
@@ -770,6 +877,8 @@ public class LXOscEngine extends LXComponent {
         }
 
         private void unregisterChannel(LXChannel channel) {
+            for (LXPatternLook look : channel.looks) look.removeListener(this);
+            for (LXPatternBank bank : channel.banks) bank.removeListener(bankListener);
             unregisterComponent(channel);
             for (LXComponent p : channel.allComponents()) {
                 unregisterComponent(p);
@@ -842,6 +951,7 @@ public class LXOscEngine extends LXComponent {
         }
 
         private void sendMessage(String address, int value) {
+            if (suppressEcho || !transmitActive.isOn()) return;
             oscMessage.clearArguments();
             oscMessage.setAddressPattern(address);
             oscInt.setValue(value);
