@@ -14,6 +14,7 @@ import com.symmetrylabs.shows.hhgarden.HHFlowerShow;
 import com.symmetrylabs.shows.hhgarden.HHGardenShow;
 import com.symmetrylabs.shows.googlehq.GoogleHqShow;
 import com.symmetrylabs.shows.japantree.JapanTreeShow;
+import com.symmetrylabs.shows.kantreehouse.KanTreehouseShow;
 import com.symmetrylabs.shows.kalpa.KalpaShow;
 import com.symmetrylabs.shows.magicleap.MagicLeapShow;
 import com.symmetrylabs.shows.mikey.MikeyShow;
@@ -90,6 +91,7 @@ public class ShowRegistry {
         map.put(CuddlefishShow.SHOW_NAME, CuddlefishShow::new);
         map.put(FlashShow.SHOW_NAME, FlashShow::new);
         map.put(ArtNetControllerShow.SHOW_NAME, ArtNetControllerShow::new);
+        map.put(KanTreehouseShow.SHOW_NAME, KanTreehouseShow::new);
         map.put(HHFlowerShow.SHOW_NAME, HHFlowerShow::new);
         map.put(ArloShow.SHOW_NAME, ArloShow::new);
         map.put(HHGardenShow.SHOW_NAME, HHGardenShow::new);
