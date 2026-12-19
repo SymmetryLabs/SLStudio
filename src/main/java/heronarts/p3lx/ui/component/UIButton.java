@@ -33,6 +33,7 @@ import heronarts.lx.parameter.LXParameterListener;
 import heronarts.p3lx.ui.UI;
 import heronarts.p3lx.ui.UI2dComponent;
 import heronarts.p3lx.ui.UIFocus;
+import heronarts.p3lx.ui.UIGlass;
 import heronarts.p3lx.ui.UITheme;
 import heronarts.p3lx.ui.UITriggerSource;
 import heronarts.p3lx.ui.UITriggerTarget;
@@ -85,8 +86,8 @@ public class UIButton extends UI2dComponent implements UIControlTarget, UITrigge
 
     public UIButton(float x, float y, float w, float h) {
         super(x, y, w, h);
-        setBorderRounding(4);
-        setBorderColor(UI.get().theme.getControlBorderColor());
+        setBorderRounding(8);
+        setGlass(UIGlass.Material.LENS);
         setFontColor(UI.get().theme.getControlTextColor());
         setBackgroundColor(this.inactiveColor);
         addLoopTask(deltaMs -> {
@@ -175,14 +176,14 @@ public class UIButton extends UI2dComponent implements UIControlTarget, UITrigge
 
     @Override
     protected void onDraw(UI ui, PGraphics pg) {
-        if (!this.enabled) {
+        if (!this.enabled && hasBackground()) {
             pg.fill(ui.theme.getDarkBackgroundColor());
             pg.noStroke();
-            pg.rect(1, 1, this.width-2, this.height-2, 4);
-        } else if (this.hover > 0 && hasBackground()) {
+            pg.rect(1, 1, this.width-2, this.height-2, 8);
+        } else if (this.enabled && this.hover > 0 && hasBackground()) {
             pg.noStroke();
             pg.fill(UI.WHITE, this.hover * 24);
-            pg.rect(1, 1, this.width-2, this.height-2, 4);
+            pg.rect(1, 1, this.width-2, this.height-2, 8);
         }
 
         PImage icon = this.active ? this.activeIcon : this.inactiveIcon;

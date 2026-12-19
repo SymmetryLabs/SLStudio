@@ -29,6 +29,7 @@ package heronarts.p3lx.ui.component;
 import heronarts.p3lx.ui.UI;
 import heronarts.p3lx.ui.UI2dComponent;
 import heronarts.p3lx.ui.UIFocus;
+import heronarts.p3lx.ui.UIGlass;
 import heronarts.p3lx.ui.UITheme;
 import processing.core.PConstants;
 import processing.core.PGraphics;
@@ -56,8 +57,8 @@ public abstract class UIInputBox extends UI2dComponent implements UIFocus {
 
     protected UIInputBox(float x, float y, float w, float h) {
         super(x, y, w, h);
-        setBorderRounding(4);
-        setBorderColor(UI.get().theme.getControlBorderColor());
+        setBorderRounding(6);
+        setGlass(UIGlass.Material.WELL);
         setBackgroundColor(UI.get().theme.getControlBackgroundColor());
         setTextAlignment(PConstants.CENTER);
     }
@@ -119,14 +120,12 @@ public abstract class UIInputBox extends UI2dComponent implements UIFocus {
     protected void onDraw(UI ui, PGraphics pg) {
         pg.textFont(hasFont() ? getFont() : ui.theme.getControlFont());
         if (this.editing) {
-            pg.fill(ui.theme.getDarkBackgroundColor());
-            pg.noStroke();
-            pg.rect(0, 0, this.width, this.height, 4);
+            UIGlass.paint(pg, UIGlass.Material.WELL, 0, 0, this.width, this.height, 6, ui.theme.getDarkBackgroundColor());
         } else {
             if (!this.enabled) {
                 pg.fill(ui.theme.getDarkBackgroundColor());
                 pg.noStroke();
-                pg.rect(1, 1, this.width-2, this.height-2, 4);
+                pg.rect(1, 1, this.width-2, this.height-2, 6);
             }
             if (this.hasFill) {
                 int fillWidth = (int) (getFillWidthNormalized() * (this.width-5));

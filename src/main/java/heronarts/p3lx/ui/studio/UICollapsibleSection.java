@@ -28,6 +28,7 @@ package heronarts.p3lx.ui.studio;
 
 import heronarts.p3lx.ui.UI;
 import heronarts.p3lx.ui.UI2dContainer;
+import heronarts.p3lx.ui.UIGlass;
 import heronarts.p3lx.ui.UIMouseFocus;
 import heronarts.p3lx.ui.component.UILabel;
 import processing.core.PConstants;
@@ -63,7 +64,8 @@ public class UICollapsibleSection extends UI2dContainer implements UIMouseFocus 
     public UICollapsibleSection(UI ui, float x, float y, float w, float h) {
         super(x, y, w, h);
         setBackgroundColor(ui.theme.getDeviceBackgroundColor());
-        setBorderRounding(7);
+        setBorderRounding(9);
+        setGlass(UIGlass.Material.PANEL);
 
         this.title = new UILabel(PADDING, PADDING + 1, this.width - PADDING - CHEVRON_PADDING, TITLE_LABEL_HEIGHT);
         this.title.setTextAlignment(PConstants.LEFT, PConstants.TOP).setTextOffset(0,  1);

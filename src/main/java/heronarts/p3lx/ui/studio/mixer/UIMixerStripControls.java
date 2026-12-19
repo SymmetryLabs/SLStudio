@@ -33,6 +33,8 @@ import heronarts.lx.parameter.LXParameterListener;
 import heronarts.p3lx.LXStudio;
 import heronarts.p3lx.ui.UI;
 import heronarts.p3lx.ui.UI2dContainer;
+import heronarts.p3lx.ui.UIGlass;
+import heronarts.p3lx.ui.UITheme;
 import processing.core.PGraphics;
 import processing.event.KeyEvent;
 import processing.event.MouseEvent;
@@ -60,7 +62,8 @@ public abstract class UIMixerStripControls extends UI2dContainer {
         this.lx = lx;
         this.bus = bus;
 
-        setBorderRounding(6);
+        setBorderRounding(9);
+        setGlass(UIGlass.Material.PANEL);
         setBackground();
         this.lx.engine.getFocusedLook().focusedChannel.addListener(new LXParameterListener() {
             public void onParameterChanged(LXParameter p) {
@@ -87,10 +90,18 @@ public abstract class UIMixerStripControls extends UI2dContainer {
 
     @Override
     public void onDraw(UI ui, PGraphics pg) {
-        pg.stroke(this.lx.engine.getFocusedChannel() == this.bus ? ui.theme.getFocusColor() : ui.theme.getDeviceBorderColor());
-        pg.line(5, 20, this.width-5, 20);
+        pg.pushStyle();
         pg.stroke(ui.theme.getDeviceBorderColor());
+        pg.line(5, 20, this.width-5, 20);
         pg.line(5, this.height - 64, this.width-5, this.height - 64);
+        if (this.lx.engine.getFocusedChannel() == this.bus) {
+            pg.noStroke();
+            pg.fill(UITheme.SIGNAL, 48);
+            pg.rect(this.width/3 - 2, 18, this.width/3 + 4, 4, 2);
+            pg.fill(UITheme.SIGNAL);
+            pg.rect(this.width/3, 19, this.width/3, 2, 1);
+        }
+        pg.popStyle();
     }
 
     @Override

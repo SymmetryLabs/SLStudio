@@ -3,6 +3,7 @@ package com.symmetrylabs.slstudio.ui;
 import heronarts.lx.LX;
 import heronarts.p3lx.ui.UI;
 import heronarts.p3lx.ui.UI2dContainer;
+import heronarts.p3lx.ui.UIGlass;
 import heronarts.p3lx.ui.component.UILabel;
 import heronarts.p3lx.ui.component.UIIntegerBox;
 
@@ -18,6 +19,7 @@ public class UIFramerateControl extends UI2dContainer {
         super(x, y, w, 20);
         setBackgroundColor(ui.theme.getDeviceBackgroundColor());
         setBorderRounding(6);
+        setGlass(UIGlass.Material.PANEL);
 
         final BoundedParameter fps = lx.engine.framesPerSecond;
         fpsProxy = new DiscreteParameter("fpsProxy", (int)fps.getValue(), (int)fps.range.min, (int)fps.range.max);

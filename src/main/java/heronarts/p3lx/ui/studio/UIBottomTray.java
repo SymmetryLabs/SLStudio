@@ -37,6 +37,8 @@ import heronarts.p3lx.ui.UI;
 import heronarts.p3lx.ui.UI2dComponent;
 import heronarts.p3lx.ui.UI2dContainer;
 import heronarts.p3lx.ui.UI2dContext;
+import heronarts.p3lx.ui.UIGlass;
+import heronarts.p3lx.ui.UITheme;
 import heronarts.p3lx.ui.studio.device.UIDeviceBin;
 import heronarts.p3lx.ui.studio.mixer.UIMixer;
 import heronarts.p3lx.ui.studio.mixer.UIMixerStripControls;
@@ -76,6 +78,7 @@ public class UIBottomTray extends UI2dContext {
         this.ui = ui;
         this.lx = lx;
         setBackgroundColor(ui.theme.getPaneBackgroundColor());
+        setGlass(UIGlass.Material.AURORA);
 
         this.mixer = new UIMixer(ui, lx, PADDING, PADDING, Math.max(1, getContentWidth() - 2*PADDING), UIMixer.HEIGHT);
         this.mixer.addToContainer(this);
@@ -83,7 +86,8 @@ public class UIBottomTray extends UI2dContext {
         this.rightSection = (UI2dContainer)
             new UI2dContainer(PADDING + TOGGLE_W + 2, PADDING + UIMixer.HEIGHT + PADDING, getContentWidth() - 2*PADDING - TOGGLE_W - 2, DEVICE_SECTION_HEIGHT)
             .setBackgroundColor(ui.theme.getPaneInsetColor())
-            .setBorderRounding(8)
+            .setBorderRounding(11)
+            .setGlass(UIGlass.Material.AURORA)
             .addToContainer(this);
 
         // Small arrow button to the left of the device section: toggles between
@@ -231,7 +235,7 @@ public class UIBottomTray extends UI2dContext {
 
     @Override
     public void onDraw(UI ui, PGraphics pg) {
-        pg.stroke(ui.theme.getPrimaryColor());
+        pg.stroke(UITheme.SIGNAL);
         LXBus focusedChannel = lx.engine.getFocusedChannel();
         UI2dComponent focusedStrip = null;
         if (focusedChannel == lx.engine.masterChannel) {

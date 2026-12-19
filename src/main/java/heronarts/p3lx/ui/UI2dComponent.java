@@ -26,6 +26,9 @@
 
 package heronarts.p3lx.ui;
 
+import java.awt.Graphics2D;
+import java.awt.geom.Rectangle2D;
+
 import processing.core.PConstants;
 import processing.core.PFont;
 import processing.core.PGraphics;
@@ -59,6 +62,9 @@ public abstract class UI2dComponent extends UIObject {
     private boolean hasBackground = false;
 
     private int backgroundColor = 0xFF000000;
+
+    private UIGlass.Material glass;
+    private UIGlass.Surface glassSurface;
 
     private boolean hasBorder = false;
 
@@ -313,6 +319,15 @@ public abstract class UI2dComponent extends UIObject {
         if (!this.hasBackground || (this.backgroundColor != backgroundColor)) {
             this.hasBackground = true;
             this.backgroundColor = backgroundColor;
+            redraw();
+        }
+        return this;
+    }
+
+    public UI2dComponent setGlass(UIGlass.Material material) {
+        if (this.glass != material) {
+            this.glass = material;
+            this.glassSurface = null;
             redraw();
         }
         return this;
@@ -800,25 +815,53 @@ public abstract class UI2dComponent extends UIObject {
             // If we don't have our own background, or our borders are rounded,
             // then we need to walk up the UI tree to figure out how to paint
             // in the background.
+            float ox = this.x, oy = this.y;
             UIObject component = this.parent;
             while ((component != null) && (component instanceof UI2dComponent)) {
                 UI2dComponent component2d = (UI2dComponent) component;
+                ox += component2d.scrollX;
+                oy += component2d.scrollY;
                 if (component2d.hasBackground) {
-                    pg.noStroke();
-                    pg.fill(component2d.backgroundColor);
-                    pg.rect(0, 0, this.width, this.height);
+                    if (component2d.hasGlassBackground() && pg.getNative() instanceof Graphics2D) {
+                        component2d.paintSurface(pg, -ox, -oy, new Rectangle2D.Float(0, 0, this.width, this.height));
+                    } else {
+                        pg.noStroke();
+                        pg.fill(component2d.backgroundColor);
+                        pg.rect(0, 0, this.width, this.height);
+                    }
                     break;
                 }
+                ox += component2d.x;
+                oy += component2d.y;
                 component = component.parent;
             }
         }
 
         if (this.hasBackground) {
+            paintSurface(pg, 0, 0, null);
+        }
+    }
+
+    private boolean hasGlassBackground() {
+        return this.glass != null && (this.backgroundColor >>> 24) == 0xff;
+    }
+
+    private void paintSurface(PGraphics pg, float x, float y, Rectangle2D clip) {
+        if (hasGlassBackground()) {
+            boolean cache = (this.glass == UIGlass.Material.AURORA || this.glass == UIGlass.Material.PANEL)
+                && this.width > 0 && this.height > 0 && this.width * this.height > 60000;
+            if (cache && this.glassSurface == null) {
+                this.glassSurface = new UIGlass.Surface();
+            } else if (!cache) {
+                this.glassSurface = null;
+            }
+            UIGlass.paint(pg, this.glass, x, y, this.width, this.height, this.borderRounding,
+                this.backgroundColor, this.glassSurface, clip);
+        } else {
             pg.noStroke();
             pg.fill(this.backgroundColor);
-            pg.rect(0, 0, this.width, this.height, this.borderRounding);
+            pg.rect(x, y, this.width, this.height, this.borderRounding);
         }
-
     }
 
     protected void drawBorder(UI ui, PGraphics pg) {

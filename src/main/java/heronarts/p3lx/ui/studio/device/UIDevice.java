@@ -42,6 +42,7 @@ import heronarts.p3lx.ui.UI;
 import heronarts.p3lx.ui.UI2dComponent;
 import heronarts.p3lx.ui.UI2dContainer;
 import heronarts.p3lx.ui.UIContainer;
+import heronarts.p3lx.ui.UIGlass;
 import heronarts.p3lx.ui.UIKeyFocus;
 import heronarts.p3lx.ui.UIMouseFocus;
 import heronarts.p3lx.ui.component.UIButton;
@@ -84,7 +85,8 @@ public abstract class UIDevice extends UI2dContainer implements UIMouseFocus, UI
     UIDevice(final UI ui, final LXComponent component, float contentWidth) {
         super(0, 0, contentWidth + 2*PADDING + DEVICE_BAR_WIDTH, HEIGHT);
         setBackgroundColor(ui.theme.getDeviceBackgroundColor());
-        setBorderRounding(7);
+        setBorderRounding(9);
+        setGlass(UIGlass.Material.PANEL);
         this.component = component;
 
         this.component.controlSurfaceSemaphore.addListener(new LXParameterListener() {

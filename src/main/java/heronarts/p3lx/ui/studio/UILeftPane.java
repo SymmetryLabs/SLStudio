@@ -49,7 +49,7 @@ public class UILeftPane extends UIPane {
     public static final int TOP_OFFSET = 32;
 
     public UILeftPane(UI ui, LX lx) {
-        super(ui, lx, new String[] { "BROWSER", "GLOBAL" }, 0, WIDTH, TOP_OFFSET);
+        super(ui, lx, new String[] { "Browser", "Global" }, 0, WIDTH, TOP_OFFSET);
 
         new UIImage(ui.applet.loadImage("icons/lxstudio.png"), MARGIN, 4)
         .setDescription(LXStudio.COPYRIGHT)

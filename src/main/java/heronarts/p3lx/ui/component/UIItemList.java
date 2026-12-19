@@ -35,6 +35,7 @@ import heronarts.p3lx.ui.UI2dComponent;
 import heronarts.p3lx.ui.UI2dContainer;
 import heronarts.p3lx.ui.UI2dScrollContext;
 import heronarts.p3lx.ui.UIFocus;
+import heronarts.p3lx.ui.UIGlass;
 import heronarts.p3lx.ui.UITheme;
 import processing.core.PConstants;
 import processing.core.PGraphics;
@@ -400,21 +401,36 @@ public interface UIItemList {
                 pg.rect(getWidth() - PADDING-SCROLL_BAR_WIDTH, barY, SCROLL_BAR_WIDTH, barHeight, 4);
             }
 
+            float viewportTop = -getScrollY();
+            float viewportBottom = viewportTop + getHeight();
             for (Item item : this.items) {
+                if (yp >= viewportBottom) {
+                    break;
+                }
+                if (yp + ROW_HEIGHT <= viewportTop) {
+                    yp += ROW_SPACING;
+                    ++i;
+                    continue;
+                }
                 boolean focused = this.focusIndex == i;
                 boolean renameItem = this.renaming && focused;
+                boolean active = item.isActive();
 
                 int backgroundColor, textColor;
-                if (item.isActive()) {
+                if (active) {
                     backgroundColor = item.getActiveColor(ui);
                     textColor = UI.WHITE;
                 } else {
                     backgroundColor = focused ? ui.theme.getSelectionColor() : ui.theme.getDarkBackgroundColor();
                     textColor = focused ? UI.WHITE : ui.theme.getControlTextColor();
                 }
-                pg.noStroke();
-                pg.fill(backgroundColor);
-                pg.rect(PADDING, yp, rowWidth-2*PADDING, ROW_HEIGHT, 4);
+                if (focused || active) {
+                    UIGlass.paint(pg, UIGlass.Material.LENS, PADDING, yp, rowWidth-2*PADDING, ROW_HEIGHT, 7, backgroundColor);
+                } else {
+                    pg.noStroke();
+                    pg.fill(backgroundColor);
+                    pg.rect(PADDING, yp, rowWidth-2*PADDING, ROW_HEIGHT, 4);
+                }
 
                 int textX = 6;
                 if (this.showCheckboxes) {

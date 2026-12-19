@@ -33,6 +33,7 @@ import heronarts.lx.parameter.DiscreteParameter;
 import heronarts.lx.parameter.LXCompoundModulation;
 import heronarts.p3lx.ui.UI;
 import heronarts.p3lx.ui.UIFocus;
+import heronarts.p3lx.ui.UIGlass;
 import heronarts.p3lx.ui.UITheme;
 import processing.core.PGraphics;
 import processing.event.MouseEvent;
@@ -46,7 +47,6 @@ public class UISlider extends UICompoundParameterControl implements UIFocus {
     private final Direction direction;
 
     private static final int HANDLE_SIZE = 6;
-    private static final int HANDLE_ROUNDING = 2;
     private static final int PADDING = 2;
     private static final int GROOVE = 4;
 
@@ -214,6 +214,10 @@ public class UISlider extends UICompoundParameterControl implements UIFocus {
             float topY = this.handleHeight / 2 - GROOVE/2;
 
             // Groove value fill
+            if (isEnabled() && baseFillWidth != 0) {
+                pg.fill(baseColor, 32);
+                pg.rect(Math.min(baseFillX, baseFillX + baseFillWidth), topY-1, Math.abs(baseFillWidth), GROOVE+2, 2);
+            }
             pg.fill(baseColor);
             pg.rect(baseFillX, topY, baseFillWidth, GROOVE);
             if (modulated) {
@@ -254,6 +258,11 @@ public class UISlider extends UICompoundParameterControl implements UIFocus {
                 break;
             }
 
+            if (isEnabled() && baseFillSize != 0) {
+                pg.fill(baseColor, 32);
+                pg.rect(this.width/2 - GROOVE/2 - 1, Math.min(baseFillY, baseFillY + baseFillSize),
+                    GROOVE+2, Math.abs(baseFillSize), 2);
+            }
             pg.fill(baseColor);
             pg.rect(this.width / 2 - GROOVE/2, baseFillY, GROOVE, baseFillSize);
             if (modulated) {
@@ -269,9 +278,11 @@ public class UISlider extends UICompoundParameterControl implements UIFocus {
     }
 
     private void drawHandle(UI ui, PGraphics pg, float x, float y, float w, float h) {
-        pg.fill(isEnabled() ? UITheme.THUMB : ui.theme.getControlDisabledColor());
-        pg.stroke(ui.theme.getDarkBackgroundColor());
-        pg.rect(x, y, w, h, HANDLE_ROUNDING);
+        pg.noStroke();
+        pg.fill(ui.theme.getDarkBackgroundColor(), 120);
+        pg.rect(x+.5f, y+1, w, h, 3);
+        UIGlass.paint(pg, UIGlass.Material.LENS, x, y, w, h, 3,
+            isEnabled() ? UITheme.THUMB : ui.theme.getControlDisabledColor());
         pg.stroke(ui.theme.getControlBorderColor());
         if (this.direction == Direction.HORIZONTAL && h >= 8) {
             pg.line(x + w/2, y + h/4, x + w/2, y + 3*h/4);

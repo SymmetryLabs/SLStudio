@@ -31,7 +31,7 @@ import heronarts.p3lx.ui.UI;
 import heronarts.p3lx.ui.UI2dContainer;
 import heronarts.p3lx.ui.UI2dContext;
 import heronarts.p3lx.ui.UI2dScrollContext;
-import heronarts.p3lx.ui.UITheme;
+import heronarts.p3lx.ui.UIGlass;
 import processing.core.PConstants;
 import processing.core.PGraphics;
 import processing.event.MouseEvent;
@@ -63,11 +63,13 @@ public abstract class UIPane extends UI2dContext {
         this.sectionNames = sectionNames;
         this.topOffset = topOffset;
         setBackgroundColor(ui.theme.getPaneBackgroundColor());
+        setGlass(UIGlass.Material.AURORA);
 
         this.pillWidth = (w - (1+sectionNames.length)*UIPane.MARGIN) / sectionNames.length;
 
         this.inset = new UI2dContainer(MARGIN, this.topOffset + INSET_Y, width-2*MARGIN, height - (this.topOffset + INSET_Y));
-        this.inset.setBorderRounding(8).setBackgroundColor(ui.theme.getPaneInsetColor()).addToContainer(this);
+        this.inset.setBorderRounding(11).setBackgroundColor(ui.theme.getPaneInsetColor())
+            .setGlass(UIGlass.Material.PANEL).addToContainer(this);
 
         this.sections = new UI2dScrollContext[sectionNames.length];
         for (int i = 0; i < sectionNames.length; ++i) {
@@ -76,6 +78,7 @@ public abstract class UIPane extends UI2dContext {
                 .setLayout(UI2dContainer.Layout.VERTICAL)
                 .setChildMargin(CHILD_MARGIN)
                 .setBackgroundColor(ui.theme.getPaneInsetColor())
+                .setGlass(UIGlass.Material.AURORA)
                 .addToContainer(this.inset);
             this.sections[i].setVisible(i == 0);
         }
@@ -101,14 +104,11 @@ public abstract class UIPane extends UI2dContext {
 
     @Override
     public void onDraw(UI ui, PGraphics pg) {
-        pg.noStroke();
-        pg.fill(ui.theme.getPaneInsetColor());
-        pg.rect(MARGIN-2, this.topOffset-2, this.width-2*MARGIN+4, PILL_HEIGHT+4, 7);
+        UIGlass.paint(pg, UIGlass.Material.WELL, MARGIN-2, this.topOffset-2, this.width-2*MARGIN+4,
+            PILL_HEIGHT+4, 10, ui.theme.getDarkBackgroundColor());
         float pillX = MARGIN + this.tabPosition * (MARGIN + this.pillWidth);
-        pg.fill(ui.theme.getSelectionColor());
-        pg.rect(pillX, this.topOffset, this.pillWidth, PILL_HEIGHT, 5);
-        pg.fill(UITheme.SIGNAL);
-        pg.rect(pillX + this.pillWidth / 3f, this.topOffset + PILL_HEIGHT - 2, this.pillWidth / 3f, 1);
+        UIGlass.paint(pg, UIGlass.Material.LENS, pillX, this.topOffset, this.pillWidth, PILL_HEIGHT,
+            8, ui.theme.getSelectionColor());
         pg.textFont(ui.theme.getLabelFont());
         pg.textAlign(PConstants.CENTER, PConstants.CENTER);
         for (int i = 0; i < this.sectionNames.length; ++i) {

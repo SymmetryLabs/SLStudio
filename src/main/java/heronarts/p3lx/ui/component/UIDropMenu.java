@@ -34,6 +34,7 @@ import heronarts.p3lx.ui.UI;
 import heronarts.p3lx.ui.UI2dComponent;
 import heronarts.p3lx.ui.UIControlTarget;
 import heronarts.p3lx.ui.UIFocus;
+import heronarts.p3lx.ui.UIGlass;
 import processing.core.PConstants;
 import processing.core.PGraphics;
 import processing.event.KeyEvent;
@@ -138,9 +139,7 @@ public class UIDropMenu extends UI2dComponent implements UIFocus, UIControlTarge
         } else {
             text = Integer.toString(this.parameter.getValuei());
         }
-        pg.stroke(ui.theme.getControlBorderColor());
-        pg.fill(ui.theme.getControlBackgroundColor());
-        pg.rect(0, 0, this.width-1, this.height-1, 4);
+        UIGlass.paint(pg, UIGlass.Material.WELL, 0, 0, this.width-1, this.height-1, 6, ui.theme.getControlBackgroundColor());
 
         float textY;
         float lineY;
@@ -159,6 +158,7 @@ public class UIDropMenu extends UI2dComponent implements UIFocus, UIControlTarge
         }
 
         if (this.expanded) {
+            pg.stroke(ui.theme.getControlBorderColor());
             pg.line(1, lineY, this.width-2, lineY);
             pg.noStroke();
             pg.fill(ui.theme.getPrimaryColor());
@@ -169,8 +169,13 @@ public class UIDropMenu extends UI2dComponent implements UIFocus, UIControlTarge
         pg.fill(ui.theme.getControlTextColor());
         pg.textAlign(PConstants.LEFT, PConstants.TOP);
         pg.text(clipTextToWidth(pg, text, this.width - 12), 4, textY + 4);
-        pg.textAlign(PConstants.RIGHT, PConstants.TOP);
-        pg.text("▼", this.width-4, textY + 4);
+        float cx = this.width - 7, cy = textY + this.closedHeight/2;
+        pg.stroke(ui.theme.getControlTextColor());
+        pg.strokeWeight(1.25f);
+        pg.line(cx-2.5f, cy-1, cx, cy+1.5f);
+        pg.line(cx, cy+1.5f, cx+2.5f, cy-1);
+        pg.strokeWeight(1);
+        pg.noStroke();
 
         if (this.expanded) {
             int range = this.parameter.getRange();

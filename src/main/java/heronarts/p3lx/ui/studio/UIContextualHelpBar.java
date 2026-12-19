@@ -31,6 +31,7 @@ import heronarts.lx.parameter.LXParameterListener;
 import heronarts.p3lx.LXStudio;
 import heronarts.p3lx.ui.UI;
 import heronarts.p3lx.ui.UI2dContext;
+import heronarts.p3lx.ui.UIGlass;
 import heronarts.p3lx.ui.component.UILabel;
 import processing.core.PConstants;
 
@@ -48,9 +49,10 @@ public class UIContextualHelpBar extends UI2dContext {
         .setLabel(LXStudio.COPYRIGHT)
         .setPadding(5, 0, 0, PADDING)
         .setTextAlignment(PConstants.LEFT, PConstants.TOP)
-        .setFontColor(0xffa0a0a0)
+        .setFontColor(ui.theme.getControlDisabledColor())
         .setBackgroundColor(ui.theme.getPaneInsetColor())
         .setBorderRounding(4)
+        .setGlass(UIGlass.Material.PANEL)
         .addToContainer(this);
 
         ui.contextualHelpText.addListener(new LXParameterListener() {

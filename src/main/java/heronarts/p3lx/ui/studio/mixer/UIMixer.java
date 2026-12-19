@@ -37,6 +37,7 @@ import heronarts.p3lx.ui.UI;
 import heronarts.p3lx.ui.UI2dComponent;
 import heronarts.p3lx.ui.UI2dContainer;
 import heronarts.p3lx.ui.UI2dScrollContext;
+import heronarts.p3lx.ui.UIGlass;
 import heronarts.p3lx.ui.UITheme;
 import heronarts.p3lx.ui.component.UIButton;
 import processing.core.PConstants;
@@ -123,7 +124,8 @@ public class UIMixer extends UI2dScrollContext {
         this.lx = lx;
 
         setBackgroundColor(ui.theme.getPaneInsetColor());
-        setBorderRounding(8);
+        setBorderRounding(11);
+        setGlass(UIGlass.Material.PANEL);
         setLayout(UI2dContainer.Layout.HORIZONTAL);
         setChildMargin(CHILD_MARGIN);
         setPadding(0, PADDING, 0, PADDING);

@@ -28,6 +28,7 @@ import heronarts.lx.parameter.LXParameterListener;
 import heronarts.p3lx.ui.UI;
 import heronarts.p3lx.ui.UI2dComponent;
 import heronarts.p3lx.ui.UI2dContainer;
+import heronarts.p3lx.ui.UIGlass;
 import heronarts.p3lx.ui.UITimerTask;
 import heronarts.p3lx.ui.UITriggerSource;
 import heronarts.p3lx.ui.component.UIButton;
@@ -44,6 +45,7 @@ public class UITempo extends UI2dContainer {
         super(x, y, w, h);
         setBackgroundColor(ui.theme.getDeviceBackgroundColor());
         setBorderRounding(4);
+        setGlass(UIGlass.Material.PANEL);
 
         new UIButton(PADDING, PADDING, 36, 18)
         .setParameter(lx.tempo.tap)

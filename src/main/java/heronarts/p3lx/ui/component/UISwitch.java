@@ -30,6 +30,8 @@ import heronarts.lx.parameter.BooleanParameter;
 import heronarts.lx.parameter.LXListenableNormalizedParameter;
 import heronarts.p3lx.ui.UI;
 import heronarts.p3lx.ui.UIFocus;
+import heronarts.p3lx.ui.UIGlass;
+import heronarts.p3lx.ui.UITheme;
 import heronarts.p3lx.ui.UITriggerSource;
 import heronarts.p3lx.ui.UITriggerTarget;
 import processing.core.PGraphics;
@@ -79,14 +81,12 @@ public class UISwitch extends UIParameterControl implements UIFocus, UITriggerTa
 
     @Override
     protected void onDraw(UI ui, PGraphics pg) {
-        pg.stroke(ui.theme.getControlBorderColor());
-        if (isEnabled() && (this.parameter != null)) {
-            pg.fill((this.parameter.getValue() > 0) ? ui.theme.getPrimaryColor() :
-                ui.theme.getControlBackgroundColor());
-        } else {
-            pg.fill(ui.theme.getControlDisabledColor());
-        }
-        pg.rect(SWITCH_MARGIN, 0, SWITCH_SIZE, SWITCH_SIZE);
+        boolean available = isEnabled() && this.parameter != null;
+        boolean on = this.parameter != null && this.parameter.getValue() > 0;
+        UIGlass.paint(pg, UIGlass.Material.WELL, SWITCH_MARGIN, 5, SWITCH_SIZE, 18, 9,
+            available && on ? ui.theme.getSecondaryColor() : ui.theme.getControlBackgroundColor());
+        UIGlass.paint(pg, UIGlass.Material.LENS, SWITCH_MARGIN + (on ? 12 : 2), 7, 14, 14, 7,
+            available ? UITheme.THUMB : ui.theme.getControlDisabledColor());
 
         super.onDraw(ui, pg);
     }

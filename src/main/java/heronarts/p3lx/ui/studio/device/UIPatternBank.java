@@ -25,6 +25,7 @@ import heronarts.lx.parameter.LXParameter;
 import heronarts.lx.parameter.LXParameterListener;
 import heronarts.p3lx.ui.UI;
 import heronarts.p3lx.ui.UI2dContainer;
+import heronarts.p3lx.ui.UIGlass;
 import heronarts.p3lx.ui.component.UIDropMenu;
 import heronarts.p3lx.ui.component.UIItemList;
 import heronarts.p3lx.ui.component.UILabel;
@@ -64,6 +65,7 @@ public class UIPatternBank extends UI2dContainer {
         this.headerLabel = new UILabel(0, 0, BANK_WIDTH, HEADER_HEIGHT);
         this.headerLabel.setLabel(bank.getLabel());
         this.headerLabel.setTextAlignment(PConstants.CENTER, PConstants.CENTER);
+        this.headerLabel.setGlass(UIGlass.Material.LENS).setBorderRounding(7);
         this.headerLabel.addToContainer(this);
 
         updateSelectedStyle();
@@ -128,15 +130,15 @@ public class UIPatternBank extends UI2dContainer {
     }
 
     @Override
-    protected void endDraw(UI ui, PGraphics pg) {
-        super.endDraw(ui, pg);
-        // Draw selection border if selected (after children are drawn)
+    protected void drawBorder(UI ui, PGraphics pg) {
+        super.drawBorder(ui, pg);
         if (this.selected) {
+            pg.pushStyle();
             pg.noFill();
-            pg.stroke(ui.theme.getPrimaryColor());
-            pg.strokeWeight(3);
-            pg.rect(1, 1, this.width - 3, this.height - 3);
             pg.strokeWeight(1);
+            pg.stroke(ui.theme.getFocusColor());
+            pg.rect(1, 1, this.width - 3, this.height - 3, 6);
+            pg.popStyle();
         }
     }
 

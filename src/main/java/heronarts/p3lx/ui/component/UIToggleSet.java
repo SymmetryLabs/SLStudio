@@ -34,6 +34,7 @@ import heronarts.p3lx.ui.UI;
 import heronarts.p3lx.ui.UI2dComponent;
 import heronarts.p3lx.ui.UIControlTarget;
 import heronarts.p3lx.ui.UIFocus;
+import heronarts.p3lx.ui.UIGlass;
 import processing.core.PConstants;
 import processing.core.PGraphics;
 import processing.event.KeyEvent;
@@ -182,9 +183,8 @@ public class UIToggleSet extends UI2dComponent implements UIFocus, UIControlTarg
 
     @Override
     public void onDraw(UI ui, PGraphics pg) {
-        pg.stroke(ui.theme.getControlBorderColor());
-        pg.fill(ui.theme.getControlBackgroundColor());
-        pg.rect(0, 0, this.width-1, this.height-1, 5);
+        UIGlass.paint(pg, UIGlass.Material.WELL, 0, 0, this.width-1, this.height-1, this.height/2,
+            ui.theme.getControlBackgroundColor());
 
         pg.noStroke();
         pg.textAlign(PConstants.CENTER, PConstants.CENTER);
@@ -194,8 +194,8 @@ public class UIToggleSet extends UI2dComponent implements UIFocus, UIControlTarg
         for (int i = 0; i < this.options.length; ++i) {
             boolean isActive = (i == this.value);
             if (isActive) {
-                pg.fill(ui.theme.getPrimaryColor());
-                pg.rect(leftBoundary + 1, 1, this.boundaries[i] - leftBoundary - 2, this.height - 2, 4);
+                UIGlass.paint(pg, UIGlass.Material.LENS, leftBoundary+1, 1, this.boundaries[i]-leftBoundary-2,
+                    this.height-2, (this.height-2)/2, ui.theme.getPrimaryColor());
             }
             pg.fill(isActive ? UI.WHITE : ui.theme.getControlTextColor());
             pg.text(this.options[i], (leftBoundary + this.boundaries[i]) / 2.f, this.height/2);

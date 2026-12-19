@@ -80,7 +80,7 @@ public class UIOverriddenRightPane extends UIPane {
     private static final int SB_BAR_PADB = 4;   // extra bottom pad
 
     public UIOverriddenRightPane(UI ui, final LX lx) {
-        super(ui, lx, new String[]{"MODULATE", "EXTERN I/O", "MODEL", "GROUPS", "UTILITY"}, ui.getWidth() - WIDTH, WIDTH);
+        super(ui, lx, new String[]{"Modulate", "Extern I/O", "Model", "Groups", "Utility"}, ui.getWidth() - WIDTH, WIDTH);
         this.ui = ui;
         this.lx = lx;
         this.modulation = this.sections[0];

@@ -35,7 +35,7 @@ import processing.core.PImage;
 
 public class UITheme {
 
-    public static final int SIGNAL = 0xff54baff, THUMB = 0xffe6effa, RAISED = 0xff353e4c;
+    public static final int SIGNAL = 0xff59e1ff, THUMB = 0xfff1fbff, RAISED = 0xff35465b;
 
     private PFont labelFont;
     private int labelColor = 0xfff2f5fa;
@@ -45,30 +45,30 @@ public class UITheme {
     private PFont windowTitleFont;
     private int windowTitleColor = 0xfff2f5fa;
 
-    private int deviceBackgroundColor = 0xff262b34;
-    private int deviceFocusedBackgroundColor = 0xff233e59;
-    private int deviceBorderColor = 0xff414957;
+    private int deviceBackgroundColor = 0xff223247;
+    private int deviceFocusedBackgroundColor = 0xff164664;
+    private int deviceBorderColor = 0xff41546a;
 
-    private int paneBackgroundColor = 0xff101319;
-    private int paneInsetColor = 0xff191e26;
+    private int paneBackgroundColor = 0xff091121;
+    private int paneInsetColor = 0xff142238;
 
-    private int focusColor = 0xff76c5ff;
-    private int primaryColor = 0xff146acb;
-    private int secondaryColor = 0xff087968;
+    private int focusColor = 0xff87eaff;
+    private int primaryColor = 0xff0867c7;
+    private int secondaryColor = 0xff007668;
     private int attentionColor = 0xffbf3456;
     private int surfaceColor = 0xff5fe0cb;
     private int recordingColor = 0xffcc3052;
     private int cursorColor = 0xff50627a;
-    private int selectionColor = 0xff354961;
+    private int selectionColor = 0xff255377;
 
-    private int darkBackgroundColor = 0xff12161e;
+    private int darkBackgroundColor = 0xff0b1727;
 
     private PFont controlFont;
     private final PFont channelFont;
-    private int controlBackgroundColor = 0xff1a202a;
-    private int controlBorderColor = 0xff424c5c;
+    private int controlBackgroundColor = 0xff142236;
+    private int controlBorderColor = 0xff425870;
     private int controlTextColor = 0xfff2f5fa;
-    private int controlDisabledColor = 0xff949fb0;
+    private int controlDisabledColor = 0xffa8b9cd;
 
     private int midiMappingColor = 0x33ff0000;
     private int modulationSourceMappingColor = 0x3300ff00;

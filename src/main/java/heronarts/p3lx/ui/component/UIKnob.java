@@ -35,6 +35,7 @@ import heronarts.lx.parameter.LXParameter;
 import heronarts.lx.parameter.LXCompoundModulation;
 import heronarts.p3lx.ui.UI;
 import heronarts.p3lx.ui.UIFocus;
+import heronarts.p3lx.ui.UIGlass;
 import heronarts.p3lx.ui.UITheme;
 import processing.core.PConstants;
 import processing.core.PGraphics;
@@ -178,17 +179,22 @@ public class UIKnob extends UICompoundParameterControl implements UIFocus {
         }
 
         float face = Math.max(3, arcSize - 6);
+        UIGlass.paint(pg, UIGlass.Material.LENS, ARC_CENTER_X-face/2, ARC_CENTER_Y-face/2, face, face, face/2,
+            isEnabled() ? UITheme.RAISED : ui.theme.getControlBackgroundColor());
+        float dx = (float) Math.cos(baseEnd);
+        float dy = (float) Math.sin(baseEnd);
         pg.noStroke();
-        pg.fill(ui.theme.getControlBackgroundColor());
-        pg.ellipse(ARC_CENTER_X, ARC_CENTER_Y, face, face);
         if (face >= 8) {
-            float dx = (float) Math.cos(baseEnd);
-            float dy = (float) Math.sin(baseEnd);
             pg.stroke(isEnabled() ? UITheme.THUMB : ui.theme.getControlDisabledColor());
             pg.strokeWeight(1.5f);
             pg.line(ARC_CENTER_X + dx*2, ARC_CENTER_Y + dy*2, ARC_CENTER_X + dx*(face/2-1), ARC_CENTER_Y + dy*(face/2-1));
             pg.strokeWeight(1);
             pg.noStroke();
+        }
+        if (isEnabled() && arcSize >= 14) {
+            float radius = arcSize/2 - 1.5f;
+            pg.fill(UITheme.THUMB);
+            pg.ellipse(ARC_CENTER_X + dx*radius, ARC_CENTER_Y + dy*radius, 3, 3);
         }
 
         super.onDraw(ui,  pg);
