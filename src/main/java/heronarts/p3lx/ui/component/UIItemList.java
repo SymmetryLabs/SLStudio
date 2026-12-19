@@ -35,6 +35,7 @@ import heronarts.p3lx.ui.UI2dComponent;
 import heronarts.p3lx.ui.UI2dContainer;
 import heronarts.p3lx.ui.UI2dScrollContext;
 import heronarts.p3lx.ui.UIFocus;
+import heronarts.p3lx.ui.UITheme;
 import processing.core.PConstants;
 import processing.core.PGraphics;
 import processing.event.KeyEvent;
@@ -391,7 +392,7 @@ public interface UIItemList {
 
             if (getScrollHeight() > getHeight()) {
                 pg.noStroke();
-                pg.fill(0xff333333);
+                pg.fill(ui.theme.getControlDisabledColor());
                 float percentCovered = getHeight() / getScrollHeight();
                 float barHeight = percentCovered * getHeight() - 2*PADDING;
                 float startPosition = -getScrollY() / getScrollHeight();
@@ -400,15 +401,16 @@ public interface UIItemList {
             }
 
             for (Item item : this.items) {
-                boolean renameItem = this.renaming && (this.focusIndex == i);
+                boolean focused = this.focusIndex == i;
+                boolean renameItem = this.renaming && focused;
 
                 int backgroundColor, textColor;
                 if (item.isActive()) {
                     backgroundColor = item.getActiveColor(ui);
                     textColor = UI.WHITE;
                 } else {
-                    backgroundColor = (i == this.focusIndex) ? 0xff333333 : ui.theme.getControlBackgroundColor();
-                    textColor = (i == this.focusIndex) ? UI.WHITE : ui.theme.getControlTextColor();
+                    backgroundColor = focused ? ui.theme.getSelectionColor() : ui.theme.getDarkBackgroundColor();
+                    textColor = focused ? UI.WHITE : ui.theme.getControlTextColor();
                 }
                 pg.noStroke();
                 pg.fill(backgroundColor);
@@ -435,6 +437,11 @@ public interface UIItemList {
                 } else {
                     pg.fill(textColor);
                     pg.text(UI2dComponent.clipTextToWidth(pg, item.getLabel(), rowWidth - textX - 2), textX, yp + 4);
+                }
+                if (focused) {
+                    pg.noStroke();
+                    pg.fill(UITheme.SIGNAL);
+                    pg.rect(PADDING+1, yp+3, 2, ROW_HEIGHT-6, 1);
                 }
                 yp += ROW_SPACING;
                 ++i;

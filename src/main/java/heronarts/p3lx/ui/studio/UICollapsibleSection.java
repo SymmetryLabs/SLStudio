@@ -63,7 +63,7 @@ public class UICollapsibleSection extends UI2dContainer implements UIMouseFocus 
     public UICollapsibleSection(UI ui, float x, float y, float w, float h) {
         super(x, y, w, h);
         setBackgroundColor(ui.theme.getDeviceBackgroundColor());
-        setBorderRounding(4);
+        setBorderRounding(7);
 
         this.title = new UILabel(PADDING, PADDING + 1, this.width - PADDING - CHEVRON_PADDING, TITLE_LABEL_HEIGHT);
         this.title.setTextAlignment(PConstants.LEFT, PConstants.TOP).setTextOffset(0,  1);
@@ -105,20 +105,18 @@ public class UICollapsibleSection extends UI2dContainer implements UIMouseFocus 
 
     @Override
     public void onDraw(UI ui, PGraphics pg) {
-        pg.noStroke();
-        pg.fill(0xff333333);
-        pg.rect(width-16, PADDING, 12, 12, 4);
-        pg.fill(ui.theme.getControlTextColor());
+        pg.stroke(ui.theme.getControlTextColor());
+        pg.strokeWeight(1.5f);
+        float x = this.width - 10;
         if (this.expanded) {
-            pg.beginShape();
-            pg.vertex(this.width-7, 9);
-            pg.vertex(this.width-13, 9);
-            pg.vertex(this.width-10, 13);
-            pg.endShape(PConstants.CLOSE);
+            pg.line(x-3, 9, x, 12);
+            pg.line(x, 12, x+3, 9);
         } else {
-            pg.ellipseMode(PConstants.CENTER);
-            pg.ellipse(width-10, 10, 4, 4);
+            pg.line(x-1, 7, x+2, 10);
+            pg.line(x+2, 10, x-1, 13);
         }
+        pg.strokeWeight(1);
+        pg.noStroke();
     }
 
     /**

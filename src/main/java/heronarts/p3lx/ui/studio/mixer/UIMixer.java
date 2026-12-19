@@ -37,6 +37,7 @@ import heronarts.p3lx.ui.UI;
 import heronarts.p3lx.ui.UI2dComponent;
 import heronarts.p3lx.ui.UI2dContainer;
 import heronarts.p3lx.ui.UI2dScrollContext;
+import heronarts.p3lx.ui.UITheme;
 import heronarts.p3lx.ui.component.UIButton;
 import processing.core.PConstants;
 
@@ -122,7 +123,7 @@ public class UIMixer extends UI2dScrollContext {
         this.lx = lx;
 
         setBackgroundColor(ui.theme.getPaneInsetColor());
-        setBorderRounding(4);
+        setBorderRounding(8);
         setLayout(UI2dContainer.Layout.HORIZONTAL);
         setChildMargin(CHILD_MARGIN);
         setPadding(0, PADDING, 0, PADDING);
@@ -147,7 +148,7 @@ public class UIMixer extends UI2dScrollContext {
         this.addChannelButton
         .setLabel("+")
         .setMomentary(true)
-        .setInactiveColor(0xff393939) // TODO(mcslee): control disabled color?
+        .setInactiveColor(UITheme.RAISED)
         .setBorder(false)
         .setTextAlignment(PConstants.CENTER, PConstants.CENTER)
         .setDescription("New Channel: add another channel")

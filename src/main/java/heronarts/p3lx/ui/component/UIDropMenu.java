@@ -140,7 +140,7 @@ public class UIDropMenu extends UI2dComponent implements UIFocus, UIControlTarge
         }
         pg.stroke(ui.theme.getControlBorderColor());
         pg.fill(ui.theme.getControlBackgroundColor());
-        pg.rect(0, 0, this.width-1, this.height-1);
+        pg.rect(0, 0, this.width-1, this.height-1, 4);
 
         float textY;
         float lineY;
@@ -162,7 +162,7 @@ public class UIDropMenu extends UI2dComponent implements UIFocus, UIControlTarge
             pg.line(1, lineY, this.width-2, lineY);
             pg.noStroke();
             pg.fill(ui.theme.getPrimaryColor());
-            pg.rect(1, highlightY, this.width-2, this.closedHeight);
+            pg.rect(1, highlightY, this.width-2, this.closedHeight, 3);
         }
 
         pg.textFont(hasFont() ? getFont() : ui.theme.getControlFont());

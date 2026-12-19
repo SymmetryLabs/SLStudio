@@ -24,6 +24,7 @@ import heronarts.p3lx.ui.UI2dComponent;
 import heronarts.p3lx.ui.UI2dContainer;
 import heronarts.p3lx.ui.UI2dScrollContext;
 import heronarts.p3lx.ui.UIObject;
+import heronarts.p3lx.ui.UITheme;
 import heronarts.p3lx.ui.component.UIButton;
 import heronarts.p3lx.ui.component.UIIntegerBox;
 import heronarts.p3lx.ui.component.UILabel;
@@ -293,8 +294,8 @@ public class UIOverriddenRightPane extends UIPane {
             }
             .setParameter(networkSyncManager.syncEnabled)
             .setLabel("Network Sync")
-            .setActiveColor(0xff557755)
-            .setInactiveColor(0xff555555)
+            .setActiveColor(ui.theme.getSecondaryColor())
+            .setInactiveColor(UITheme.RAISED)
             .setDescription("Enable network synchronization of patterns across multiple SLStudio instances")
             .addToContainer(syncRow);
 
@@ -319,8 +320,8 @@ public class UIOverriddenRightPane extends UIPane {
                 }
                 .setParameter(networkSyncManager.syncChannelEnabled[slotIndex])
                 .setLabel("Ch")
-                .setActiveColor(0xff557755)
-                .setInactiveColor(0xff555555)
+                .setActiveColor(ui.theme.getSecondaryColor())
+                .setInactiveColor(UITheme.RAISED)
                 .setDescription("Enable synchronization for channel slot " + (slotIndex + 1))
                 .addToContainer(slot);
 
@@ -376,7 +377,7 @@ public class UIOverriddenRightPane extends UIPane {
         UI2dContainer bar = (UI2dContainer) new UI2dContainer(0, 0, this.modulation.getContentWidth(), 22) {
             @Override
             public void onDraw(UI ui, PGraphics pg) {
-                pg.stroke(0xff333333);
+                pg.stroke(ui.theme.getDeviceBorderColor());
                 pg.line(0, this.height - 1, UIOverriddenRightPane.this.width - 1, this.height - 1);
             }
         }

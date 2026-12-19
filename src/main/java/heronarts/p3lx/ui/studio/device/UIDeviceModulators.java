@@ -64,7 +64,7 @@ public class UIDeviceModulators extends UI2dContainer {
         setLayout(UI2dContainer.Layout.HORIZONTAL);
         setPadding(PADDING, PADDING+1, PADDING, PADDING);
         setChildMargin(PADDING);
-        setBackgroundColor(0xff333333);
+        setBackgroundColor(ui.theme.getPaneInsetColor());
 
         this.ui = ui;
         this.device = device;

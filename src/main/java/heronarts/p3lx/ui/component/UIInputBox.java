@@ -29,6 +29,7 @@ package heronarts.p3lx.ui.component;
 import heronarts.p3lx.ui.UI;
 import heronarts.p3lx.ui.UI2dComponent;
 import heronarts.p3lx.ui.UIFocus;
+import heronarts.p3lx.ui.UITheme;
 import processing.core.PConstants;
 import processing.core.PGraphics;
 import processing.event.KeyEvent;
@@ -55,6 +56,7 @@ public abstract class UIInputBox extends UI2dComponent implements UIFocus {
 
     protected UIInputBox(float x, float y, float w, float h) {
         super(x, y, w, h);
+        setBorderRounding(4);
         setBorderColor(UI.get().theme.getControlBorderColor());
         setBackgroundColor(UI.get().theme.getControlBackgroundColor());
         setTextAlignment(PConstants.CENTER);
@@ -117,14 +119,14 @@ public abstract class UIInputBox extends UI2dComponent implements UIFocus {
     protected void onDraw(UI ui, PGraphics pg) {
         pg.textFont(hasFont() ? getFont() : ui.theme.getControlFont());
         if (this.editing) {
-            pg.fill(UI.BLACK);
+            pg.fill(ui.theme.getDarkBackgroundColor());
             pg.noStroke();
-            pg.rect(0, 0, this.width, this.height);
+            pg.rect(0, 0, this.width, this.height, 4);
         } else {
             if (!this.enabled) {
-                pg.fill(ui.theme.getControlDisabledColor());
+                pg.fill(ui.theme.getDarkBackgroundColor());
                 pg.noStroke();
-                pg.rect(1, 1, this.width-2, this.height-2);
+                pg.rect(1, 1, this.width-2, this.height-2, 4);
             }
             if (this.hasFill) {
                 int fillWidth = (int) (getFillWidthNormalized() * (this.width-5));
@@ -135,7 +137,7 @@ public abstract class UIInputBox extends UI2dComponent implements UIFocus {
             }
         }
 
-        pg.fill(this.editing ? ui.theme.getPrimaryColor() : ui.theme.getControlTextColor());
+        pg.fill(this.editing ? UITheme.SIGNAL : (this.enabled ? ui.theme.getControlTextColor() : ui.theme.getControlDisabledColor()));
 
         String displayString = clipTextToWidth(pg, this.editing ? this.editBuffer : getValueString(), this.width - TEXT_MARGIN);
 

@@ -16,8 +16,8 @@ public class UIFramerateControl extends UI2dContainer {
 
     public UIFramerateControl(UI ui, final LX lx, float x, float y, float w) {
         super(x, y, w, 20);
-        setBackgroundColor(0xff404040); //ui.theme.getDeviceBackgroundColor()
-        setBorderRounding(4);
+        setBackgroundColor(ui.theme.getDeviceBackgroundColor());
+        setBorderRounding(6);
 
         final BoundedParameter fps = lx.engine.framesPerSecond;
         fpsProxy = new DiscreteParameter("fpsProxy", (int)fps.getValue(), (int)fps.range.min, (int)fps.range.max);

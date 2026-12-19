@@ -35,6 +35,7 @@ import heronarts.lx.parameter.LXParameter;
 import heronarts.lx.parameter.LXCompoundModulation;
 import heronarts.p3lx.ui.UI;
 import heronarts.p3lx.ui.UIFocus;
+import heronarts.p3lx.ui.UITheme;
 import processing.core.PConstants;
 import processing.core.PGraphics;
 import processing.event.MouseEvent;
@@ -156,7 +157,7 @@ public class UIKnob extends UICompoundParameterControl implements UIFocus {
         int baseColor;
         int valueColor;
         if (isEnabled()) {
-            baseColor = ui.theme.getPrimaryColor();
+            baseColor = UITheme.SIGNAL;
             valueColor = getModulatedValueColor(baseColor);
         } else {
             int disabled = ui.theme.getControlDisabledColor();
@@ -172,14 +173,23 @@ public class UIKnob extends UICompoundParameterControl implements UIFocus {
 
         // Center tick mark for bipolar knobs
         if (this.polarity == LXParameter.Polarity.BIPOLAR) {
-            pg.stroke(0xff333333);
+            pg.stroke(ui.theme.getDarkBackgroundColor());
             pg.line(ARC_CENTER_X, ARC_CENTER_Y, ARC_CENTER_X, ARC_CENTER_Y - arcSize/2);
         }
 
-        // Center dot
+        float face = Math.max(3, arcSize - 6);
         pg.noStroke();
-        pg.fill(0xff333333);
-        pg.ellipse(ARC_CENTER_X, ARC_CENTER_Y, 8, 8);
+        pg.fill(ui.theme.getControlBackgroundColor());
+        pg.ellipse(ARC_CENTER_X, ARC_CENTER_Y, face, face);
+        if (face >= 8) {
+            float dx = (float) Math.cos(baseEnd);
+            float dy = (float) Math.sin(baseEnd);
+            pg.stroke(isEnabled() ? UITheme.THUMB : ui.theme.getControlDisabledColor());
+            pg.strokeWeight(1.5f);
+            pg.line(ARC_CENTER_X + dx*2, ARC_CENTER_Y + dy*2, ARC_CENTER_X + dx*(face/2-1), ARC_CENTER_Y + dy*(face/2-1));
+            pg.strokeWeight(1);
+            pg.noStroke();
+        }
 
         super.onDraw(ui,  pg);
     }

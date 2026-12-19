@@ -33,6 +33,7 @@ import heronarts.lx.parameter.DiscreteParameter;
 import heronarts.lx.parameter.LXCompoundModulation;
 import heronarts.p3lx.ui.UI;
 import heronarts.p3lx.ui.UIFocus;
+import heronarts.p3lx.ui.UITheme;
 import processing.core.PGraphics;
 import processing.event.MouseEvent;
 
@@ -48,8 +49,6 @@ public class UISlider extends UICompoundParameterControl implements UIFocus {
     private static final int HANDLE_ROUNDING = 2;
     private static final int PADDING = 2;
     private static final int GROOVE = 4;
-
-    private final static int HANDLE_COLOR = 0xff5f5f5f;
 
     private final float handleHeight;
 
@@ -178,7 +177,7 @@ public class UISlider extends UICompoundParameterControl implements UIFocus {
         int baseColor;
         int valueColor;
         if (isEnabled()) {
-            baseColor = this.hasFillColor ? this.fillColor : ui.theme.getPrimaryColor();
+            baseColor = this.hasFillColor ? this.fillColor : UITheme.SIGNAL;
             valueColor = getModulatedValueColor(baseColor);
         } else {
             int disabled = ui.theme.getControlDisabledColor();
@@ -188,12 +187,12 @@ public class UISlider extends UICompoundParameterControl implements UIFocus {
 
         pg.strokeWeight(1);
         pg.noStroke();
-        pg.fill(ui.theme.getControlBackgroundColor());
+        pg.fill(ui.theme.getDarkBackgroundColor());
 
         switch (this.direction) {
         case HORIZONTAL:
             // Dark groove
-            pg.rect(PADDING, this.handleHeight / 2 - GROOVE/2, this.width - 2*PADDING, GROOVE);
+            pg.rect(PADDING, this.handleHeight / 2 - GROOVE/2, this.width - 2*PADDING, GROOVE, 2);
 
             int baseFillX, fillX, baseFillWidth, fillWidth;
             switch (this.polarity) {
@@ -225,18 +224,16 @@ public class UISlider extends UICompoundParameterControl implements UIFocus {
             // If we're modulating accross the center, draw a small divider
             if ((base > 0.5 && value < 0.5) || (base < 0.5 && value > 0.5)) {
                 float centerX = this.width / 2;
-                pg.stroke(ui.theme.getControlBackgroundColor());
+                pg.stroke(ui.theme.getDarkBackgroundColor());
                 pg.strokeWeight(1);
                 pg.line(centerX, topY, centerX, topY + GROOVE);
             }
 
             // Handle
-            pg.fill(HANDLE_COLOR);
-            pg.stroke(ui.theme.getControlBorderColor());
-            pg.rect(baseHandleEdge, PADDING, HANDLE_SIZE, this.handleHeight - 2*PADDING, HANDLE_ROUNDING);
+            drawHandle(ui, pg, baseHandleEdge, PADDING, HANDLE_SIZE, this.handleHeight - 2*PADDING);
             break;
         case VERTICAL:
-            pg.rect(this.width / 2 - GROOVE/2, PADDING, GROOVE, this.handleHeight - 2*PADDING);
+            pg.rect(this.width / 2 - GROOVE/2, PADDING, GROOVE, this.handleHeight - 2*PADDING, 2);
             int baseFillY;
             int fillY;
             int baseFillSize;
@@ -264,13 +261,23 @@ public class UISlider extends UICompoundParameterControl implements UIFocus {
                 pg.rect(this.width / 2 - GROOVE/2, fillY, GROOVE, fillSize);
             }
 
-            pg.fill(HANDLE_COLOR);
-            pg.stroke(ui.theme.getControlBorderColor());
-            pg.rect(PADDING, baseHandleEdge, this.width - 2*PADDING, HANDLE_SIZE, HANDLE_ROUNDING);
+            drawHandle(ui, pg, PADDING, baseHandleEdge, this.width - 2*PADDING, HANDLE_SIZE);
             break;
         }
 
         super.onDraw(ui, pg);
+    }
+
+    private void drawHandle(UI ui, PGraphics pg, float x, float y, float w, float h) {
+        pg.fill(isEnabled() ? UITheme.THUMB : ui.theme.getControlDisabledColor());
+        pg.stroke(ui.theme.getDarkBackgroundColor());
+        pg.rect(x, y, w, h, HANDLE_ROUNDING);
+        pg.stroke(ui.theme.getControlBorderColor());
+        if (this.direction == Direction.HORIZONTAL && h >= 8) {
+            pg.line(x + w/2, y + h/4, x + w/2, y + 3*h/4);
+        } else if (this.direction == Direction.VERTICAL && w >= 8) {
+            pg.line(x + w/4, y + h/2, x + 3*w/4, y + h/2);
+        }
     }
 
     private float doubleClickMode = 0;

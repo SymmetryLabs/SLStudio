@@ -84,7 +84,7 @@ public abstract class UIDevice extends UI2dContainer implements UIMouseFocus, UI
     UIDevice(final UI ui, final LXComponent component, float contentWidth) {
         super(0, 0, contentWidth + 2*PADDING + DEVICE_BAR_WIDTH, HEIGHT);
         setBackgroundColor(ui.theme.getDeviceBackgroundColor());
-        setBorderRounding(4);
+        setBorderRounding(7);
         this.component = component;
 
         this.component.controlSurfaceSemaphore.addListener(new LXParameterListener() {
@@ -279,12 +279,12 @@ public abstract class UIDevice extends UI2dContainer implements UIMouseFocus, UI
         pg.textAlign(PConstants.LEFT, PConstants.TOP);
         String titleString = this.titleParameter ? this.titleBox.getValue() : this.title;
         if (this.contentExpanded || this.modulatorsExpanded) {
-            pg.stroke(0xff333333);
+            pg.stroke(ui.theme.getDeviceBorderColor());
             pg.line(DEVICE_BAR_WIDTH, 1, DEVICE_BAR_WIDTH, this.height-2);
         }
 
         if (this.hasModulators) {
-            pg.tint(this.modulatorsExpanded ? ui.theme.getPrimaryColor() : 0xff999999);
+            pg.tint(this.modulatorsExpanded ? ui.theme.getPrimaryColor() : ui.theme.getControlDisabledColor());
             pg.image(ui.theme.iconLfo, PADDING, this.modulatorY + PADDING);
             pg.noTint();
         }
@@ -300,7 +300,7 @@ public abstract class UIDevice extends UI2dContainer implements UIMouseFocus, UI
         pg.translate(-tx, -ty);
 
         pg.noStroke();
-        pg.fill(0xff333333);
+        pg.fill(ui.theme.getControlBackgroundColor());
         pg.beginShape();
         float x = PADDING + 1;
         float y = this.height - PADDING - 1;

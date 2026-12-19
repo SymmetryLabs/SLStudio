@@ -33,6 +33,7 @@ import heronarts.lx.parameter.LXParameterListener;
 import heronarts.p3lx.ui.UI;
 import heronarts.p3lx.ui.UI2dComponent;
 import heronarts.p3lx.ui.UIFocus;
+import heronarts.p3lx.ui.UITheme;
 import heronarts.p3lx.ui.UITriggerSource;
 import heronarts.p3lx.ui.UITriggerTarget;
 import heronarts.p3lx.ui.UIControlTarget;
@@ -47,7 +48,7 @@ public class UIButton extends UI2dComponent implements UIControlTarget, UITrigge
     protected boolean active = false;
     protected boolean isMomentary = false;
 
-    protected int inactiveColor = UI.get().theme.getControlBackgroundColor();
+    protected int inactiveColor = UITheme.RAISED;
     protected int activeColor = UI.get().theme.getPrimaryColor();
 
     private String activeLabel = "";
@@ -58,6 +59,8 @@ public class UIButton extends UI2dComponent implements UIControlTarget, UITrigge
 
     private boolean triggerable = false;
     protected boolean enabled = true;
+    private boolean hovered;
+    private float hover;
 
     private EnumParameter<? extends Object> enumParameter = null;
     private BooleanParameter booleanParameter = null;
@@ -82,9 +85,20 @@ public class UIButton extends UI2dComponent implements UIControlTarget, UITrigge
 
     public UIButton(float x, float y, float w, float h) {
         super(x, y, w, h);
+        setBorderRounding(4);
         setBorderColor(UI.get().theme.getControlBorderColor());
         setFontColor(UI.get().theme.getControlTextColor());
         setBackgroundColor(this.inactiveColor);
+        addLoopTask(deltaMs -> {
+            float target = this.hovered && this.enabled ? 1 : 0;
+            if (this.hover != target) {
+                this.hover += (target - this.hover) * (float) (1 - Math.exp(-deltaMs / 40.));
+                if (Math.abs(this.hover - target) < .01f) {
+                    this.hover = target;
+                }
+                redraw();
+            }
+        });
     }
 
     public UIButton setEnabled(boolean enabled) {
@@ -162,14 +176,20 @@ public class UIButton extends UI2dComponent implements UIControlTarget, UITrigge
     @Override
     protected void onDraw(UI ui, PGraphics pg) {
         if (!this.enabled) {
-            pg.fill(ui.theme.getControlDisabledColor());
+            pg.fill(ui.theme.getDarkBackgroundColor());
             pg.noStroke();
-            pg.rect(1, 1, this.width-2, this.height-2);
+            pg.rect(1, 1, this.width-2, this.height-2, 4);
+        } else if (this.hover > 0 && hasBackground()) {
+            pg.noStroke();
+            pg.fill(UI.WHITE, this.hover * 24);
+            pg.rect(1, 1, this.width-2, this.height-2, 4);
         }
 
         PImage icon = this.active ? this.activeIcon : this.inactiveIcon;
         if (icon != null) {
-            if (!this.active) {
+            if (!this.enabled) {
+                pg.tint(ui.theme.getControlDisabledColor());
+            } else if (!this.active) {
                 pg.tint(getFontColor());
             }
             pg.image(icon, this.width/2 - icon.width/2, this.height/2 - icon.height/2);
@@ -177,7 +197,7 @@ public class UIButton extends UI2dComponent implements UIControlTarget, UITrigge
         } else {
             String label = this.active ? this.activeLabel : this.inactiveLabel;
             if ((label != null) && (label.length() > 0)) {
-                pg.fill(this.active ? UI.WHITE : getFontColor());
+                pg.fill(!this.enabled ? ui.theme.getControlDisabledColor() : (this.active ? UI.WHITE : getFontColor()));
                 pg.textFont(hasFont() ? getFont() : ui.theme.getControlFont());
                 if (this.textAlignVertical == PConstants.CENTER) {
                     pg.textAlign(PConstants.CENTER, PConstants.CENTER);
@@ -188,6 +208,18 @@ public class UIButton extends UI2dComponent implements UIControlTarget, UITrigge
                 }
             }
         }
+    }
+
+    @Override
+    public void onMouseOver(MouseEvent mouseEvent) {
+        super.onMouseOver(mouseEvent);
+        this.hovered = true;
+    }
+
+    @Override
+    public void onMouseOut(MouseEvent mouseEvent) {
+        super.onMouseOut(mouseEvent);
+        this.hovered = false;
     }
 
     @Override

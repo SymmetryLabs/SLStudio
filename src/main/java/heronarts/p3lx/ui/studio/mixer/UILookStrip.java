@@ -39,8 +39,8 @@ public class UILookStrip extends heronarts.p3lx.ui.UI2dContainer {
         // Draw group highlight background
         pg.pushStyle();
         pg.noStroke();
-        pg.fill(0xFF666666, 64); // semi-transparent gray
-        pg.rect(0, 0, this.getWidth(), UIMixerStrip.HEIGHT);
+        pg.fill(ui.theme.getDeviceBorderColor(), 64);
+        pg.rect(0, 0, this.getWidth(), UIMixerStrip.HEIGHT, 6);
         pg.popStyle();
         // Optionally draw group label, fader, etc. here
         // Draw children (channel strips)

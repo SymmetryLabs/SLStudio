@@ -26,6 +26,8 @@
 
 package heronarts.p3lx.ui;
 
+import java.awt.Font;
+
 import heronarts.lx.LX;
 import processing.core.PApplet;
 import processing.core.PFont;
@@ -33,37 +35,40 @@ import processing.core.PImage;
 
 public class UITheme {
 
+    public static final int SIGNAL = 0xff54baff, THUMB = 0xffe6effa, RAISED = 0xff353e4c;
+
     private PFont labelFont;
-    private int labelColor = 0xffcccccc;
+    private int labelColor = 0xfff2f5fa;
 
     private PFont deviceFont;
 
     private PFont windowTitleFont;
-    private int windowTitleColor = 0xffcccccc;
+    private int windowTitleColor = 0xfff2f5fa;
 
-    private int deviceBackgroundColor = 0xff404040;
-    private int deviceFocusedBackgroundColor = 0xff4c4c4c;
-    private int deviceBorderColor = 0xff292929;
+    private int deviceBackgroundColor = 0xff262b34;
+    private int deviceFocusedBackgroundColor = 0xff233e59;
+    private int deviceBorderColor = 0xff414957;
 
-    private int paneBackgroundColor = 0xff040404;
-    private int paneInsetColor = 0xff242424;
+    private int paneBackgroundColor = 0xff101319;
+    private int paneInsetColor = 0xff191e26;
 
-    private int focusColor = 0xff669966;
-    private int primaryColor = 0xff669966;
-    private int secondaryColor = 0xff666699;
-    private int attentionColor = 0xff996666;
-    private int surfaceColor = 0xff669999;
-    private int recordingColor = 0xffa00044;
-    private int cursorColor = 0xff555555;
-    private int selectionColor = 0xff333333;
+    private int focusColor = 0xff76c5ff;
+    private int primaryColor = 0xff146acb;
+    private int secondaryColor = 0xff087968;
+    private int attentionColor = 0xffbf3456;
+    private int surfaceColor = 0xff5fe0cb;
+    private int recordingColor = 0xffcc3052;
+    private int cursorColor = 0xff50627a;
+    private int selectionColor = 0xff354961;
 
-    private int darkBackgroundColor = 0xff191919;
+    private int darkBackgroundColor = 0xff12161e;
 
     private PFont controlFont;
-    private int controlBackgroundColor = 0xff222222;
-    private int controlBorderColor = 0xff292929;
-    private int controlTextColor = 0xffcccccc;
-    private int controlDisabledColor = 0xff666666;
+    private final PFont channelFont;
+    private int controlBackgroundColor = 0xff1a202a;
+    private int controlBorderColor = 0xff424c5c;
+    private int controlTextColor = 0xfff2f5fa;
+    private int controlDisabledColor = 0xff949fb0;
 
     private int midiMappingColor = 0x33ff0000;
     private int modulationSourceMappingColor = 0x3300ff00;
@@ -81,9 +86,16 @@ public class UITheme {
     public final PImage iconLoad;
 
     UITheme(PApplet applet) {
-        this.controlFont = applet.loadFont("ArialUnicodeMS-10.vlw");
+        String regular = "Helvetica Neue";
+        String bold = "HelveticaNeue-Bold";
+        boolean hasHelvetica = regular.equalsIgnoreCase(new Font(regular, Font.PLAIN, 10).getFamily());
+        boolean hasHelveticaBold = regular.equalsIgnoreCase(new Font(bold, Font.PLAIN, 9).getFamily());
+        this.controlFont = applet.createFont(hasHelvetica ? regular : Font.SANS_SERIF, 10, true);
         LX.initTimer.log("P3LX: UI: Theme: controlFont");
-        this.labelFont = this.deviceFont = this.windowTitleFont = applet.loadFont("Arial-Black-9.vlw");
+        this.labelFont = this.deviceFont = this.windowTitleFont = hasHelveticaBold
+            ? applet.createFont(bold, 9, true) : createBoldFallback(applet, 9);
+        this.channelFont = hasHelveticaBold
+            ? applet.createFont(bold, 11, true) : createBoldFallback(applet, 11);
         LX.initTimer.log("P3LX: UI: Theme: windowTitleFont");
 
         this.iconNote = applet.loadImage("icons/icon-note.png");
@@ -99,6 +111,11 @@ public class UITheme {
         LX.initTimer.log("P3LX: UI: Theme: Icons");
     }
 
+    private static PFont createBoldFallback(PApplet applet, int size) {
+        int density = applet.pixelDensity;
+        return new PFont(new Font(Font.SANS_SERIF, Font.BOLD, size * density), true, null, false, density);
+    }
+
     /**
      * Gets the default item font
      *
@@ -106,6 +123,10 @@ public class UITheme {
      */
     public PFont getControlFont() {
         return this.controlFont;
+    }
+
+    public PFont getChannelFont() {
+        return this.channelFont;
     }
 
     /**

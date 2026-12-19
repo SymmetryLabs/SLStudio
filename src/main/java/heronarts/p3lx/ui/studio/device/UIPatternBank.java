@@ -114,7 +114,7 @@ public class UIPatternBank extends UI2dContainer {
             setBackgroundColor(this.ui.theme.getDeviceFocusedBackgroundColor());
             this.headerLabel
                 .setBackgroundColor(this.ui.theme.getPrimaryColor())
-                .setFontColor(UI.BLACK);
+                .setFontColor(UI.WHITE);
         } else {
             setBackgroundColor(this.ui.theme.getDeviceBackgroundColor());
             this.headerLabel

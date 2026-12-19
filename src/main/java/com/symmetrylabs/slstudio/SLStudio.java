@@ -277,13 +277,6 @@ public class SLStudio extends PApplet implements ApplicationState.Provider {
                 lx.engine.registerComponent("lightCode", lightCodeChannelTool);
                 lx.engine.osc.addPatternControlListener(lightCodeChannelTool);
 
-                ui.theme.setPrimaryColor(0xff008ba0);
-                ui.theme.setSecondaryColor(0xff00a08b);
-                ui.theme.setAttentionColor(0xffa00044);
-                ui.theme.setFocusColor(0xff0094aa);
-                ui.theme.setControlBorderColor(0xff292929);
-                ui.theme.setDeviceFocusedBackgroundColor(0xff3E585A);
-
                 cueManager = CueManager.attach(lx);
                 ui.addSaveHook(cueManager);
             }

@@ -83,7 +83,7 @@ public class UIBottomTray extends UI2dContext {
         this.rightSection = (UI2dContainer)
             new UI2dContainer(PADDING + TOGGLE_W + 2, PADDING + UIMixer.HEIGHT + PADDING, getContentWidth() - 2*PADDING - TOGGLE_W - 2, DEVICE_SECTION_HEIGHT)
             .setBackgroundColor(ui.theme.getPaneInsetColor())
-            .setBorderRounding(4)
+            .setBorderRounding(8)
             .addToContainer(this);
 
         // Small arrow button to the left of the device section: toggles between

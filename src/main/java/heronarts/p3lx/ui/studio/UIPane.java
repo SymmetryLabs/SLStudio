@@ -31,6 +31,7 @@ import heronarts.p3lx.ui.UI;
 import heronarts.p3lx.ui.UI2dContainer;
 import heronarts.p3lx.ui.UI2dContext;
 import heronarts.p3lx.ui.UI2dScrollContext;
+import heronarts.p3lx.ui.UITheme;
 import processing.core.PConstants;
 import processing.core.PGraphics;
 import processing.event.MouseEvent;
@@ -50,6 +51,7 @@ public abstract class UIPane extends UI2dContext {
     private final int topOffset;
     private final int pillWidth;
     private int activeSection = 0;
+    private float tabPosition;
 
     protected UIPane(UI ui, LX lx, String[] sectionNames, int x, int w) {
         this(ui, lx, sectionNames, x, w, MARGIN);
@@ -65,7 +67,7 @@ public abstract class UIPane extends UI2dContext {
         this.pillWidth = (w - (1+sectionNames.length)*UIPane.MARGIN) / sectionNames.length;
 
         this.inset = new UI2dContainer(MARGIN, this.topOffset + INSET_Y, width-2*MARGIN, height - (this.topOffset + INSET_Y));
-        this.inset.setBorderRounding(4).setBackgroundColor(ui.theme.getPaneInsetColor()).addToContainer(this);
+        this.inset.setBorderRounding(8).setBackgroundColor(ui.theme.getPaneInsetColor()).addToContainer(this);
 
         this.sections = new UI2dScrollContext[sectionNames.length];
         for (int i = 0; i < sectionNames.length; ++i) {
@@ -77,6 +79,15 @@ public abstract class UIPane extends UI2dContext {
                 .addToContainer(this.inset);
             this.sections[i].setVisible(i == 0);
         }
+        addLoopTask(deltaMs -> {
+            if (this.tabPosition != this.activeSection) {
+                this.tabPosition += (this.activeSection - this.tabPosition) * (float) (1 - Math.exp(-deltaMs / 48.));
+                if (Math.abs(this.tabPosition - this.activeSection) < .003f) {
+                    this.tabPosition = this.activeSection;
+                }
+                redraw();
+            }
+        });
     }
 
     @Override
@@ -91,21 +102,19 @@ public abstract class UIPane extends UI2dContext {
     @Override
     public void onDraw(UI ui, PGraphics pg) {
         pg.noStroke();
+        pg.fill(ui.theme.getPaneInsetColor());
+        pg.rect(MARGIN-2, this.topOffset-2, this.width-2*MARGIN+4, PILL_HEIGHT+4, 7);
+        float pillX = MARGIN + this.tabPosition * (MARGIN + this.pillWidth);
+        pg.fill(ui.theme.getSelectionColor());
+        pg.rect(pillX, this.topOffset, this.pillWidth, PILL_HEIGHT, 5);
+        pg.fill(UITheme.SIGNAL);
+        pg.rect(pillX + this.pillWidth / 3f, this.topOffset + PILL_HEIGHT - 2, this.pillWidth / 3f, 1);
         pg.textFont(ui.theme.getLabelFont());
-        pg.textAlign(PConstants.CENTER, PConstants.TOP);
+        pg.textAlign(PConstants.CENTER, PConstants.CENTER);
         for (int i = 0; i < this.sectionNames.length; ++i) {
-            pg.fill(i == activeSection ? ui.theme.getDeviceBackgroundColor() : 0xff333333);
-            pg.rect(MARGIN + i*(MARGIN + this.pillWidth), this.topOffset, this.pillWidth, PILL_HEIGHT, 4);
-            pg.fill(i == activeSection ? ui.theme.getControlTextColor() : ui.theme.getControlDisabledColor());
-            pg.text(this.sectionNames[i], MARGIN + i*(MARGIN + this.pillWidth) + this.pillWidth/2, this.topOffset + 4);
+            pg.fill(i == this.activeSection ? UI.WHITE : ui.theme.getControlDisabledColor());
+            pg.text(this.sectionNames[i], MARGIN + i*(MARGIN + this.pillWidth) + this.pillWidth/2f, this.topOffset + PILL_HEIGHT/2f);
         }
-
-        // Active line
-        pg.stroke(ui.theme.getDeviceBackgroundColor());
-        pg.strokeWeight(2);
-        int lineX = MARGIN + this.activeSection * (MARGIN + this.pillWidth) + pillWidth/2;
-        pg.line(lineX, this.topOffset + PILL_HEIGHT, lineX, this.inset.getY());
-        pg.strokeWeight(1);
     }
 
     protected UIPane setActiveSection(int index) {

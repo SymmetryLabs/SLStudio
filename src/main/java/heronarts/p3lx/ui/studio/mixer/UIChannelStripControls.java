@@ -117,7 +117,7 @@ public class UIChannelStripControls extends UIMixerStripControls {
             .setLabel(Integer.toString(channel.getIndex() + 1))
             .setTriggerable(true)
             .setParameter(channel.enabled)
-            .setFont(ui.loadFont("Arial-Black-11.vlw"))
+            .setFont(ui.theme.getChannelFont())
             .setTextAlignment(PConstants.CENTER, PConstants.CENTER);
         yp += 32;
         final UIButton cueButton =

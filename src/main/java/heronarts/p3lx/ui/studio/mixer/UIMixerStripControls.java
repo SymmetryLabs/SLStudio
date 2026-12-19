@@ -60,6 +60,7 @@ public abstract class UIMixerStripControls extends UI2dContainer {
         this.lx = lx;
         this.bus = bus;
 
+        setBorderRounding(6);
         setBackground();
         this.lx.engine.getFocusedLook().focusedChannel.addListener(new LXParameterListener() {
             public void onParameterChanged(LXParameter p) {
@@ -86,9 +87,10 @@ public abstract class UIMixerStripControls extends UI2dContainer {
 
     @Override
     public void onDraw(UI ui, PGraphics pg) {
-        pg.stroke(0xff333333);
-        pg.line(1, 20, this.width-2, 20);
-        pg.line(1, this.height - 64, this.width-2, this.height - 64);
+        pg.stroke(this.lx.engine.getFocusedChannel() == this.bus ? ui.theme.getFocusColor() : ui.theme.getDeviceBorderColor());
+        pg.line(5, 20, this.width-5, 20);
+        pg.stroke(ui.theme.getDeviceBorderColor());
+        pg.line(5, this.height - 64, this.width-5, this.height - 64);
     }
 
     @Override

@@ -48,8 +48,8 @@ public class UIChannelStrip extends UIMixerStrip {
         if (isSelected) {
             pg.pushStyle();
             pg.noStroke();
-            pg.fill(0xFF3399FF, 64); // semi-transparent blue
-            pg.rect(0, 0, this.getWidth(), this.getHeight());
+            pg.fill(ui.theme.getFocusColor(), 64);
+            pg.rect(0, 0, this.getWidth(), this.getHeight(), 6);
             pg.popStyle();
         }
         super.onDraw(ui, pg);
