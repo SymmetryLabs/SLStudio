@@ -3,9 +3,7 @@ package com.symmetrylabs.slstudio.warp;
 import heronarts.lx.LX;
 import heronarts.lx.parameter.BooleanParameter;
 import heronarts.lx.parameter.DiscreteParameter;
-import heronarts.lx.transform.LXProjection;
 import heronarts.lx.transform.LXVector;
-import heronarts.lx.warp.LXWarp;
 import com.symmetrylabs.slstudio.model.SLModel;
 
 public class SwapAxis extends SLWarp<SLModel> {
@@ -23,14 +21,18 @@ public class SwapAxis extends SLWarp<SLModel> {
     }
 
     public boolean run(double deltaMs, boolean inputVectorsChanged) {
-        if (inputVectorsChanged || getAndClearParameterChangeDetectedFlag()) {
-            System.out.println("Recomputing SwapAxis warp (" + inputVectors.length + " inputVectors)...");
+        if (getAndClearParameterChangeDetectedFlag() || inputVectorsChanged) {
             int x = xmap.getValuei();
             int y = ymap.getValuei();
             int z = zmap.getValuei();
             boolean n = normalize.getValueb();
             for (int i = 0; i < inputVectors.length; i++) {
                 LXVector v = inputVectors[i];
+                if (v == null) {
+                    outputVectors[i] = null;
+                    continue;
+                }
+                if (outputVectors[i] == null) outputVectors[i] = new LXVector(v);
                 if (n) {
                     outputVectors[i].set(
                         model.xRange * getNormalized(v, x) + model.xMin,
@@ -47,9 +49,9 @@ public class SwapAxis extends SLWarp<SLModel> {
 
     private float getNormalized(LXVector v, int i) {
         switch (i) {
-        case 0: return (v.x - model.xMin) / model.xRange;
-        case 1: return (v.y - model.yMin) / model.yRange;
-        case 2: default: return (v.z - model.zMin) / model.zRange;
+        case 0: return model.xRange < 1e-3f ? .5f : (v.x - model.xMin) / model.xRange;
+        case 1: return model.yRange < 1e-3f ? .5f : (v.y - model.yMin) / model.yRange;
+        case 2: default: return model.zRange < 1e-3f ? .5f : (v.z - model.zMin) / model.zRange;
         }
     }
 

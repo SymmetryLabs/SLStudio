@@ -2,12 +2,14 @@ package com.symmetrylabs.shows.pilots;
 
 import com.symmetrylabs.slstudio.model.Strip;
 import com.symmetrylabs.slstudio.model.StripsModel;
+import com.symmetrylabs.slstudio.model.StripsTopology;
 import com.symmetrylabs.slstudio.model.StripsTopology.Bundle;
 import com.symmetrylabs.slstudio.model.StripsTopology.Dir;
 import com.symmetrylabs.slstudio.model.StripsTopology.Sign;
 import com.symmetrylabs.slstudio.pattern.base.SLPattern;
 import heronarts.lx.LX;
 import heronarts.lx.color.LXColor;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.model.LXPoint;
 import heronarts.lx.parameter.BooleanParameter;
 import heronarts.lx.parameter.CompoundParameter;
@@ -33,16 +35,30 @@ public class Strobe<T extends Strip> extends SLPattern<StripsModel<T>> {
         addParameter(trigger);
         addParameter(length);
 
+        resetLayers();
+    }
+
+    @Override
+    protected void onModelGeometryChanged(LXModel model) {
+        super.onModelGeometryChanged(model);
+        resetLayers();
+    }
+
+    private void resetLayers() {
+        next = 0;
         layers = new ArrayList<>();
+        StripsTopology topology = model.getTopology();
+        if (topology == null) return;
 
         Set<Bundle> back = new HashSet<>();
-        for (Bundle b : model.getTopology().bundles) {
+        for (Bundle b : topology.bundles) {
             if (b.dir != Dir.Z)
                 continue;
             if (b.get(Sign.POS).get(Dir.Z, Sign.POS) == null) {
                 back.add(b);
             }
         }
+        if (back.isEmpty()) return;
         layers.add(back);
         for (int attempts = 0; attempts < 300; attempts++) {
             Set<Bundle> layer = new HashSet<>();
@@ -81,12 +97,11 @@ public class Strobe<T extends Strip> extends SLPattern<StripsModel<T>> {
 
     @Override
     public void run(double deltaMs) {
-        Set<Bundle> cur = layers.get(next);
-        for (Bundle b : model.getTopology().bundles) {
+        setColors(LXColor.BLACK);
+        if (!active || layers.isEmpty()) return;
+        for (Bundle b : layers.get(next)) {
             for (int stripIdx : b.strips) {
-                for (LXPoint p : model.getStripByIndex(stripIdx).points) {
-                    colors[p.index] = active && cur.contains(b) ? LXColor.WHITE : LXColor.BLACK;
-                }
+                for (LXPoint p : model.getStripByIndex(stripIdx).points) colors[p.index] = LXColor.WHITE;
             }
         }
     }

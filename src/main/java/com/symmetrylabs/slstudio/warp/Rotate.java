@@ -1,33 +1,36 @@
 package com.symmetrylabs.slstudio.warp;
 
 import heronarts.lx.LX;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.parameter.CompoundParameter;
 import heronarts.lx.transform.LXProjection;
 import heronarts.lx.transform.LXVector;
 import heronarts.lx.warp.LXWarp;
 
 public class Rotate extends LXWarp {
-    private CompoundParameter cxParam = new CompoundParameter("cx", model.cx, model.xMin, model.xMax);
-    private CompoundParameter cyParam = new CompoundParameter("cy", model.cy, model.yMin, model.yMax);
-    private CompoundParameter czParam = new CompoundParameter("cz", model.cz, model.zMin, model.zMax);
+    private final WarpCenter center = new WarpCenter(model);
     private CompoundParameter angle = new CompoundParameter("angle", 0, -4 * Math.PI, 4 * Math.PI);
 
     public Rotate(LX lx) {
         super(lx);
 
-        addParameter(cxParam);
-        addParameter(cyParam);
-        addParameter(czParam);
+        addParameter(center.x);
+        addParameter(center.y);
+        addParameter(center.z);
         addParameter(angle);
     }
 
+    @Override
+    protected void onModelGeometryChanged(LXModel model) {
+        center.remap(model);
+    }
+
     public boolean run(double deltaMs, boolean inputVectorsChanged) {
-        if (inputVectorsChanged || getAndClearParameterChangeDetectedFlag()) {
-            System.out.println("Recomputing Rotate warp (" + inputVectors.length + " inputVectors)...");
+        if (getAndClearParameterChangeDetectedFlag() || inputVectorsChanged) {
             LXProjection proj = new LXProjection(inputVectors);
-            float ox = cxParam.getValuef();
-            float oy = cyParam.getValuef();
-            float oz = czParam.getValuef();
+            float ox = center.x.getValuef();
+            float oy = center.y.getValuef();
+            float oz = center.z.getValuef();
             proj.translate(-ox, -oy, -oz);
             proj.rotateZ(angle.getValuef());
             proj.translate(ox, oy, oz);

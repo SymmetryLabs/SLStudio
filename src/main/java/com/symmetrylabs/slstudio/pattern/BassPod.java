@@ -60,16 +60,18 @@ public class BassPod extends LXPattern {
         final float satBase = bassLevel * 480 * clr.getValuef();
 
         getVectorList().parallelStream().forEach(p -> {
-            int avgIndex = (int)constrain(1 + abs(p.x - model.cx) / model.xRange * (eq.numBands - 5), 0, eq.numBands - 5);
+            final float dx = model.xRange < 1e-3f ? 0 : abs(p.x - model.cx) / model.xRange;
+            final float dy = model.yRange < 1e-3f ? 0 : abs(p.y - model.cy) / model.yRange;
+            int avgIndex = (int)constrain(1 + dx * (eq.numBands - 5), 0, eq.numBands - 5);
             float value = 0;
             for (int i = avgIndex; i < avgIndex + 5; ++i) {
                 value += eq.getBandf(i) * gain.getValuef();
             }
             value /= 5.;
 
-            float h = palette.getHuef() + HUE_RATE * (abs(p.y - model.cy) / model.yRange + abs(p.x - model.cx) / model.xRange);
-            float b = constrain(BRTNESS_RATE * (value * model.yRange - abs(p.y - model.cy)) / model.yRange, 0, 100);
-            float s = constrain(satBase - DESAT_RATE * dist(p.x, p.y, model.cx, model.cy) * 2f / (model.xRange + model.yRange), 0, 100);
+            float h = palette.getHuef() + HUE_RATE * (dx + dy);
+            float b = constrain(BRTNESS_RATE * (value - dy), 0, 100);
+            float s = constrain(satBase - DESAT_RATE * dist(p.x, p.y, model.cx, model.cy) * 2f / Math.max(1e-3f, model.xRange + model.yRange), 0, 100);
 
             colors[p.index] = LXColor.hsb(h, s, b);
         });

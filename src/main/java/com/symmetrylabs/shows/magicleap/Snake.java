@@ -12,13 +12,14 @@ import com.symmetrylabs.slstudio.pattern.base.SLPattern;
 import com.symmetrylabs.util.StripsTopologyComponents.ConnectedComponent;
 import com.symmetrylabs.util.StripsTopologyComponents;
 import heronarts.lx.LX;
-import heronarts.lx.LXChannel;
+import heronarts.lx.LXBus;
 import heronarts.lx.PolyBuffer;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.model.LXPoint;
-import heronarts.lx.parameter.BooleanParameter.Mode;
 import heronarts.lx.parameter.BooleanParameter;
 import heronarts.lx.parameter.CompoundParameter;
 import heronarts.lx.parameter.LXParameter;
+import heronarts.lx.parameter.LXParameterListener;
 import heronarts.lx.transform.LXVector;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -27,8 +28,6 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Random;
 import heronarts.lx.osc.LXOscEngine;
-import java.net.SocketException;
-import java.net.UnknownHostException;
 import java.io.IOException;
 import heronarts.lx.osc.OscMessage;
 import processing.event.KeyEvent;
@@ -73,13 +72,12 @@ public class Snake<T extends Strip> extends SLPattern<StripsModel<T>> {
     private Junction target;
     private Junction goal;
     private int progress;
+    private int currentSteps;
     private int player;
 
     private Dir nextDir;
     private Sign currentSign;
     private Sign nextSign;
-
-    private final StripsTopology topo;
 
     private GameState state;
 
@@ -95,7 +93,7 @@ public class Snake<T extends Strip> extends SLPattern<StripsModel<T>> {
 
     private Deque<TailBit> tail;
 
-    private final List<Junction> validJunctions;
+    private final List<Junction> validJunctions = new ArrayList<>();
 
     private final Random random = new Random();
 
@@ -108,63 +106,60 @@ public class Snake<T extends Strip> extends SLPattern<StripsModel<T>> {
 
     public Snake(LX lx) {
         super(lx);
-
-        topo = model.getTopology();
-        if (topo == null) {
-            ApplicationState.setWarning("Snake", "no topology on model");
-            state = GameState.NO_TOPOLOGY;
-            validJunctions = null;
-            return;
-        }
-
-        List<ConnectedComponent> components =
-            new StripsTopologyComponents(topo).getComponents();
-
-        int maxSize = 0;
-        ConnectedComponent maxCC = null;
-        for (ConnectedComponent cc : components) {
-            if (cc.junctions.size() > maxSize) {
-                maxSize = cc.junctions.size();
-                maxCC = cc;
-            }
-        }
-        validJunctions = new ArrayList<>(maxCC.junctions);
-
         addParameter(reset);
         addParameter(stepRate);
-        reset();
+        resetTopology();
+    }
 
-        try {
-            this.oscTransmitter = lx.engine.osc.transmitter("localhost", 3344);
-        } catch (SocketException e) {
-            e.printStackTrace();
-        } catch (UnknownHostException e) {
-            e.printStackTrace();
-        }
+    private final LXParameterListener channelEnabled = p -> {
+        if (getChannel().enabled.isOn()) reset();
+    };
 
-        lx.engine.getChannel(0).enabled.addListener(parameter -> {
-            // getChannel() returns null?
-            if (getChannel().enabled.isOn()) {
-                reset();
-                System.out.println("Reset Snake Game");
+    @Override
+    public Snake<T> setBus(LXBus bus) {
+        super.setBus(bus);
+        getChannel().enabled.addListener(channelEnabled);
+        return this;
+    }
+
+    @Override
+    public void dispose() {
+        if (getChannel() != null) getChannel().enabled.removeListener(channelEnabled);
+        super.dispose();
+    }
+
+    @Override
+    protected void onModelGeometryChanged(LXModel model) {
+        super.onModelGeometryChanged(model);
+        resetTopology();
+    }
+
+    private void resetTopology() {
+        validJunctions.clear();
+        StripsTopology topo = model.getTopology();
+        if (topo != null) {
+            for (ConnectedComponent cc : new StripsTopologyComponents(topo).getComponents()) {
+                if (cc.junctions.size() > validJunctions.size()) {
+                    validJunctions.clear();
+                    validJunctions.addAll(cc.junctions);
+                }
             }
-        });
-
+        }
+        ApplicationState.setWarning("Snake", validJunctions.isEmpty() ? "no topology on model" : null);
+        reset();
     }
 
     private void endGame() {
         reset();
-        if (oscTransmitter != null) {
-            try {
-                OscMessage message1 = new OscMessage("/lx/channel/Snake/enabled").add(0);
-                oscTransmitter.send(message1);
+        try {
+            if (oscTransmitter == null) oscTransmitter = lx.engine.osc.transmitter("localhost", 3344);
+            OscMessage message1 = new OscMessage("/lx/channel/Snake/enabled").add(0);
+            oscTransmitter.send(message1);
 
-                OscMessage message2 = new OscMessage("/lx/channel/Cycle/enabled").add(1);
-                oscTransmitter.send(message2);
-
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
+            OscMessage message2 = new OscMessage("/lx/channel/Cycle/enabled").add(1);
+            oscTransmitter.send(message2);
+        } catch (IOException e) {
+            e.printStackTrace();
         }
     }
 
@@ -177,19 +172,19 @@ public class Snake<T extends Strip> extends SLPattern<StripsModel<T>> {
         progress = 0;
         nextDir = null;
         nextSign = null;
-        state = GameState.PLAYING;
+        state = validJunctions.isEmpty() ? GameState.NO_TOPOLOGY : GameState.PLAYING;
         timeSinceTick = 0;
         score = 0;
         t = 0;
         tail = new LinkedList<>();
         sparkleAt = null;
+        diedAt = null;
         sparkleAge = 0;
         player = 0;
     }
 
     private Junction randomJunction() {
-        Random random = new Random();
-        return validJunctions.get(random.nextInt(validJunctions.size()));
+        return validJunctions.isEmpty() ? null : validJunctions.get(random.nextInt(validJunctions.size()));
     }
 
     @Override
@@ -264,6 +259,9 @@ public class Snake<T extends Strip> extends SLPattern<StripsModel<T>> {
                     diedAge = 0;
                 } else {
                     target = current.getOpposite(start);
+                    // Step at the coarsest strip's resolution so no pixel is visited twice in a row.
+                    currentSteps = Integer.MAX_VALUE;
+                    for (int index : current.strips) currentSteps = Math.min(currentSteps, model.getStripByIndex(index).size);
                 }
                 if (timeSinceTick > stepRate.getValue()) {
                     progress++;
@@ -272,7 +270,7 @@ public class Snake<T extends Strip> extends SLPattern<StripsModel<T>> {
             } else {
                 paintJunction(start, colors);
             }
-        } else if (current != null && progress == current.getStripPointCount()) {
+        } else if (current != null && progress == currentSteps) {
             tail.add(paintJunction(target, colors));
             start = target;
             current = null;
@@ -288,8 +286,8 @@ public class Snake<T extends Strip> extends SLPattern<StripsModel<T>> {
             TailBit tb = new TailBit(current.strips.length);
             for (int i = 0; i < current.strips.length; i++) {
                 Strip strip = model.getStripByIndex(current.strips[i]);
-                int pointIndex = current.stripSign[i] == currentSign
-                    ? progress : strip.size - progress - 1;
+                int offset = currentSteps <= 1 ? 0 : (int) ((long) progress * (strip.size - 1) / (currentSteps - 1));
+                int pointIndex = current.stripSign[i] == currentSign ? offset : strip.size - offset - 1;
                 tb.pointIndexes[i] = strip.points[pointIndex].index;
                 colors[tb.pointIndexes[i]] = 0xFFFFFFFF;
             }
@@ -462,7 +460,7 @@ public class Snake<T extends Strip> extends SLPattern<StripsModel<T>> {
         if (current != null && current.dir == nextDir && currentSign != nextSign) {
             if (score == 0) {
                 currentSign = nextSign;
-                progress = current.getStripPointCount() - progress;
+                progress = currentSteps - progress;
                 Junction t = start;
                 start = target;
                 target = t;

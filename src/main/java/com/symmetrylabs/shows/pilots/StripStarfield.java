@@ -6,6 +6,7 @@ import com.symmetrylabs.slstudio.pattern.base.SLPattern;
 import com.symmetrylabs.util.ColorUtils;
 import heronarts.lx.LX;
 import heronarts.lx.color.LXColor;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.parameter.BooleanParameter;
 import heronarts.lx.parameter.CompoundParameter;
 import heronarts.lx.parameter.LXParameter;
@@ -23,9 +24,7 @@ public class StripStarfield<T extends Strip> extends SLPattern<StripsModel<T>> {
 
     private List<List<Integer>> stripKeys;
     private float t = 0;
-    private int stage = 0;
-    private final int N;
-    private final int L;
+    private long stage;
 
     public StripStarfield(LX lx) {
         super(lx);
@@ -33,16 +32,24 @@ public class StripStarfield<T extends Strip> extends SLPattern<StripsModel<T>> {
         addParameter(release);
         addParameter(sync);
 
-        N = model.getStrips().size();
-        L = N == 0 ? 0 : model.getStripByIndex(0).size;
-        stripKeys = new ArrayList<>(N);
-        for (int i = 0; i < N; i++) {
-            List<Integer> strip = new ArrayList<>();
-            for (int j = 0; j < L; j++) {
-                strip.add(j);
-            }
-            Collections.shuffle(strip);
-            stripKeys.add(strip);
+        resetStrips();
+    }
+
+    @Override
+    protected void onModelChanged(LXModel model) {
+        super.onModelChanged(model);
+        resetStrips();
+    }
+
+    private void resetStrips() {
+        t = 0;
+        stage = 0;
+        stripKeys = new ArrayList<>(model.getStrips().size());
+        for (Strip strip : model.getStrips()) {
+            List<Integer> keys = new ArrayList<>(strip.size);
+            for (int j = 0; j < strip.size; j++) keys.add(j);
+            Collections.shuffle(keys);
+            stripKeys.add(keys);
         }
     }
 
@@ -59,7 +66,7 @@ public class StripStarfield<T extends Strip> extends SLPattern<StripsModel<T>> {
         float p = period.getValuef();
         boolean firstFrame = false;
         if (t > p) {
-            stage = (stage + (int) (t / p)) % L;
+            stage += (long) (t / p);
             t = t % p;
             firstFrame = true;
         }
@@ -68,18 +75,17 @@ public class StripStarfield<T extends Strip> extends SLPattern<StripsModel<T>> {
         final int black = 0;
         final float duration = release.getValuef();
 
-        for (int i = 0; i < N; i++) {
+        for (int i = 0; i < stripKeys.size(); i++) {
             Strip s = model.getStripByIndex(i);
             List<Integer> skeys = stripKeys.get(i);
+            if (skeys.isEmpty()) continue;
+            int stripStage = (int) (stage % skeys.size());
             for (int j = 0; j < s.points.length; j++) {
-                int pstage = stage - skeys.get(j);
-                if (pstage < 0) {
-                    pstage += L;
-                }
+                int pstage = Math.floorMod(stripStage - skeys.get(j), skeys.size());
                 float age = p * pstage + t;
                 colors[s.points[j].index] =
                     age > duration ? black :
-                    pstage == 0 && firstFrame ? white :
+                    pstage == 0 && (firstFrame || duration == 0) ? white :
                     ColorUtils.setAlpha(white, 1f - (age / duration));
             }
         }

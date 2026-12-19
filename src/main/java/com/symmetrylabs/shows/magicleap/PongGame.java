@@ -6,20 +6,21 @@ import java.util.ArrayList;
 import com.symmetrylabs.slstudio.model.Strip;
 import com.symmetrylabs.slstudio.model.StripsModel;
 import heronarts.lx.LX;
+import heronarts.lx.LXBus;
 import heronarts.lx.osc.LXOscEngine;
 import heronarts.lx.osc.OscMessage;
 import heronarts.lx.parameter.*;
 import heronarts.lx.transform.LXVector;
 import heronarts.lx.modulator.LinearEnvelope;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.model.LXPoint;
 import heronarts.lx.color.LXColor;
+import com.symmetrylabs.slstudio.pattern.base.ModelParameter;
 import com.symmetrylabs.slstudio.pattern.base.SLPattern;
 import static com.symmetrylabs.util.MathUtils.*;
 import processing.event.KeyEvent;
 import processing.event.MouseEvent;
 
-import java.net.SocketException;
-import java.net.UnknownHostException;
 
 public class PongGame<T extends Strip> extends SLPattern<StripsModel<T>> {
     public static final String GROUP_NAME = MagicLeapShow.SHOW_NAME;
@@ -38,9 +39,9 @@ public class PongGame<T extends Strip> extends SLPattern<StripsModel<T>> {
     }
 
     final BooleanParameter startGame = new BooleanParameter("start", false).setMode(BooleanParameter.Mode.MOMENTARY);
-    final CompoundParameter paddleHeight = new CompoundParameter("padHght", model.yRange*0.15f, model.yRange*0.1f, model.yRange*0.5f);
-    final CompoundParameter paddleWidth = new CompoundParameter("padWdth", model.yRange*0.01f, model.yRange*0.01f, model.yRange*0.2f);
-    final CompoundParameter ballRadius = new CompoundParameter("ballRad", model.yRange*0.05f, model.yRange*0.025f, model.yRange*0.1f);
+    final ModelParameter paddleHeight = ModelParameter.relative("padHght", .125, model.yRange * .1, model.yRange * .5);
+    final ModelParameter paddleWidth = ModelParameter.relative("padWdth", 0, model.yRange * .01, model.yRange * .2);
+    final ModelParameter ballRadius = ModelParameter.relative("ballRad", 1. / 3, model.yRange * .025, model.yRange * .1);
     final CompoundParameter ballVelocity = new CompoundParameter("ballVel", 0);
     final BooleanParameter resetBall = new BooleanParameter("resetBall").setMode(BooleanParameter.Mode.MOMENTARY);
     final BooleanParameter autoBallVelocity = new BooleanParameter("autoBall", true);
@@ -74,25 +75,40 @@ public class PongGame<T extends Strip> extends SLPattern<StripsModel<T>> {
 
         this.state = GameState.READY;
 
-        try {
-            this.oscTransmitter = lx.engine.osc.transmitter("localhost", 3344);
-        } catch (SocketException e) {
-            e.printStackTrace();
-        } catch (UnknownHostException e) {
-            e.printStackTrace();
-        }
-
         startGame.addListener(parameter -> {
             if (startGame.isOn()) {
                 start();
             }
         });
 
-        lx.engine.getChannel(1).enabled.addListener(parameter -> {
-            if (getChannel().enabled.isOn()) {
-                start();
-            }
-        });
+    }
+
+    private final LXParameterListener channelEnabled = p -> {
+        if (getChannel().enabled.isOn()) start();
+    };
+
+    @Override
+    public PongGame<T> setBus(LXBus bus) {
+        super.setBus(bus);
+        getChannel().enabled.addListener(channelEnabled);
+        return this;
+    }
+
+    @Override
+    public void dispose() {
+        if (getChannel() != null) getChannel().enabled.removeListener(channelEnabled);
+        super.dispose();
+    }
+
+    @Override
+    protected void onModelGeometryChanged(LXModel model) {
+        super.onModelGeometryChanged(model);
+        scoreboardStrips.clear();
+        paddleHeight.remap(model.yRange * .1, model.yRange * .5);
+        paddleWidth.remap(model.yRange * .01, model.yRange * .2);
+        ballRadius.remap(model.yRange * .025, model.yRange * .1);
+        ball.position.set(model.cx, model.cy);
+        if (state == GameState.VICTORY) ball.victoryPos = new LXVector(ball.position);
     }
 
     public void start() {
@@ -114,28 +130,26 @@ public class PongGame<T extends Strip> extends SLPattern<StripsModel<T>> {
     public void endGame() {
         state = GameState.READY;
 
-        if (oscTransmitter != null) {
-            try {
-                OscMessage message1 = new OscMessage("/lx/channel/Pong/enabled").add(0);
-                oscTransmitter.send(message1);
+        try {
+            if (oscTransmitter == null) oscTransmitter = lx.engine.osc.transmitter("localhost", 3344);
+            OscMessage message1 = new OscMessage("/lx/channel/Pong/enabled").add(0);
+            oscTransmitter.send(message1);
 
-                OscMessage message2 = new OscMessage("/lx/channel/Cycle/enabled").add(1);
-                oscTransmitter.send(message2);
-
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
+            OscMessage message2 = new OscMessage("/lx/channel/Cycle/enabled").add(1);
+            oscTransmitter.send(message2);
+        } catch (IOException e) {
+            e.printStackTrace();
         }
     }
 
     public void run(double deltaMs) {
         setColors(0);
 
-        if (state == GameState.READY) {
+        if (state == GameState.READY || model.size == 0) {
             return;
         }
 
-        if (state == GameState.PLAYING) {
+        if (state == GameState.PLAYING && model.xRange > 1e-3f && model.yRange > 1e-3f) {
             ball.run();
         }
 
@@ -202,6 +216,7 @@ public class PongGame<T extends Strip> extends SLPattern<StripsModel<T>> {
             }
         }
 
+        if (scoreboardStrips.size() < 6) return;
         for (int i = 0; i < 3; i++) {
             if (i < redScore) {
                 for (LXPoint p : scoreboardStrips.get(i).points) {
@@ -242,7 +257,7 @@ public class PongGame<T extends Strip> extends SLPattern<StripsModel<T>> {
         float velocity = 0;
 
         void run() {
-            float yPosVal = (model.yRange - paddleHeight.getValuef()) * position.getValuef();
+            float yPosVal = model.yMin + (model.yRange - paddleHeight.getValuef()) * position.getValuef();
             draw(yPosVal);
             detectCollision(yPosVal);
             position.setValue(position.getValue() + velocity);
@@ -259,11 +274,11 @@ public class PongGame<T extends Strip> extends SLPattern<StripsModel<T>> {
 
         void detectCollision(float yPosVal) {
             if (ball.position.y > yPosVal && ball.position.y < yPosVal + paddleHeight.getValuef()) {
-                if (ball.position.x < paddleWidth.getValuef()) {
+                if (ball.position.x < model.xMin + paddleWidth.getValuef()) {
                     ball.velocity.x = ball.velocity.x * -1;
                 }
             } else {
-                if (ball.position.x < paddleWidth.getValuef()) {
+                if (ball.position.x < model.xMin + paddleWidth.getValuef()) {
                     ball.velocity.y = ball.velocity.y * -1;
                 }
             }
@@ -275,7 +290,7 @@ public class PongGame<T extends Strip> extends SLPattern<StripsModel<T>> {
         float velocity = 0;
 
         void run() {
-            float yPosVal = (model.yRange - paddleHeight.getValuef()) * position.getValuef();
+            float yPosVal = model.yMin + (model.yRange - paddleHeight.getValuef()) * position.getValuef();
             draw(yPosVal);
             detectCollision(yPosVal);
             position.setValue(position.getValue() + velocity);
@@ -383,4 +398,3 @@ public class PongGame<T extends Strip> extends SLPattern<StripsModel<T>> {
         }
     }
 }
-

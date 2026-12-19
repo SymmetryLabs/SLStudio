@@ -40,6 +40,10 @@ public class L8onExplosion implements LXParameterListener {
         this.time_chillin = 0;
     }
 
+    void dispose() {
+        trigger_parameter.removeListener(this);
+    }
+
     public boolean isChillin(float deltaMs) {
         this.time_chillin += deltaMs;
 

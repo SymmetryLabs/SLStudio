@@ -4,6 +4,7 @@ import com.symmetrylabs.slstudio.pattern.base.DPat;
 import com.symmetrylabs.util.MathUtils;
 import heronarts.lx.LX;
 import heronarts.lx.color.LXColor;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.modulator.SinLFO;
 import heronarts.lx.parameter.CompoundParameter;
 import heronarts.lx.parameter.DiscreteParameter;
@@ -42,8 +43,18 @@ public class Pong extends DPat {
     }
 
     @Override
+    protected void onModelGeometryChanged(LXModel model) {
+        super.onModelGeometryChanged(model);
+        float inset = mMax.x / 10;
+        x.setRange(inset, mMax.x - inset);
+        y.setRange(inset, mMax.y - inset);
+        z.setRange(inset, mMax.z - inset);
+    }
+
+    @Override
     protected void StartRun(double deltaMs) {
-        cRad = mMax.x * val(pSize) / 6;
+        float span = mMax.x < 1e-3f ? mMax.y : mMax.x;
+        cRad = Math.max(1e-3f, span * val(pSize) / 6);
     }
 
     @Override

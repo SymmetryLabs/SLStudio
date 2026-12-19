@@ -16,6 +16,7 @@ import processing.core.PVector;
 
 import heronarts.lx.LX;
 import heronarts.lx.color.LXColor;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.parameter.BooleanParameter;
 import heronarts.lx.parameter.CompoundParameter;
 import heronarts.lx.parameter.DiscreteParameter;
@@ -25,6 +26,7 @@ import com.symmetrylabs.slstudio.model.SLModel;
 import com.symmetrylabs.slstudio.palettes.PaletteLibrary;
 import com.symmetrylabs.slstudio.palettes.ColorPalette;
 import com.symmetrylabs.slstudio.palettes.ZigzagPalette;
+import com.symmetrylabs.slstudio.pattern.base.ModelParameter;
 import com.symmetrylabs.slstudio.pattern.base.SLPattern;
 import com.symmetrylabs.util.BlobFollower;
 import com.symmetrylabs.util.BlobTracker;
@@ -42,9 +44,9 @@ public class FlockWave extends SLPattern<SLModel> {
     BooleanParameter oscFollowers = new BooleanParameter("atBlobs");
     BooleanParameter oscBlobs = new BooleanParameter("nearBlobs");
     BooleanParameter everywhere = new BooleanParameter("everywhere");
-    CompoundParameter x = new CompoundParameter("x", model.cx, model.xMin, model.xMax);  // focus coordinates (in)
-    CompoundParameter y = new CompoundParameter("y", model.cy, model.yMin, model.yMax);
-    CompoundParameter z = new CompoundParameter("z", model.cz, model.zMin, model.zMax);
+    final ModelParameter x = ModelParameter.relative("x", .5, model.xMin, model.xMax);
+    final ModelParameter y = ModelParameter.relative("y", .5, model.yMin, model.yMax);
+    final ModelParameter z = ModelParameter.relative("z", .5, model.zMin, model.zMax);
     CompoundParameter zScale = new CompoundParameter("zScale", 0, -6, 12);  // z scaling factor (dB)
     DiscreteParameter maxBirds = new DiscreteParameter("maxBirds", 8, 0, 100);
 
@@ -123,7 +125,17 @@ public class FlockWave extends SLPattern<SLModel> {
         addParameter(fadeOutSec);
     }
 
+    @Override
+    protected void onModelGeometryChanged(LXModel model) {
+        super.onModelGeometryChanged(model);
+        x.remap(model.xMin, model.xMax);
+        y.remap(model.yMin, model.yMax);
+        z.remap(model.zMin, model.zMax);
+        prevFocus = null;
+    }
+
     public void run(double deltaMs, PolyBuffer.Space preferredSpace) {
+        if (getVectorList().isEmpty()) return;
         advanceSimulation((float) deltaMs * 0.001f * timeScale.getValuef());
         blobFollower.advance((float) deltaMs * 0.001f);
         render();
@@ -463,7 +475,7 @@ public class FlockWave extends SLPattern<SLModel> {
                 kernel.zSqFactor = zFactor*zFactor - 1;
                 kernel.shift = palShift.getValuef();
 
-                kernel.executeForSize(model.points.length);
+                kernel.executeForSize(kernel.numPoints);
                 kernel.get(kernel.result);
 
                 final ColorPalette pal = getPalette();

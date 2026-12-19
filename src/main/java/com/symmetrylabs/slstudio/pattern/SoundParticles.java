@@ -11,6 +11,7 @@ import heronarts.lx.LXPattern;
 import heronarts.lx.audio.GraphicMeter;
 import heronarts.lx.color.LXColor;
 import heronarts.lx.midi.MidiNote;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.model.LXPoint;
 import heronarts.lx.modulator.SawLFO;
 import heronarts.lx.modulator.SinLFO;
@@ -238,12 +239,9 @@ public class SoundParticles extends LXPattern {
 
 
             //for (LXPoint p : model.points) {
-            int i = 0;
             for (LXVector p : spinProjection) {
-                if (i >= randomFloats.length) {
-                    break;
-                }
-                float randomX = randomFloats[i];
+                if (p == null) continue;
+                float randomX = randomFloats[p.index];
                 //float randomY = randctr(20);
                 //float randomZ = randctr(20);
                 float sparkle = randomX * sparkf;
@@ -262,19 +260,26 @@ public class SoundParticles extends LXPattern {
                 if (b > 0) {
                     blendColor(p.index, lx.hsb(this.hue + hueShift, map(1 - avgTreble, 0, 1, 0, 100), b), LXColor.Blend.ADD);
                 }
-                i++;
             }
             position.sub(modDist);
         }
     }
 
     @Override
-    protected void onModelChanged(heronarts.lx.model.LXModel model) {
+    protected void onModelChanged(LXModel model) {
+        super.onModelChanged(model);
         float[] resized = new float[model.points.length];
         for (int i = 0; i < resized.length; i++) {
             resized[i] = (i < randomFloats.length) ? randomFloats[i] : (float) randomGaussian() * 10;
         }
         randomFloats = resized;
+    }
+
+    @Override
+    protected void onModelGeometryChanged(LXModel model) {
+        super.onModelGeometryChanged(model);
+        modelCenter.set(model.cx, model.cy, model.cz);
+        for (Particle particle : particles) particle.respawn();
     }
 
     public SoundParticles(LX lx) {
@@ -312,6 +317,7 @@ public class SoundParticles extends LXPattern {
 
     public void onVectorsChanged() {
         super.onVectorsChanged();
+        modelCenter.set(model.cx, model.cy, model.cz);
         spinProjection = new LXProjection(model, getVectorArray());
         scaleProjection = new LXProjection(model, getVectorArray());
     }
@@ -326,11 +332,8 @@ public class SoundParticles extends LXPattern {
         float angle = map(note.getPitch(), 30, 50, 0, TWO_PI);
         float velocity = map(note.getVelocity(), 0, 127, 0, 1);
         ;
-        particles.add(new Particle(modelCenter.add(new PVector(
-            random(-model.xMax / 4, model.xMax / 4),
-            random(-model.yMax / 4, model.yMax / 4),
-            0
-        )), new PVector(cos(angle) * velocity, sin(angle) * velocity, 0)));
+        particles.add(new Particle(PVector.add(modelCenter, randomVector()),
+            new PVector(cos(angle) * velocity, sin(angle) * velocity, 0)));
 
 
         return false;
@@ -344,7 +347,7 @@ public class SoundParticles extends LXPattern {
         switch (key) {
             case 'P':
                 particles.add(new Particle(
-                    new PVector(random(.5f * model.cx, 3 * model.cx / 2), random(.5f * model.cy, 3 * model.cy / 2), model.cz),
+                    PVector.add(modelCenter, randomVector()),
                     new PVector(random(-1, 1), random(-1, 1), random(-1, 1))
                 ));
                 println("number of active particles:  " + particles.size());
@@ -398,7 +401,7 @@ public class SoundParticles extends LXPattern {
 
 
     PVector randomVector() {
-        return new PVector(random(-model.xMax / 4, model.xMax / 4), random(-model.yMax / 4, model.yMax / 4), 0);
+        return new PVector(random(-model.xRange / 4, model.xRange / 4), random(-model.yRange / 4, model.yRange / 4), 0);
     }
 
 
@@ -420,9 +423,9 @@ public class SoundParticles extends LXPattern {
         }
         // uiDebugText.setText("Press P to add Particles", "S to add springs");
 
-        for (int i = 0; i < 100; i++) {
+        for (int i = particles.size(); i < 100; i++) {
             // particles.add(new Particle(PVector.random3D().setMag(model.xMax/2).add(modelCenter), PVector.random3D().setMag(.1)));
-            particles.add(new Particle(modelCenter.add(randomVector().setMag(50f)), PVector.random3D()));
+            particles.add(new Particle(PVector.add(modelCenter, randomVector().setMag(50f)), PVector.random3D()));
 
         }
     }

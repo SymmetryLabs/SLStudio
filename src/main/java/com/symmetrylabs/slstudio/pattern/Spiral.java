@@ -1,8 +1,11 @@
 package com.symmetrylabs.slstudio.pattern;
 
+import com.symmetrylabs.slstudio.pattern.base.ModelParameter;
+
 import java.lang.Math;
 
 import heronarts.lx.LX;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.model.LXPoint;
 import heronarts.lx.LXPattern;
 import heronarts.lx.parameter.CompoundParameter;
@@ -22,8 +25,8 @@ import static com.symmetrylabs.util.MathConstants.*;
 public class Spiral extends LXPattern {
 
     final CompoundParameter speed = new CompoundParameter("speed", 4, -15, 15);
-    final CompoundParameter xTrans = new CompoundParameter("xTran", model.cx, model.xMin, model.xMax);
-    final CompoundParameter yTrans = new CompoundParameter("yTran", model.cy, model.yMin, model.yMax);
+    final ModelParameter xTrans = ModelParameter.relative("xTran", .5, model.xMin, model.xMax);
+    final ModelParameter yTrans = ModelParameter.relative("yTran", .5, model.yMin, model.yMax);
     final CompoundParameter scale = new CompoundParameter("scale", 0.5);
     final CompoundParameter thick = new CompoundParameter("thick", 3, 1, 20);
     final CompoundParameter blur = new CompoundParameter("blur", 0.5, 0.4, 0.9);
@@ -45,6 +48,13 @@ public class Spiral extends LXPattern {
         addLayer(blurLayer);
     }
 
+    @Override
+    protected void onModelGeometryChanged(LXModel model) {
+        super.onModelGeometryChanged(model);
+        xTrans.remap(model.xMin, model.xMax);
+        yTrans.remap(model.yMin, model.yMax);
+    }
+
     public void onVectorsChanged() {
         super.onVectorsChanged();
         this.spiral = new LXProjection(model, getVectorArray());
@@ -57,9 +67,9 @@ public class Spiral extends LXPattern {
         rotated += speed.getValuef() * PI / 180.f;
 
         spiral.reset()
-                    .scale(scaleVal, scaleVal, 0)
-                    .translate(xTrans.getValuef(), yTrans.getValuef(), 0)
-                    .rotateZ(rotated);
+            .translate(-xTrans.getValuef(), -yTrans.getValuef(), 0)
+            .scale(scaleVal, scaleVal, 0)
+            .rotateZ(rotated);
 
         float thickV = thick.getValuef();
 
@@ -73,6 +83,7 @@ public class Spiral extends LXPattern {
             y = 8 * t * sin(t);
 
             for (LXVector p : spiral) {
+                if (p == null) continue;
                 if (dist(p.x, p.y, x, y) < thickV) {
                     colors[p.index] = lx.hsb(hue, sat, 100);
                 }

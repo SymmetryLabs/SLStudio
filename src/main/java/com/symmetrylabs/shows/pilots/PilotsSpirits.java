@@ -8,6 +8,7 @@ import heronarts.lx.LX;
 import heronarts.lx.color.LXColor;
 import heronarts.lx.midi.MidiNote;
 import heronarts.lx.midi.MidiNoteOn;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.modulator.SinLFO;
 import heronarts.lx.parameter.BooleanParameter;
 import heronarts.lx.parameter.CompoundParameter;
@@ -94,6 +95,14 @@ public class PilotsSpirits<T extends Strip> extends SLPattern<StripsModel<T>> {
         resetLocation();
     }
 
+    @Override
+    protected void onModelGeometryChanged(LXModel model) {
+        super.onModelGeometryChanged(model);
+        resetLocation();
+        chaseStart = chaseTarget = redChaseStart = null;
+        if (phase == Phase.CHASE) redCatchingUp = true;
+    }
+
     private void resetLocation() {
         redBase = new LXVector(model.xMax, model.cy, model.cz);
         rTrail.clear();
@@ -160,7 +169,7 @@ public class PilotsSpirits<T extends Strip> extends SLPattern<StripsModel<T>> {
                         pickChaseTarget();
                     }
                 } else {
-                    redBase = yTrail.peekLast().loc;
+                    if (!yTrail.isEmpty()) redBase = yTrail.peekLast().loc;
                     if (y.t > 0.99 && autoChaseParam.getValueb()) {
                         pickChaseTarget();
                     }
@@ -214,16 +223,18 @@ public class PilotsSpirits<T extends Strip> extends SLPattern<StripsModel<T>> {
     }
 
     private void pickChaseTarget() {
+        if (model.size == 0) return;
         if (redCatchingUp) {
             redChaseStart = redBase;
         }
         chaseStart = yellowBase;
 
         LXVector vs[] = model.getVectorArray();
-        do {
-            int i = random.nextInt(vs.length);
-            chaseTarget = vs[i];
-        } while (chaseTarget.dist(chaseStart) < 0.3f);
+        int start = random.nextInt(vs.length);
+        for (int offset = 0; offset < vs.length; offset++) {
+            chaseTarget = vs[(start + offset) % vs.length];
+            if (chaseTarget.dist(chaseStart) >= 0.3f) break;
+        }
 
         moveAge = 0;
     }
@@ -262,6 +273,7 @@ public class PilotsSpirits<T extends Strip> extends SLPattern<StripsModel<T>> {
 
     @Override
     public void run(double elapsedMs) {
+        if (model.size == 0) return;
         phaseAge += elapsedMs;
         moveAge += elapsedMs;
 

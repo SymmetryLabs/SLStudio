@@ -52,6 +52,16 @@ public class Traktor extends LXPattern {
 
     int counter = 0;
 
+    static int historyIndex(int index, int length, float x, float width) {
+        int lag = width < 1e-3f ? 0 : (int) MathUtils.constrain((1 - x / width) * length, 0, length - 1);
+        return (index + length - lag) % length;
+    }
+
+    static int flatColor(float hue, float bass, float treble) {
+        return LXColor.blend(LXColor.hsb(hue, 100, MathUtils.constrain(100 * bass, 0, 100)),
+            LXColor.hsb(hue + 40, 60, MathUtils.constrain(100 * treble, 0, 100)), LXColor.Blend.ADD);
+    }
+
     public void run(double deltaMs) {
 
         int stepThresh = (int) (40 - 39 * speed.getValuef());
@@ -74,19 +84,23 @@ public class Traktor extends LXPattern {
 
 
         getVectorList().parallelStream().forEach(p -> {
-            int i = (int) MathUtils.constrain((model.xMax - p.x) / model.xMax * FRAME_WIDTH, 0, FRAME_WIDTH - 1);
-            int pos = (index + FRAME_WIDTH - i) % FRAME_WIDTH;
+            int pos = historyIndex(index, FRAME_WIDTH, p.x - model.xMin, model.xRange);
+            if (model.yRange < 1e-3f) {
+                colors[p.index] = flatColor(palette.getHuef() + .8f * hueV * MathUtils.abs(p.x - model.cx), bassG * bass[pos], trebG * treble[pos]);
+                return;
+            }
+            float halfHeight = model.yRange * .5f;
 
             int c = lx.hsb(
                 360 + palette.getHuef() + .8f * hueV * MathUtils.abs(p.x - model.cx),
                 100,
-                MathUtils.constrain(9 * bassG * (bass[pos] * model.cy - MathUtils.abs(p.y - model.cy + 5)), 0, 100)
+                MathUtils.constrain(9 * bassG * (bass[pos] * halfHeight - MathUtils.abs(p.y - model.cy + 5)), 0, 100)
             );
 
             colors[p.index] = LXColor.blend(c, lx.hsb(
                 400 + palette.getHuef() + .5f * hueV * MathUtils.abs(p.x - model.cx),
                 60,
-                MathUtils.constrain(7 * trebG * (treble[pos] * .6f * model.cy - MathUtils.abs(p.y - model.cy)), 0, 100)
+                MathUtils.constrain(7 * trebG * (treble[pos] * .6f * halfHeight - MathUtils.abs(p.y - model.cy)), 0, 100)
             ), LXColor.Blend.ADD);
         });
     }

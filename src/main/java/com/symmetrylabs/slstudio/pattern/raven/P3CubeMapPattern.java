@@ -1,16 +1,16 @@
 package com.symmetrylabs.slstudio.pattern.raven;
 
-import java.util.Arrays;
 import com.symmetrylabs.slstudio.component.RequiresProcessing;
+import com.symmetrylabs.slstudio.logging.PatternErrorGuard;
 
 import com.symmetrylabs.slstudio.model.SLModel;
 import processing.core.PGraphics;
 import processing.core.PVector;
 
+import heronarts.lx.model.LXModel;
 import heronarts.lx.model.LXPoint;
 import heronarts.lx.parameter.DiscreteParameter;
-import heronarts.lx.parameter.LXParameter;
-import heronarts.lx.parameter.LXParameterListener;
+import heronarts.lx.transform.LXVector;
 import heronarts.p3lx.P3LX;
 
 import com.symmetrylabs.util.DrawHelper;
@@ -36,8 +36,15 @@ public abstract class P3CubeMapPattern extends SLPattern<SLModel> {
 
     private final String id = "" + Math.random();
 
-    int[][] allProjectionCache;
+    private boolean fitModel;
+    private volatile Projection projection;
+    private long lastRunAt = System.currentTimeMillis();
 
+    protected P3CubeMapPattern(P3LX lx, int defaultFaceRes) {
+        this(lx, new PVector(lx.model.cx, lx.model.cy, lx.model.cz),
+            new PVector(lx.model.xRange, lx.model.yRange, lx.model.zRange), defaultFaceRes);
+        fitModel = true;
+    }
 
     /**
      * A pattern that projects a cubemap image onto all the LEDs inside a given bounding box in world space.  The cubemap
@@ -60,23 +67,6 @@ public abstract class P3CubeMapPattern extends SLPattern<SLModel> {
         super(lx);
 
         resParam.setValue(defaultFaceRes);
-        resParam.addListener(new LXParameterListener() {
-            @Override
-            public void onParameterChanged(final LXParameter lxParameter) {
-                faceRes = (int) resParam.getValue();
-                updateGraphics();
-                invalidateProjectionCache();
-            }
-        });
-
-        final LXParameterListener invalidateProjectionCache = new LXParameterListener() {
-            @Override
-            public void onParameterChanged(final LXParameter lxParameter) {
-                invalidateProjectionCache();
-            }
-        };
-        kernelSize.addListener(invalidateProjectionCache);
-
         this.faceRes = defaultFaceRes;
         this.updateGraphics();
 
@@ -95,175 +85,113 @@ public abstract class P3CubeMapPattern extends SLPattern<SLModel> {
         this.pgD = lx.applet.createGraphics(faceRes, faceRes, P3D);
     }
 
-    private void invalidateProjectionCache() {
-        allProjectionCache = null;
+    @Override
+    protected void onModelGeometryChanged(LXModel model) {
+        super.onModelGeometryChanged(model);
+        projection = null;
+        if (fitModel) {
+            origin.set(model.cx, model.cy, model.cz);
+            bboxSize.set(model.xRange, model.yRange, model.zRange);
+        }
     }
 
     @Override
-    protected void onModelChanged(heronarts.lx.model.LXModel model) {
-        invalidateProjectionCache();
+    public void onInactive() {
+        projection = null;
+        super.onInactive();
     }
-
-    private synchronized void ensureProjectionCache() {
-        int inputPointCount = kernelSize.getValuei() * kernelSize.getValuei();
-
-        if (allProjectionCache == null) {
-            allProjectionCache = new int[model.points.length][inputPointCount];
-            computeCache(allProjectionCache, origin, bboxSize, model.points);
-        }
-    }
-
-    private void computeCache(
-        final int[][] cache,
-        PVector origin,
-        PVector bboxSize,
-        final LXPoint[] points
-    ) {
-        int kernelSize = this.kernelSize.getValuei();
-
-        for (int i = 0; i < points.length; i++) {
-            LXPoint p = points[i];
-            PVector v = new PVector(p.x, p.y, p.z).sub(origin);
-            double ax = Math.abs(v.x);
-            double ay = Math.abs(v.y);
-            double az = Math.abs(v.z);
-
-            // Ignore pixels outside the bounding box.
-            if (ax > bboxSize.x / 2 || ay > bboxSize.y / 2 || az > bboxSize.z / 2) {
-                Arrays.fill(cache[i], -1);
-                continue;
-            }
-
-            // Avoid division by zero.
-            if (ax == 0 && ay == 0 && az == 0) {
-                Arrays.fill(cache[i], -1);
-                continue;
-            }
-
-            // Select the face according to the component with the largest absolute value.
-            if (ax > ay && ax > az) {
-                if (v.x > 0) {  // Right face
-                    computePointColorIndexes(2 * faceRes, faceRes, v.z / ax, -v.y / ax, kernelSize, cache[i]);
-                } else {  // Left face
-                    computePointColorIndexes(0, faceRes, -v.z / ax, -v.y / ax, kernelSize, cache[i]);
-                }
-            } else if (ay > ax && ay > az) {
-                if (v.y > 0) {  // Up face
-                    computePointColorIndexes(faceRes, 0, v.x / ay, -v.z / ay, kernelSize, cache[i]);
-                } else {  // Down face
-                    computePointColorIndexes(faceRes, 2 * faceRes, v.x / ay, v.z / ay, kernelSize, cache[i]);
-                }
-            } else {
-                if (v.z > 0) {  // Back face
-                    computePointColorIndexes(3 * faceRes, faceRes, -v.x / az, -v.y / az, kernelSize, cache[i]);
-                } else {  // Front face
-                    computePointColorIndexes(faceRes, faceRes, v.x / az, -v.y / az, kernelSize, cache[i]);
-                }
-            }
-        }
-    }
-
-    private void projectToLeds() {
-        ensureProjectionCache();
-        projectToLeds(allProjectionCache, model.points);     // TODO(ping): mask out null vectors
-    }
-
-    private void projectToLeds(final int[][] cache, final LXPoint[] points) {
-        int n = Math.min(cache.length, points.length);
-        for (int i = 0; i < n; i++) {
-            final int[] kernel = cache[i];
-            final LXPoint pt = points[i];
-            if (pt.index < 0 || pt.index >= colors.length) {
-                continue;
-            }
-
-            int count = 0;
-            int aSum = 0;
-            int rSum = 0;
-            int gSum = 0;
-            int bSum = 0;
-
-            for (final int colorIndex : kernel) {
-                if (colorIndex == -1) break;
-
-                int colorVal = pg.pixels[colorIndex];
-                rSum += colorVal & 0xFF;
-                gSum += (colorVal >> 8) & 0xFF;
-                bSum += (colorVal >> 16) & 0xFF;
-                aSum += (colorVal >> 24) & 0xFF;
-                count++;
-            }
-
-            if (count > 0) {
-                colors[pt.index] = (rSum / count) | ((gSum / count) << 8) | ((bSum / count) << 16) | ((aSum / count) << 24);
-            } else {
-                colors[pt.index] = 0;
-            }
-        }
-    }
-
-
-    private Runnable run = new Runnable() {
-        long lastRunAt = System.currentTimeMillis();
-
-        @Override
-        public void run() {
-            double deltaMs = System.currentTimeMillis() - lastRunAt;
-            lastRunAt = System.currentTimeMillis();
-
-            //pg.beginDraw();
-            P3CubeMapPattern.this.run(deltaMs, pg);
-            //pg.endDraw();
-            pg.loadPixels();
-
-            projectToLeds();
-        }
-    };
-
-    private double deltaMsAccumulator = 0;
 
     @Override
-    final protected void run(final double deltaMs) {
-        DrawHelper.queueJob(id, this.run);
+    protected final void run(double deltaMs) {
+        if (model.size == 0) return;
+        Projection current = projection;
+        if (current == null || current.resolution != resParam.getValuei() || current.kernel != kernelSize.getValuei()) {
+            projection = current = new Projection();
+        }
+        current.copyTo(colors, getVectorArray());
+        DrawHelper.queueJob(id, current);
     }
 
     // Implement this method; it should paint the cubemap image onto pg.
     public abstract void run(double deltaMs, PGraphics pg);
 
-    private void computePointColorIndexes(
-        int faceMinX,
-        int faceMinY,
-        double u,
-        double v,
-        int kernelSize,
-        int[] output
-    ) {
-        if (u < -1 || u > 1 || v < -1 || v > 1 || pg == null || pg.pixels == null) {
-            Arrays.fill(output, -1);
-            return;
+    // Compute sample locations on the engine thread. A queued draw can finish after a
+    // remap, but it can only publish to its own layout, never the live LX buffer.
+    private final class Projection implements Runnable {
+        final int resolution = resParam.getValuei();
+        final int kernel = kernelSize.getValuei();
+        private final int[][] samples = new int[model.size][];
+        private int[] ready = new int[samples.length];
+        private int[] drawing = new int[samples.length];
+
+        Projection() {
+            for (LXPoint point : model.points) {
+                if (point.index < 0 || point.index >= samples.length) continue;
+                PVector v = new PVector(point.x, point.y, point.z).sub(origin);
+                float ax = Math.abs(v.x), ay = Math.abs(v.y), az = Math.abs(v.z);
+                if (!fitModel && (ax > bboxSize.x / 2 || ay > bboxSize.y / 2 || az > bboxSize.z / 2)) continue;
+                if (ax == 0 && ay == 0 && az == 0) {
+                    samples[point.index] = face(1, 1, 0, 0);
+                } else if (ax >= ay && ax >= az) {
+                    samples[point.index] = v.x > 0 ? face(2, 1, v.z / ax, -v.y / ax) : face(0, 1, -v.z / ax, -v.y / ax);
+                } else if (ay >= az) {
+                    samples[point.index] = v.y > 0 ? face(1, 0, v.x / ay, -v.z / ay) : face(1, 2, v.x / ay, v.z / ay);
+                } else {
+                    samples[point.index] = v.z > 0 ? face(3, 1, -v.x / az, -v.y / az) : face(1, 1, v.x / az, -v.y / az);
+                }
+            }
         }
 
-        double offsetX = ((u + 1) / 2) * faceRes;
-        double offsetY = ((v + 1) / 2) * faceRes;
-
-        if (kernelSize < 1) kernelSize = 1;
-
-        if (kernelSize == 1) {
-            double x = faceMinX + offsetX;
-            double y = faceMinY + offsetY;
-            output[0] = (int) x + ((int) y) * pg.width;
-        } else {
-            int outputIndex = 0;
-            for (int kx = 0; kx < kernelSize; kx++) {
-                for (int ky = 0; ky < kernelSize; ky++) {
-                    int x = (int) (faceMinX + offsetX + kx - kernelSize / 2);
-                    int y = (int) (faceMinY + offsetY + ky - kernelSize / 2);
-
-                    final int index = x + y * pg.width;
-                    if (x >= 0 && x < pg.width && y >= 0 && y < pg.height && index < pg.pixels.length) {
-                        output[outputIndex++] = index;
-                    }
+        private int[] face(int column, int row, float u, float v) {
+            int x0 = (int) ((u + 1) * resolution / 2) - kernel / 2;
+            int y0 = (int) ((v + 1) * resolution / 2) - kernel / 2;
+            int[] result = new int[kernel * kernel];
+            for (int dy = 0; dy < kernel; dy++) {
+                int y = row * resolution + Math.max(0, Math.min(resolution - 1, y0 + dy));
+                for (int dx = 0; dx < kernel; dx++) {
+                    int x = column * resolution + Math.max(0, Math.min(resolution - 1, x0 + dx));
+                    result[dy * kernel + dx] = x + y * 4 * resolution;
                 }
+            }
+            return result;
+        }
+
+        synchronized void copyTo(int[] target, LXVector[] vectors) {
+            for (int i = 0; i < ready.length; i++) target[i] = vectors[i] == null ? 0 : ready[i];
+        }
+
+        @Override
+        public void run() {
+            if (this != projection) return;
+            PatternErrorGuard.run(P3CubeMapPattern.this, "cubemap " + getLabel(), this::draw);
+        }
+
+        private void draw() {
+            if (faceRes != resolution) {
+                faceRes = resolution;
+                updateGraphics();
+            }
+            long now = System.currentTimeMillis();
+            P3CubeMapPattern.this.run(now - lastRunAt, pg);
+            lastRunAt = now;
+            pg.loadPixels();
+            for (int i = 0; i < samples.length; i++) {
+                if (samples[i] == null) continue;
+                int r = 0, g = 0, b = 0, a = 0;
+                for (int index : samples[i]) {
+                    int color = pg.pixels[index];
+                    r += (color >>> 16) & 0xff;
+                    g += (color >>> 8) & 0xff;
+                    b += color & 0xff;
+                    a += color >>> 24;
+                }
+                int n = samples[i].length;
+                drawing[i] = ((a / n) << 24) | ((r / n) << 16) | ((g / n) << 8) | (b / n);
+            }
+            synchronized (this) {
+                int[] previous = ready;
+                ready = drawing;
+                drawing = previous;
             }
         }
     }

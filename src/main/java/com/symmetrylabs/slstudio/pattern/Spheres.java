@@ -18,7 +18,6 @@ public class Spheres extends LXPattern {
     private CompoundParameter hueVariance = new CompoundParameter("HueVar", 50, 0, 180);
     private final SawLFO lfo = new SawLFO(0, 1, 10000);
     private final SinLFO sinLfo = new SinLFO(0, 1, periodParameter);
-    private final float centerX, centerY, centerZ;
 
     class Sphere {
         float x, y, z;
@@ -35,23 +34,16 @@ public class Spheres extends LXPattern {
         addParameter(hueVariance);
         addModulator(lfo).trigger();
         addModulator(sinLfo).trigger();
-        centerX = (model.xMax + model.xMin) / 2;
-        centerY = (model.yMax + model.yMin) / 2;
-        centerZ = (model.zMax + model.zMin) / 2;
 
         spheres = new Sphere[2];
 
         spheres[0] = new Sphere();
         spheres[0].x = model.xMin;
-        spheres[0].y = centerY;
-        spheres[0].z = centerZ;
         spheres[0].hue = palette.getHuef() - hueVariance.getValuef() / 2;
         spheres[0].radius = 50;
 
         spheres[1] = new Sphere();
         spheres[1].x = model.xMax;
-        spheres[1].y = centerY;
-        spheres[1].z = centerZ;
         spheres[1].hue = palette.getHuef() + hueVariance.getValuef() / 2;
         spheres[1].radius = 50;
     }
@@ -67,9 +59,11 @@ public class Spheres extends LXPattern {
         spheres[0].hue = palette.getHuef() - hueVariance.getValuef() / 2;
         spheres[1].hue = palette.getHuef() + hueVariance.getValuef() / 2;
 
-        spheres[0].x = model.xMin + sinLfoValue * model.xMax;
-        spheres[1].x = model.xMax - sinLfoValue * model.xMax;
+        spheres[0].x = model.xMin + sinLfoValue * model.xRange;
+        spheres[1].x = model.xMax - sinLfoValue * model.xRange;
 
+        spheres[0].y = spheres[1].y = model.cy;
+        spheres[0].z = spheres[1].z = model.cz;
         spheres[0].radius = 100 * hueParameter.getValuef();
         spheres[1].radius = 100 * hueParameter.getValuef();
 

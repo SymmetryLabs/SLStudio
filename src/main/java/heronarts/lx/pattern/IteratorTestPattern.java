@@ -22,6 +22,7 @@ package heronarts.lx.pattern;
 
 import heronarts.lx.LX;
 import heronarts.lx.LXPattern;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.modulator.SawLFO;
 import heronarts.lx.parameter.CompoundParameter;
 import heronarts.lx.parameter.FunctionalParameter;
@@ -47,6 +48,12 @@ public class IteratorTestPattern extends LXPattern {
         addParameter(speed);
         setAutoCycleEligible(false);
         startModulator(this.index = new SawLFO(0, lx.total, period));
+    }
+
+    @Override
+    protected void onModelChanged(LXModel model) {
+        super.onModelChanged(model);
+        index.setRange(0, model.size);
     }
 
     @Override

@@ -226,6 +226,11 @@ public abstract class LXBus extends LXModelComponent implements LXOscComponent {
         return bus.vectorArray;
     }
 
+    /** Version of the contents, used together with the vector array identity. */
+    public final int getVectorVersion() {
+        return vectorSource == null ? model.geometryVersion : vectorSource.getOutputVersion();
+    }
+
     protected void setVectorArray(LXVector[] newVectorArray, LXWarp newVectorSource) {
         vectorArray = newVectorArray;
         vectorSource = newVectorSource;

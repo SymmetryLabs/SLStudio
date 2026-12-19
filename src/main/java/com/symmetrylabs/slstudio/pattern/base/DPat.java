@@ -7,6 +7,7 @@ import com.symmetrylabs.util.NoiseUtils;
 import heronarts.lx.LX;
 import heronarts.lx.PolyBuffer;
 import heronarts.lx.midi.LXMidiOutput;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.model.LXPoint;
 import heronarts.lx.parameter.BooleanParameter;
 import heronarts.lx.parameter.CompoundParameter;
@@ -60,11 +61,15 @@ public abstract class DPat extends SLPattern<SLModel> {
     }
 
     public PVector getNorm(PVector vec) {
-        return new PVector(vec.x / mMax.x, vec.y / mMax.y, vec.z / mMax.z);
+        return new PVector(normalizeAxis(vec.x, mMax.x), normalizeAxis(vec.y, mMax.y), normalizeAxis(vec.z, mMax.z));
     }
 
     public void setNorm(PVector vec) {
-        vec.set(vec.x / mMax.x, vec.y / mMax.y, vec.z / mMax.z);
+        vec.set(normalizeAxis(vec.x, mMax.x), normalizeAxis(vec.y, mMax.y), normalizeAxis(vec.z, mMax.z));
+    }
+
+    private static float normalizeAxis(float v, float span) {
+        return span < 1e-3f ? .5f : v / span;
     }
 
     public void setRand(PVector vec) {
@@ -148,7 +153,7 @@ public abstract class DPat extends SLPattern<SLModel> {
     // }
 
     public float random(float max) {
-        return (float)splittableRandom.nextDouble((double)max);
+        return max > 0 ? (float) splittableRandom.nextDouble(max) : 0;
     }
 
     protected float random(float min, float max) {
@@ -168,7 +173,7 @@ public abstract class DPat extends SLPattern<SLModel> {
     }
 
     protected float randctr(float a) {
-        return (float) (splittableRandom.nextDouble((double) a) - a * 0.5f);
+        return random(a) - a * .5f;
     }
 
     protected float min4(float a, float b, float c, float d) {
@@ -261,6 +266,19 @@ public abstract class DPat extends SLPattern<SLModel> {
         addParameter(pJog);
         addParameter(pGrey);
 
+        resetBounds();
+        //println (model.xMin + " " + model.yMin + " " +  model.zMin);
+        //println (model.xMax + " " + model.yMax + " " +  model.zMax);
+        //for (MidiOutputDevice o: RWMidi.getOutputDevices()) { if (o.toString().contains("APC")) { APCOut = o.createOutput(); break;}}
+    }
+
+    @Override
+    protected void onModelGeometryChanged(LXModel model) {
+        super.onModelGeometryChanged(model);
+        resetBounds();
+    }
+
+    private void resetBounds() {
         modmin = new PVector(model.xMin, model.yMin, model.zMin);
         mMax = new PVector(model.xMax, model.yMax, model.zMax);
         mMax.sub(modmin);
@@ -270,9 +288,6 @@ public abstract class DPat extends SLPattern<SLModel> {
         mHalf = new PVector(.5f, .5f, .5f);
         xWaveNz = new float[MathUtils.ceil(mMax.y) + 1];
         yWaveNz = new float[MathUtils.ceil(mMax.x) + 1];
-        //println (model.xMin + " " + model.yMin + " " +  model.zMin);
-        //println (model.xMax + " " + model.yMax + " " +  model.zMax);
-        //for (MidiOutputDevice o: RWMidi.getOutputDevices()) { if (o.toString().contains("APC")) { APCOut = o.createOutput(); break;}}
     }
 
     public float spin() {
@@ -307,6 +322,7 @@ public abstract class DPat extends SLPattern<SLModel> {
 
     @Override
     public void run(double deltaMs, PolyBuffer.Space space) {
+        if (model.size == 0) return;
           /* pre patternControls UI
                     if (this == midiEngine.getFocusedPattern()) {
                         String Text1="", Text2="";
@@ -331,10 +347,10 @@ public abstract class DPat extends SLPattern<SLModel> {
         final float wvAmp = val(pWave), sprk = val(pSpark);
         if (wvAmp > 0) {
             for (int i = 0; i < MathUtils.ceil(mMax.x) + 1; i++)
-                yWaveNz[i] = wvAmp * (NoiseUtils.noise((float) (i / (mMax.x * .3f) - (2e3 + NoiseMove) / 1500f)) - .5f) * (mMax.y / 2f);
+                yWaveNz[i] = wvAmp * (NoiseUtils.noise((float) (i / (Math.max(1f, mMax.x) * .3f) - (2e3 + NoiseMove) / 1500f)) - .5f) * (mMax.y / 2f);
 
             for (int i = 0; i < MathUtils.ceil(mMax.y) + 1; i++)
-                xWaveNz[i] = wvAmp * (NoiseUtils.noise((float) (i / (mMax.y * .3f) - (1e3 + NoiseMove) / 1500f)) - .5f) * (mMax.x / 2f);
+                xWaveNz[i] = wvAmp * (NoiseUtils.noise((float) (i / (Math.max(1f, mMax.y) * .3f) - (1e3 + NoiseMove) / 1500f)) - .5f) * (mMax.x / 2f);
         }
 
         int[] colors = (int[]) getArray(SRGB8);
@@ -376,7 +392,7 @@ public abstract class DPat extends SLPattern<SLModel> {
                 tP.set(mMax.x - P.x, mMax.y - P.y, mMax.z - P.z);
                 cNew = Ops8.add(cNew, CalcPoint(tP));
             }
-            if (pXdup.getValueb()) {
+            if (pXdup.getValueb() && mMax.x > 0) {
                 tP.set((P.x + mMax.x * .5f) % mMax.x, P.y, P.z);
                 cNew = Ops8.add(cNew, CalcPoint(tP));
             }

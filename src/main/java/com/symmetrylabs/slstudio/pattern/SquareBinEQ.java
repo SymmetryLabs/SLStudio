@@ -59,18 +59,17 @@ public class SquareBinEQ extends SLPattern<SLModel> {
         eq.release.setNormalized(release.getValuef());
         eq.slope.setNormalized(slope.getValuef());
 
-        yOffset += speed.getValuef() * model.yRange * (float) deltaMs / 1000f;
-        yOffset = yOffset % model.yRange;
-        if (yOffset < 0) {
-            yOffset += model.yRange;
-        }
+        final float height = model.yRange < 1e-3f ? 1 : model.yRange;
+        yOffset += speed.getValuef() * height * (float) deltaMs / 1000f;
+        yOffset %= height;
+        if (yOffset < 0) yOffset += height;
 
         int numBins = (int) bins.getValue();
 
         model.forEachPoint((start, end) -> {
             for (LXVector v : getVectors(start, end)) {
                 float yPos = v.y - model.yMin + yOffset;
-                float yNorm = (yPos % model.yRange) / model.yRange;
+                float yNorm = (yPos % height) / height;
                 if (yNorm < 0) {
                     yNorm += 1;
                 }
@@ -84,13 +83,14 @@ public class SquareBinEQ extends SLPattern<SLModel> {
                 );
                 float value = eq.getBandf(eqBand);
 
-                float zRel = (model.zMax - v.z) / model.zRange;
                 float fade = zFade.getValuef();
                 float b;
-                if (fade < 0.001f) {
-                    b = (zRel <= value) ? 100f : 0f;
+                if (model.zRange < 1e-3f) {
+                    b = 100f * value;
                 } else {
-                    b = constrain(100f - 100f * (zRel - value) / fade, 0f, 100f);
+                    float zRel = (model.zMax - v.z) / model.zRange;
+                    b = fade < 0.001f ? (zRel <= value ? 100f : 0f)
+                        : constrain(100f - 100f * (zRel - value) / fade, 0f, 100f);
                 }
 
                 float h = (palette.getHuef() + visualBand * 15f * hueShift.getValuef()) % 360f;

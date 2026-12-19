@@ -345,57 +345,58 @@ public class TraktorPlayNeue extends DPat
         int ctemp = 0;
 
 
-        switch (pShape.getValuei()) {
-            case 0:   int j= (int) constrain((model.xMax - Px.x) / model.xMax * FRAME_WIDTH, 0, FRAME_WIDTH-1);
-                int pos = (index + FRAME_WIDTH - j) % FRAME_WIDTH;
+        int shape = pShape.getValuei();
+        int pos = Traktor.historyIndex(index, FRAME_WIDTH, Px.x, mMax.x);
+        if (mMax.y < 1e-3f && (shape <= 6 || shape == 9)) {
+            return Traktor.flatColor(0f + .8f * MathUtils.abs(Px.x - mCtr.x), bass[pos], treble[pos]);
+        }
+        switch (shape) {
+            case 0:
                 ctemp = lx.hsb(
-                    360 + 0.0f + .8f*MathUtils.abs(Px.x-model.cx),
-                    constrain(10000/(1+MathUtils.abs(Px.y- model.cy)) ,0, 100),
-                    constrain(9 * (bass[pos]*model.cy*traktortime - .25f*MathUtils.abs(Px.y - model.cy*traktortime)*rad), 0, 50)
+                    360 + 0.0f + .8f*MathUtils.abs(Px.x-mCtr.x),
+                    constrain(10000/(1+MathUtils.abs(Px.y- mCtr.y)) ,0, 100),
+                    constrain(9 * (bass[pos]*mCtr.y*traktortime - .25f*MathUtils.abs(Px.y - mCtr.y*traktortime)*rad), 0, 50)
                 );
                 ctemp = PImage.blendColor(ctemp, lx.hsb(
-                    400 + 0.0f + .5f*MathUtils.abs(Px.x-model.cx),
-                    constrain(10000/(1+MathUtils.abs(Px.y- model.cy)) ,0, 100),
-                    constrain(5 * (treble[pos]*.6f*model.cy*traktortime - MathUtils.abs(Px.y - model.cy*traktortime)*rad), 0, 50)), ADD);
+                    400 + 0.0f + .5f*MathUtils.abs(Px.x-mCtr.x),
+                    constrain(10000/(1+MathUtils.abs(Px.y- mCtr.y)) ,0, 100),
+                    constrain(5 * (treble[pos]*.6f*mCtr.y*traktortime - MathUtils.abs(Px.y - mCtr.y*traktortime)*rad), 0, 50)), ADD);
                 V.set(Pn.x, yt                , Pn.z);              break;  // bouncing line
-            case 1:   j= (int) constrain((model.xMax - Px.x) / model.xMax * FRAME_WIDTH, 0, FRAME_WIDTH-1);
-                pos = (index + FRAME_WIDTH - j) % FRAME_WIDTH;
+            case 1:
                 ctemp = lx.hsb(
-                    360 + 0.0f + .8f*MathUtils.abs(Px.x-model.cx),
+                    360 + 0.0f + .8f*MathUtils.abs(Px.x-mCtr.x),
                     100,
-                    constrain(9 * (bass[pos]*model.cy*yt - MathUtils.abs(Px.y - model.cy*map(cos(PConstants.PI*t * Pn.x),-1,1,0,2)+ 5 )*rad ), 0, 100)
+                    constrain(9 * (bass[pos]*mCtr.y*yt - MathUtils.abs(Px.y - mCtr.y*map(cos(PConstants.PI*t * Pn.x),-1,1,0,2)+ 5 )*rad ), 0, 100)
                 );
                 ctemp = PImage.blendColor(ctemp, lx.hsb(
-                    400 + 0.0f + .5f*MathUtils.abs(Px.x-model.cx),
+                    400 + 0.0f + .5f*MathUtils.abs(Px.x-mCtr.x),
                     60,
-                    constrain(5 * (treble[pos]*.6f*model.cy*yt - MathUtils.abs(Px.y - model.cy*map(cos(PConstants.PI*t * Pn.x),-1,1,0,2) )*rad), 0, 100)), ADD);
+                    constrain(5 * (treble[pos]*.6f*mCtr.y*yt - MathUtils.abs(Px.y - mCtr.y*map(cos(PConstants.PI*t * Pn.x),-1,1,0,2) )*rad), 0, 100)), ADD);
 
                 V.set(Pn.x, map(cos(PConstants.PI*t * Pn.x),-1,1,0,1)  , Pn.z);              break;  // top tap
-            case 2:    j= (int) constrain((model.xMax - Px.x) / model.xMax * FRAME_WIDTH, 0, FRAME_WIDTH-1);
-                pos = (index + FRAME_WIDTH - j) % FRAME_WIDTH;
+            case 2:
                 ctemp = lx.hsb(
-                    360 + 0.0f + .8f*MathUtils.abs(Px.x-model.cx),
+                    360 + 0.0f + .8f*MathUtils.abs(Px.x-mCtr.x),
                     100,
-                    constrain(9 * (bass[pos]*model.cy*(bnc*map(Pn.x<.5f?Pn.x:1-Pn.x,0,.5f ,0,t-.5f)+1) - MathUtils.abs(Px.y - model.cy*(bnc*map(Pn.x<.5f?Pn.x:1-Pn.x,0,.5f ,0,t-.5f)+1))*rad ), 0, 100)
+                    constrain(9 * (bass[pos]*mCtr.y*(bnc*map(Pn.x<.5f?Pn.x:1-Pn.x,0,.5f ,0,t-.5f)+1) - MathUtils.abs(Px.y - mCtr.y*(bnc*map(Pn.x<.5f?Pn.x:1-Pn.x,0,.5f ,0,t-.5f)+1))*rad ), 0, 100)
                 );
                 ctemp = PImage.blendColor(ctemp, lx.hsb(
-                    400 + 0.0f + .5f*MathUtils.abs(Px.x-model.cx),
+                    400 + 0.0f + .5f*MathUtils.abs(Px.x-mCtr.x),
                     60,
-                    constrain(5 * (treble[pos]*.6f*model.cy*(bnc*map(Pn.x<.5f?Pn.x:1-Pn.x,0,.5f ,0,t-.5f)+ 1) - MathUtils.abs(Px.y - model.cy*(bnc*map(Pn.x<.5?Pn.x:1-Pn.x,0,.5f ,0,t-.5f)+1))*rad ), 0, 100)), ADD);
+                    constrain(5 * (treble[pos]*.6f*mCtr.y*(bnc*map(Pn.x<.5f?Pn.x:1-Pn.x,0,.5f ,0,t-.5f)+ 1) - MathUtils.abs(Px.y - mCtr.y*(bnc*map(Pn.x<.5?Pn.x:1-Pn.x,0,.5f ,0,t-.5f)+1))*rad ), 0, 100)), ADD);
                 V.set(Pn.x, bnc*map(Pn.x<.5f?Pn.x:1-Pn.x,0,.5f ,0,t-.5f)+.5f, Pn.z);        break;  // V shape
-            case 3:  j= (int) constrain((model.xMax - Px.x) / model.xMax * FRAME_WIDTH, 0, FRAME_WIDTH-1);
-                pos = (index + FRAME_WIDTH - j) % FRAME_WIDTH;
+            case 3:
                 float ptime = Pn.x < cMidNorm.x ? map(Pn.x,0,cMidNorm.x, 1,2*yt) :
                     map(Pn.x,cMidNorm.x,1, 2*yt,1);
                 ctemp = lx.hsb(
-                    360 + 0.0f + .8f*MathUtils.abs(Px.x-model.cx),
+                    360 + 0.0f + .8f*MathUtils.abs(Px.x-mCtr.x),
                     100,
-                    constrain(9 * (bass[pos]*model.cy*ptime - MathUtils.abs(Px.y - model.cy*ptime )), 0, 100)
+                    constrain(9 * (bass[pos]*mCtr.y*ptime - MathUtils.abs(Px.y - mCtr.y*ptime )), 0, 100)
                 );
                 ctemp = PImage.blendColor(ctemp, lx.hsb(
-                    400 + 0.0f + .5f*MathUtils.abs(Px.x-model.cx),
+                    400 + 0.0f + .5f*MathUtils.abs(Px.x-mCtr.x),
                     60,
-                    constrain(5 * (treble[pos]*.6f*model.cy*ptime - MathUtils.abs(Px.y - model.cy*ptime)), 0, 100)), ADD);
+                    constrain(5 * (treble[pos]*.6f*mCtr.y*ptime - MathUtils.abs(Px.y - mCtr.y*ptime)), 0, 100)), ADD);
                 V.set(Pn.x, Pn.x < cMidNorm.x ? map(Pn.x,0,cMidNorm.x, .5f,yt) :
                     map(Pn.x,cMidNorm.x,1, yt,.5f), Pn.z);
                 break;  //  Random V shape
@@ -404,17 +405,15 @@ public class TraktorPlayNeue extends DPat
                 map(Pn.x,cMidNorm.x,1, 2*yt,.5f)) +
                 .5f*(Pn.z < cMidNorm.z ?   map(Pn.z,0,cMidNorm.z, .5f,2*yt) :
                     map(Pn.z,cMidNorm.z,1, 2*yt,.5f));
-                j= (int) constrain((model.xMax - Px.x) / model.xMax * FRAME_WIDTH, 0, FRAME_WIDTH-1);
-                pos = (index + FRAME_WIDTH - j) % FRAME_WIDTH;
                 ctemp = lx.hsb(
-                    360 + 0.0f + .8f*MathUtils.abs(Px.x-model.cx),
+                    360 + 0.0f + .8f*MathUtils.abs(Px.x-mCtr.x),
                     100,
-                    constrain(9 * (bass[pos]*model.cy*ptime - MathUtils.abs(Px.y - model.cy*ptime)), 0, 100)
+                    constrain(9 * (bass[pos]*mCtr.y*ptime - MathUtils.abs(Px.y - mCtr.y*ptime)), 0, 100)
                 );
                 ctemp = PImage.blendColor(ctemp, lx.hsb(
-                    400 + 0.0f + .5f*MathUtils.abs(Px.x-model.cx),
+                    400 + 0.0f + .5f*MathUtils.abs(Px.x-mCtr.x),
                     60,
-                    constrain(5 * (treble[pos]*.6f*model.cy*ptime - MathUtils.abs(Px.y - model.cy*ptime)), 0, 100)), ADD);
+                    constrain(5 * (treble[pos]*.6f*mCtr.y*ptime - MathUtils.abs(Px.y - mCtr.y*ptime)), 0, 100)), ADD);
 
                 //irrelevant code for Play, just keeping here in case I end up wanting to use later.
                 V.set(Pn.x, .5f*(Pn.x < cMidNorm.x ?   map(Pn.x,0,cMidNorm.x, .5f,yt) :
@@ -422,38 +421,33 @@ public class TraktorPlayNeue extends DPat
                     .5f*(Pn.z < cMidNorm.z ?   map(Pn.z,0,cMidNorm.z, .5f,yt) :
                         map(Pn.z,cMidNorm.z,1, yt,.5f)), Pn.z);    break;  //  Random Pyramid shape
 
-            case 5:   j= (int) constrain((model.xMax - Px.x) / model.xMax * FRAME_WIDTH, 0, FRAME_WIDTH-1);
-                pos = (index + FRAME_WIDTH - j) % FRAME_WIDTH;
+            case 5:
                 ptime = bnc*map((Pn.x-.5f)*(Pn.x-.5f),0,.25f,0,t-.5f)+1;
                 ctemp = lx.hsb(
-                    360 + 0.0f + .8f*MathUtils.abs(Px.x-model.cx),
+                    360 + 0.0f + .8f*MathUtils.abs(Px.x-mCtr.x),
                     100,
-                    constrain(9 * (bass[pos]*model.cy*ptime - MathUtils.abs(Px.y - model.cy*ptime)), 0, 100)
+                    constrain(9 * (bass[pos]*mCtr.y*ptime - MathUtils.abs(Px.y - mCtr.y*ptime)), 0, 100)
                 );
                 ctemp = PImage.blendColor(ctemp, lx.hsb(
-                    400 + 0.0f + .5f*MathUtils.abs(Px.x-model.cx),
+                    400 + 0.0f + .5f*MathUtils.abs(Px.x-mCtr.x),
                     60,
-                    constrain(5 * (treble[pos]*.6f*model.cy*ptime - MathUtils.abs(Px.y - model.cy*ptime)), 0, 100)), ADD);
+                    constrain(5 * (treble[pos]*.6f*mCtr.y*ptime - MathUtils.abs(Px.y - mCtr.y*ptime)), 0, 100)), ADD);
 
                 V.set(Pn.x, bnc*map((Pn.x-.5f)*(Pn.x-.5f),0,.25f,0,t-.5f)+.5f, Pn.z);        break;  // wings
-            case 6:    j= (int) constrain((model.xMax - Px.x) / model.xMax * FRAME_WIDTH, 0, FRAME_WIDTH-1);
-                pos = (index + FRAME_WIDTH - j) % FRAME_WIDTH;
+            case 6:
                 ptime = bnc*map((mp  -.5f)*(mp  -.5f),0,.25f,0,t-.5f)+1;
-                ctemp=lx.hsb(360 + 0.0f + .8f*MathUtils.abs(Px.x-model.cx),
+                ctemp=lx.hsb(360 + 0.0f + .8f*MathUtils.abs(Px.x-mCtr.x),
                     100,
-                    constrain(9 * (bass[pos]*model.cy*ptime - MathUtils.abs(Px.y - model.cy*ptime)), 0, 100)
+                    constrain(9 * (bass[pos]*mCtr.y*ptime - MathUtils.abs(Px.y - mCtr.y*ptime)), 0, 100)
                 );
                 ctemp = PImage.blendColor(ctemp, lx.hsb(
-                    400 + 0.0f + .5f*MathUtils.abs(Px.x-model.cx),
+                    400 + 0.0f + .5f*MathUtils.abs(Px.x-mCtr.x),
                     60,
-                    constrain(5 * (treble[pos]*.6f*model.cy*ptime - MathUtils.abs(Px.y - model.cy*ptime)), 0, 100)), ADD);
+                    constrain(5 * (treble[pos]*.6f*mCtr.y*ptime - MathUtils.abs(Px.y - mCtr.y*ptime)), 0, 100)), ADD);
 
                 V.set(Pn.x, bnc*map((mp  -.5f)*(mp  -.5f),0,.25f,0,t-.5f)+.5f, Pn.z);        break;  // wings
 
             case 7:
-
-                int theta = (int) constrain( (model.xMax - Px.x) / (model.xMax * FRAME_WIDTH), 0, FRAME_WIDTH-1 );
-                pos = (index + FRAME_WIDTH - theta) % FRAME_WIDTH;
 
                 // ctemp = lx.hsb(
                 // 360 + 0.0f + .8*MathUtils.abs(Px.x-clockRadius.x),
@@ -480,17 +474,16 @@ public class TraktorPlayNeue extends DPat
                 d = constrain(30*(rad*40-d),0,100);
                 return lx.hsb(lxh(),100, d); // clock
 
-            case 9:  j= (int) constrain((model.xMax - Px.x) / model.xMax * FRAME_WIDTH, 0, FRAME_WIDTH-1);
-                pos = (index + FRAME_WIDTH - j) % FRAME_WIDTH;
+            case 9:
                 ctemp = lx.hsb(
-                    360 + 0.0f + .8f*MathUtils.abs(Px.x-model.cx),
+                    360 + 0.0f + .8f*MathUtils.abs(Px.x-mCtr.x),
                     100,
-                    constrain(9 * (bass[pos]*model.cy*yt - MathUtils.abs(Px.y - model.cy*yt+ 5)), 0, 100)
+                    constrain(9 * (bass[pos]*mCtr.y*yt - MathUtils.abs(Px.y - mCtr.y*yt+ 5)), 0, 100)
                 );
                 ctemp = PImage.blendColor(ctemp, lx.hsb(
-                    400 + 0.0f + .5f*MathUtils.abs(Px.x-model.cx),
+                    400 + 0.0f + .5f*MathUtils.abs(Px.x-mCtr.x),
                     60,
-                    constrain(5 * (treble[pos]*.6f*model.cy*yt - MathUtils.abs(Px.y - model.cy*yt)), 0, 100)), ADD);
+                    constrain(5 * (treble[pos]*.6f*mCtr.y*yt - MathUtils.abs(Px.y - mCtr.y*yt)), 0, 100)), ADD);
                 return ctemp;
             //  r = amp*200 * map(bnc,0,1,1,sin(PI*t));
             //       d = min(

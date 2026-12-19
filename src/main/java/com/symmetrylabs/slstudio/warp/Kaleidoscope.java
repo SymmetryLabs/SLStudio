@@ -7,18 +7,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 import heronarts.lx.LX;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.parameter.BooleanParameter;
 import heronarts.lx.parameter.CompoundParameter;
 import heronarts.lx.parameter.DiscreteParameter;
 import heronarts.lx.transform.LXProjection;
 import heronarts.lx.transform.LXVector;
-import heronarts.lx.warp.LXWarp;
 import processing.core.PVector;
 
 public class Kaleidoscope extends SLWarp {
-    private CompoundParameter cxParam = new CompoundParameter("cx", model.cx, model.xMin, model.xMax);
-    private CompoundParameter cyParam = new CompoundParameter("cy", model.cy, model.yMin, model.yMax);
-    private CompoundParameter czParam = new CompoundParameter("cz", model.cz, model.zMin, model.zMax);
+    private final WarpCenter center = new WarpCenter(model);
     private CompoundParameter latParam = new CompoundParameter("lat", 0, -90, 90);
     private CompoundParameter lonParam = new CompoundParameter("lon", 0, -180, 180);
     private CompoundParameter turnParam = new CompoundParameter("turn", 0, -180, 180);
@@ -30,9 +28,9 @@ public class Kaleidoscope extends SLWarp {
     public Kaleidoscope(LX lx) {
         super(lx);
 
-        addParameter(cxParam);
-        addParameter(cyParam);
-        addParameter(czParam);
+        addParameter(center.x);
+        addParameter(center.y);
+        addParameter(center.z);
         addParameter(latParam);
         addParameter(lonParam);
         addParameter(turnParam);
@@ -41,12 +39,16 @@ public class Kaleidoscope extends SLWarp {
     }
 
     @Override
+    protected void onModelGeometryChanged(LXModel model) {
+        center.remap(model);
+    }
+
+    @Override
     public boolean run(double deltaMs, boolean inputVectorsChanged) {
-        if (inputVectorsChanged || getAndClearParameterChangeDetectedFlag()) {
-            System.out.println("Recomputing Kaleidoscope warp (" + inputVectors.length + " vectors)...");
-            float cx = cxParam.getValuef();
-            float cy = cyParam.getValuef();
-            float cz = czParam.getValuef();
+        if (getAndClearParameterChangeDetectedFlag() || inputVectorsChanged) {
+            float cx = center.x.getValuef();
+            float cy = center.y.getValuef();
+            float cz = center.z.getValuef();
             float lat = latParam.getValuef();
             float lon = lonParam.getValuef();
             float turn = turnParam.getValuef();

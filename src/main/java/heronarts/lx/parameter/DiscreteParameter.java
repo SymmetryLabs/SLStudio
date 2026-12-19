@@ -224,7 +224,7 @@ public class DiscreteParameter extends LXListenableNormalizedParameter {
     }
 
     public double getNormalized() {
-        return (getValue() - this.minValue) / (this.range - 1);
+        return this.range == 1 ? 0 : (getValue() - this.minValue) / (this.range - 1);
     }
 
     public float getNormalizedf() {

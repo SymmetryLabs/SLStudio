@@ -329,6 +329,11 @@ public class LXPatternBank extends LXModulatorComponent implements LXOscComponen
         for (Listener listener : listeners) listener.patternDidChange(this, active);
     }
 
+    void invalidateRenderedLayer() {
+        renderedRow = -1;
+        held = false;
+    }
+
     PolyBuffer render(int row, double deltaMs, PolyBuffer.Space space, boolean outgoing) {
         // A stateful bank effect is shared by both rows. Hold its outgoing result
         // while the incoming layer takes over, rather than advancing it twice.
@@ -347,11 +352,13 @@ public class LXPatternBank extends LXModulatorComponent implements LXOscComponen
             LXWarp source = channel.vectorSource;
             LXPattern pattern = patterns.get(row);
             double frameMs = hold ? 0 : LXChannel.scaledTime(deltaMs, bankEffects);
-            channel.runPatternScoped(pattern, frameMs, space, vectors, source);
-            if (channel.vectorArray != vectors || channel.vectorSource != source) {
-                channel.setVectorArray(vectors, source);
+            try {
+                channel.runPatternScoped(pattern, frameMs, space, polyBuffer);
+            } finally {
+                if (channel.vectorArray != vectors || channel.vectorSource != source) {
+                    channel.setVectorArray(vectors, source);
+                }
             }
-            polyBuffer.copyFrom(pattern, space);
             for (LXEffect effect : bankEffects) {
                 PatternErrorGuard.run(effect, "bank effect " + effect.getLabel(), () -> {
                     effect.setPolyBuffer(polyBuffer);

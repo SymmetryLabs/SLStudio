@@ -2,10 +2,12 @@ package com.symmetrylabs.slstudio.pattern;
 
 import com.symmetrylabs.color.Ops16;
 import com.symmetrylabs.slstudio.model.SLModel;
+import com.symmetrylabs.slstudio.pattern.base.ModelParameter;
 import com.symmetrylabs.slstudio.pattern.base.SLPattern;
 import heronarts.lx.LX;
 import heronarts.lx.PolyBuffer;
 import heronarts.lx.color.LXColor;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.parameter.BooleanParameter;
 import heronarts.lx.parameter.CompoundParameter;
 import heronarts.lx.parameter.DiscreteParameter;
@@ -160,9 +162,9 @@ public class Crystalline extends SLPattern<SLModel> {
 
     private final DiscreteParameter count = new DiscreteParameter("count", 3, 0, 40);
     private final CompoundParameter width = new CompoundParameter("width", 260, 800);
-    private final CompoundParameter cx = new CompoundParameter("cx", model.cx, model.xMin, model.xMax);
-    private final CompoundParameter cy = new CompoundParameter("cy", model.cy, model.yMin, model.yMax);
-    private final CompoundParameter cz = new CompoundParameter("cz", model.cz, model.zMin, model.zMax);
+    private final ModelParameter cx = ModelParameter.relative("cx", .5, model.xMin, model.xMax);
+    private final ModelParameter cy = ModelParameter.relative("cy", .5, model.yMin, model.yMax);
+    private final ModelParameter cz = ModelParameter.relative("cz", .5, model.zMin, model.zMax);
     private final CompoundParameter linearVelocity = new CompoundParameter("lvel", 0.02, -4, 4);
     private final CompoundParameter cutWhite = new CompoundParameter("cutwhite", 0.1, 0, 1);
     private final CompoundParameter radialWidth = new CompoundParameter("rwidth", 60, 1, 800);
@@ -192,6 +194,14 @@ public class Crystalline extends SLPattern<SLModel> {
         addParameter(reset);
         reset.setShouldSerialize(false);
         refillDirs();
+    }
+
+    @Override
+    protected void onModelGeometryChanged(LXModel model) {
+        super.onModelGeometryChanged(model);
+        cx.remap(model.xMin, model.xMax);
+        cy.remap(model.yMin, model.yMax);
+        cz.remap(model.zMin, model.zMax);
     }
 
     @Override

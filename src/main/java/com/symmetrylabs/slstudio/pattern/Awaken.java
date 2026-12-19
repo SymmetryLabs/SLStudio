@@ -7,6 +7,7 @@ import com.symmetrylabs.slstudio.palettes.PaletteLibrary;
 import com.symmetrylabs.slstudio.pattern.base.SLPattern;
 import heronarts.lx.LX;
 import heronarts.lx.color.LXColor;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.modulator.SinLFO;
 import heronarts.lx.parameter.BooleanParameter;
 import heronarts.lx.parameter.CompoundParameter;
@@ -29,7 +30,7 @@ public class Awaken extends SLPattern<SLModel> {
     private final CompoundParameter speed =
         new CompoundParameter("speed", 200, 1, 760);
     private final CompoundParameter widthParam =
-        new CompoundParameter("width", model.rRange / 2, 1, 2 * model.rRange);
+        new CompoundParameter("width", model.rRange / 2, 1, Math.max(1f, 2 * model.rRange));
     private final BooleanParameter wipeOutParam = new BooleanParameter("wipeOut", true);
     private final BooleanParameter refillParam = new BooleanParameter("refill", true);
     private final BooleanParameter triggerParam =
@@ -59,6 +60,14 @@ public class Awaken extends SLPattern<SLModel> {
     }
 
     @Override
+    protected void onModelGeometryChanged(LXModel model) {
+        super.onModelGeometryChanged(model);
+        centers.clear();
+        double width = widthParam.getRange() == 0 ? model.rRange / 2 : widthParam.getBaseValue();
+        widthParam.setRange(1, Math.max(1f, 2 * model.rRange), width);
+    }
+
+    @Override
     public void onParameterChanged(LXParameter p) {
         if (p == triggerParam && triggerParam.getValueb()) {
             pickNewCenter();
@@ -68,8 +77,9 @@ public class Awaken extends SLPattern<SLModel> {
     }
 
     private void pickNewCenter() {
-        Center c = new Center();
         List<LXVector> vectors = getVectorList();
+        if (vectors.isEmpty()) return;
+        Center c = new Center();
         c.loc = vectors.get(rand.nextInt(vectors.size()));
         c.dist = 0;
         c.killDist = 0;
@@ -86,7 +96,8 @@ public class Awaken extends SLPattern<SLModel> {
 
     @Override
     public void run(double elapsedMs) {
-        if (refillParam.getValueb() && centers.size() == 0) {
+        if (model.size == 0) return;
+        if ((refillParam.isOn() || triggerParam.isOn()) && centers.isEmpty()) {
             pickNewCenter();
         }
 

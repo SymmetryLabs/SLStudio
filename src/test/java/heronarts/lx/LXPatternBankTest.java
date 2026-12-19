@@ -3,7 +3,9 @@ package heronarts.lx;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonParser;
+import com.symmetrylabs.shows.streetlamp.SquareSelectorEffect;
 import com.symmetrylabs.slstudio.ApplicationState;
+import com.symmetrylabs.slstudio.logging.PatternErrorGuard;
 import heronarts.lx.data.LXVersion;
 import heronarts.lx.model.LXModel;
 import heronarts.lx.model.LXPoint;
@@ -11,6 +13,7 @@ import heronarts.lx.osc.LXOscEngine;
 import heronarts.lx.osc.LXOscListener;
 import heronarts.lx.osc.OscMessage;
 import heronarts.lx.osc.OscPacket;
+import heronarts.lx.pattern.SolidColorPattern;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -18,7 +21,10 @@ import java.lang.reflect.Field;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 
 import static org.junit.Assert.*;
 
@@ -26,7 +32,7 @@ public class LXPatternBankTest {
     public static class Solid extends LXPattern {
         int color = 0xffff0000;
         public Solid(LX lx) { super(lx); }
-        @Override public void run(double deltaMs) { colors[0] = color; }
+        @Override public void run(double deltaMs) { Arrays.fill(colors, color); }
     }
 
     public static class Probe extends LXEffect {
@@ -71,6 +77,65 @@ public class LXPatternBankTest {
         receiver.oscMessage(new OscMessage(channel.getOscAddress() + path).add(value));
     }
 
+    private static LXModel strip(int count) {
+        LXPoint.resetIdCounter();
+        List<LXPoint> points = new ArrayList<>();
+        for (int i = 0; i < count; i++) points.add(new LXPoint(0, i, 0));
+        return new LXModel("strip", points);
+    }
+
+    @Test public void selectorsFollowRemapsWithoutErasingTheSourcePattern() {
+        SolidColorPattern solid = new SolidColorPattern(lx);
+        bank.addPattern(solid);
+        channel.goPattern(solid);
+        SquareSelectorEffect[] filters = {new SquareSelectorEffect(lx), new SquareSelectorEffect(lx),
+            new SquareSelectorEffect(lx), new SquareSelectorEffect(lx)};
+        channel.addPatternEffect(solid, filters[0]);
+        bank.addBankEffect(filters[1]);
+        channel.looks.get(2).addEffect(filters[2]);
+        channel.addEffect(filters[3]);
+        String[] paths = {"/bank/2/pattern/active/effect/1", "/bank/2/effect/2", "/look/active/effect/1", "/effect/2"};
+        for (int count : new int[] {4, 1, 0, 9, 4}) {
+            lx.setModelImmediate(strip(count), null);
+            for (int i = 0; i < filters.length; i++) {
+                assertSame(lx.model, filters[i].getModel());
+                send(paths[i] + "/enabled", 1);
+                assertTrue(paths[i], filters[i].isEnabled());
+                channel.loop(200);
+                assertEquals(count, channel.getColors().length);
+                for (int color : channel.getColors()) assertEquals(paths[i], 0, color >>> 24);
+                if (count > 0) {
+                    String selector = paths[i] + String.format("/S%02d", count - 1);
+                    send(selector, 1);
+                    channel.loop(200);
+                    for (int j = 0; j < count; j++) {
+                        assertEquals(paths[i], j == count - 1 ? 255 : 0, channel.getColors()[j] >>> 24);
+                    }
+                    send(selector, 0);
+                }
+                send(paths[i] + "/enabled", 0);
+                channel.loop(200);
+                for (int color : channel.getColors()) assertEquals(paths[i], 0xffff0000, color);
+                assertFalse(paths[i], PatternErrorGuard.isQuarantined(filters[i]));
+            }
+        }
+    }
+
+    @Test public void aHeldOutgoingBankRepaintsAfterAModelSwap() {
+        ((Solid) channel.banks.get(0).patterns.get(0)).color = 0xff000000;
+        group.enable();
+        channel.loop(200);
+        channel.transitionEnabled.setValue(true);
+        channel.goPattern(target);
+        channel.loop(10);
+        assertEquals(0xff00ff00, channel.getColors()[0]);
+        lx.setModelImmediate(strip(7), null);
+        channel.loop(10);
+        assertEquals(7, channel.getColors().length);
+        assertEquals(0xff00ff00, channel.getColors()[0]);
+        assertEquals(0xffff0000, channel.getColors()[6]);
+    }
+
     @Test public void transmitsExistingAndNewEffectsOnDistinctAddresses() throws Exception {
         InetAddress loopback = InetAddress.getByName("127.0.0.1");
         try (DatagramSocket socket = new DatagramSocket(0, loopback)) {
@@ -94,6 +159,15 @@ public class LXPatternBankTest {
                 assertEquals(probe.getOscAddress() + "/enabled", message.getAddressPattern().getValue());
                 assertTrue(message.getBoolean());
             }
+            SquareSelectorEffect selector = new SquareSelectorEffect(lx);
+            bank.addBankEffect(selector);
+            lx.setModelImmediate(strip(4), null);
+            selector.getParameter("S03").setValue(1);
+            DatagramPacket packet = new DatagramPacket(new byte[1024], 1024);
+            socket.receive(packet);
+            OscMessage changed = (OscMessage) OscPacket.parse(packet);
+            assertEquals(selector.getOscAddress() + "/S03", changed.getAddressPattern().getValue());
+            assertTrue(changed.getBoolean());
             osc.transmitActive.setValue(false);
         }
     }

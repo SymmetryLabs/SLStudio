@@ -3,7 +3,6 @@ package com.symmetrylabs.slstudio.pattern.raven;
 import heronarts.lx.LX;
 import heronarts.p3lx.P3LX;
 import processing.core.PGraphics;
-import processing.core.PVector;
 
 import static processing.core.PConstants.*;
 
@@ -12,12 +11,7 @@ public class RKPatternTest extends P3CubeMapPattern {
 
     public RKPatternTest(LX lx) {
 
-        super(
-            (P3LX) lx,
-            new PVector(lx.model.cx, lx.model.cy, lx.model.cz),
-            new PVector(lx.model.xRange, lx.model.yRange, lx.model.zRange),
-            200
-        );
+        super((P3LX) lx, 200);
 
     }
 

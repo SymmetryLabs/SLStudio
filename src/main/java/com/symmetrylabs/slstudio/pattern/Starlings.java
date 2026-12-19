@@ -10,10 +10,12 @@ import com.symmetrylabs.util.OctreeModelIndex;
 import heronarts.lx.LX;
 import heronarts.lx.PolyBuffer;
 import heronarts.lx.color.LXColor;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.model.LXPoint;
 import heronarts.lx.parameter.CompoundParameter;
 import heronarts.lx.parameter.DiscreteParameter;
 import heronarts.lx.parameter.EnumParameter;
+import heronarts.lx.transform.LXVector;
 import processing.core.PVector;
 
 import java.util.ArrayList;
@@ -116,12 +118,22 @@ public class Starlings extends SLPattern<SLModel> {
         addParameter(landRngParam);
     }
 
+    @Override
+    protected void onModelGeometryChanged(LXModel model) {
+        super.onModelGeometryChanged(model);
+        synchronized (starlings) { starlings.clear(); }
+        synchronized (falcons) { falcons.clear(); }
+        modelIndex = null;
+    }
+
     public void onVectorsChanged() {
         super.onVectorsChanged();
         modelIndex = new OctreeModelIndex(model, getVectors());
     }
 
     public void run(double deltaMs, PolyBuffer.Space space) {
+        if (model.size == 0) return;
+        if (modelIndex == null) modelIndex = new OctreeModelIndex(model, getVectors());
         updateStarlingCount(numStarParam.getValuei());
         updateFalconCount(numFalcParam.getValuei());
         advanceBirds(deltaMs * tmSclParam.getValue());
@@ -161,7 +173,7 @@ public class Starlings extends SLPattern<SLModel> {
         synchronized (falcons) {
             trimList(falcons, count);
             removeFarawayBirds(falcons);
-            float range = (model.xRange + model.yRange + model.zRange) / 3;
+            float range = Math.max(1f, (model.xRange + model.yRange + model.zRange) / 3);
             while (falcons.size() < count) {
                 float x = randomFloat(range*2, range*3) * (random.nextBoolean() ? 1 : -1);
                 float y = randomFloat(range*2, range*3) * (random.nextBoolean() ? 1 : -1);
@@ -261,7 +273,7 @@ public class Starlings extends SLPattern<SLModel> {
             colors[p.index] = 0;
         }
         for (Bird b : starlings) {
-            for (LXPoint p : modelIndex.pointsWithin(b.asLXPoint(), rad)) {
+            for (LXPoint p : modelIndex.pointsWithin(b.asVector(), rad)) {
                 int c = b.color;
                 int alpha = 255;
                 float sec = b.inFlight ? b.inFlightSec : b.landedSec;
@@ -320,7 +332,7 @@ public class Starlings extends SLPattern<SLModel> {
         int count = 0;
         for (Bird n : neighbours) {
             float d = b.pos.dist(n.pos);
-            if (d < sepRange) {
+            if (d > 0 && d < sepRange) {
                 float mag = sepForce / (d < 1 ? 1 : d);
                 accel.add(b.pos.copy().sub(n.pos).mult(mag / d));
                 count++;
@@ -335,7 +347,7 @@ public class Starlings extends SLPattern<SLModel> {
     private PVector getGravityAccel(Bird b) {
         return new PVector(
             model.cx - b.pos.x, model.cy - b.pos.y, model.cz - b.pos.z
-        ).div((model.xRange + model.yRange + model.zRange)/3);
+        ).div(Math.max(1f, (model.xRange + model.yRange + model.zRange) / 3));
     }
 
     private PVector getEscapeAccel(Bird b, List<Bird> falcons) {
@@ -365,7 +377,7 @@ public class Starlings extends SLPattern<SLModel> {
         boolean canLand = bird.inFlight && bird.safeSec >= landSecParam.getValuef();
 
         if (canLand) {
-            int count = modelIndex.pointsWithin(bird.asLXPoint(), landRngParam.getValuef()).size();
+            int count = modelIndex.pointsWithin(bird.asVector(), landRngParam.getValuef()).size();
             drag += landDrgParam.getValuef() * count;
             minSpeed = landSpdParam.getValuef() * 0.9f;
         }
@@ -374,18 +386,18 @@ public class Starlings extends SLPattern<SLModel> {
         float newSpeed = speed - dragAccel * deltaSec;
         if (newSpeed < minSpeed) newSpeed = minSpeed;
         if (newSpeed > maxSpeed) newSpeed = maxSpeed;
-        bird.vel.mult(newSpeed / speed);
+        if (speed > 0) bird.vel.mult(newSpeed / speed);
 
         if (yDrag > 0) {
             speed = Math.abs(bird.vel.y);
             dragAccel = yDrag * speed;
             newSpeed = speed - dragAccel * deltaSec;
             if (newSpeed < 0) newSpeed = 0;
-            bird.vel.y *= newSpeed / speed;
+            if (speed > 0) bird.vel.y *= newSpeed / speed;
         }
 
         if (canLand && bird.vel.mag() < landSpdParam.getValuef()) {
-            LXPoint point = modelIndex.nearestPoint(bird.asLXPoint());
+            LXPoint point = modelIndex.nearestPoint(bird.asVector());
             if (point != null) {
                 bird.pos = new PVector(point.x, point.y, point.z);
                 bird.vel = new PVector(0, 0, 0);
@@ -430,9 +442,9 @@ public class Starlings extends SLPattern<SLModel> {
                 case RANDOM:
                     return LXColor.hsb(nextHue += 10, sat, brt);
                 case PALETTE:
-                    return lx.palette.getColor(new LXPoint(x, y, z), sat, brt);
+                    return lx.palette.getColor(new LXVector(x, y, z), sat, brt);
                 case GREYSCALE:
-                    return LXColor.hsb(0, 0, lx.palette.getHue(new LXPoint(x, y, z)) * 100 / 360);
+                    return LXColor.hsb(0, 0, lx.palette.getHue(x, y, z) * 100 / 360);
             }
             return 0;
         }
@@ -453,8 +465,8 @@ public class Starlings extends SLPattern<SLModel> {
             this(point.x, point.y, point.z);
         }
 
-        public LXPoint asLXPoint() {
-            return new LXPoint(pos.x, pos.y, pos.z);
+        public LXVector asVector() {
+            return new LXVector(pos.x, pos.y, pos.z);
         }
     }
 

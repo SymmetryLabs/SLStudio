@@ -19,7 +19,12 @@ import io.github.lukehutch.fastclasspathscanner.scanner.ScanResult;
 import heronarts.lx.LX;
 import heronarts.lx.LXEffect;
 import heronarts.lx.LXPattern;
+import heronarts.lx.model.GridModel;
 import heronarts.lx.model.LXModel;
+import heronarts.lx.pattern.BouncingPattern;
+import heronarts.lx.pattern.GraphicEqualizerPattern;
+import heronarts.lx.pattern.GridPattern;
+import heronarts.lx.pattern.LifePattern;
 
 import com.symmetrylabs.slstudio.component.HiddenComponent;
 import com.symmetrylabs.slstudio.effect.SLEffect;
@@ -120,6 +125,12 @@ public class LXClassLoader {
     private static <T> boolean supportsModelClass(Class<? extends LXModel> modelClass, Class<T> componentClass) {
         if (modelClass == null) {
             return true;
+        }
+
+        // Older grid patterns read lx.width/height directly rather than extending GridPattern.
+        if (GridPattern.class.isAssignableFrom(componentClass) || componentClass == BouncingPattern.class ||
+            componentClass == GraphicEqualizerPattern.class || componentClass == LifePattern.class) {
+            return GridModel.class.isAssignableFrom(modelClass);
         }
 
         Type supportedModelType = null;

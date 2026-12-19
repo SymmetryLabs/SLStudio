@@ -3,9 +3,11 @@ package com.symmetrylabs.shows.pilots;
 import com.symmetrylabs.color.Ops8;
 import com.symmetrylabs.slstudio.model.Strip;
 import com.symmetrylabs.slstudio.model.StripsModel;
+import com.symmetrylabs.slstudio.pattern.base.ModelParameter;
 import com.symmetrylabs.slstudio.pattern.base.SLPattern;
 import heronarts.lx.LX;
 import heronarts.lx.color.LXColor;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.modulator.ADSREnvelope;
 import heronarts.lx.parameter.BooleanParameter;
 import heronarts.lx.parameter.CompoundParameter;
@@ -18,8 +20,8 @@ public class Jumpsuit<T extends Strip> extends SLPattern<StripsModel<T>> {
     private BooleanParameter yellowAttack = new BooleanParameter("y", false);
     private BooleanParameter redAttack = new BooleanParameter("r", false);
 
-    private CompoundParameter yellowCenter = new CompoundParameter("yc", model.cx, model.xMin, model.xMax);
-    private CompoundParameter redCenter = new CompoundParameter("rc", model.cx, model.xMin, model.xMax);
+    private ModelParameter yellowCenter = ModelParameter.relative("yc", .5, model.xMin, model.xMax);
+    private ModelParameter redCenter = ModelParameter.relative("rc", .5, model.xMin, model.xMax);
 
     private CompoundParameter rHit = new CompoundParameter("rhit", 30, 0, 120);
     private CompoundParameter yHit = new CompoundParameter("yhit", 30, 0, 120);
@@ -72,6 +74,13 @@ public class Jumpsuit<T extends Strip> extends SLPattern<StripsModel<T>> {
 
         addModulator(redADSR);
         addModulator(yellowADSR);
+    }
+
+    @Override
+    protected void onModelGeometryChanged(LXModel model) {
+        super.onModelGeometryChanged(model);
+        yellowCenter.remap(model.xMin, model.xMax);
+        redCenter.remap(model.xMin, model.xMax);
     }
 
     @Override

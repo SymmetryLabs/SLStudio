@@ -37,6 +37,8 @@ public class Noise extends LXWarp {
                     outputVectors[i] = random(1) < density.getValuef() ? ov : null;
                 }
             }
+        } else {
+            System.arraycopy(inputVectors, 0, outputVectors, 0, inputVectors.length);
         }
         return true;
     }

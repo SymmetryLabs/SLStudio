@@ -1,8 +1,10 @@
 package com.symmetrylabs.shows.penfoldswine;
 
+import com.symmetrylabs.slstudio.pattern.base.ModelParameter;
 import heronarts.lx.LX;
 import heronarts.lx.LXPattern;
 import heronarts.lx.color.LXColor;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.parameter.EnumParameter;
 import heronarts.lx.transform.LXVector;
 import heronarts.lx.modulator.QuadraticEnvelope;
@@ -24,8 +26,8 @@ public class TriggerableCircle extends LXPattern {
 
     final CompoundParameter rate = new CompoundParameter("rate", 5000, 500, 20000);
 
-    final CompoundParameter xPos = new CompoundParameter("xPos", model.cx, model.xMin, model.xMax);
-    final CompoundParameter yPos = new CompoundParameter("yPos", model.cy, model.yMin, model.yMax);
+    final ModelParameter xPos = ModelParameter.relative("xPos", .5, model.xMin, model.xMax);
+    final ModelParameter yPos = ModelParameter.relative("yPos", .5, model.yMin, model.yMax);
 
     final EnumParameter<QuadraticEnvelope.Ease> easing = new EnumParameter<>("easing", QuadraticEnvelope.Ease.BOTH);
 
@@ -55,6 +57,13 @@ public class TriggerableCircle extends LXPattern {
                 envelope.trigger();
             }
         });
+    }
+
+    @Override
+    protected void onModelGeometryChanged(LXModel model) {
+        super.onModelGeometryChanged(model);
+        xPos.remap(model.xMin, model.xMax);
+        yPos.remap(model.yMin, model.yMax);
     }
 
     public void run(double deltaMs) {

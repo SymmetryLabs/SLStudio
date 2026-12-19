@@ -116,6 +116,7 @@ public class DynamicShowsIntegrationTest {
 
         LX lx = newLX(model);
         ctrl.attachLx(lx);
+        ctrl.output.setPacketSender(packet -> { }); // Exercise output without sending to live controllers.
 
         int originalSize = lx.model.size;
 

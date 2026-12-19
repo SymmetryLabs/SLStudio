@@ -59,6 +59,12 @@ public class DynamicStripsModel extends StripsModel<Strip> {
         this.universeEntries = universeEntries;
     }
 
+    @Override
+    protected boolean splitOverlappingBundles() {
+        // Newly added controllers can share the same origin until the user positions them.
+        return true;
+    }
+
     public StripEntry getStripEntry(int globalStripIndex) {
         return (globalStripIndex >= 0 && globalStripIndex < stripEntries.size())
             ? stripEntries.get(globalStripIndex) : null;
@@ -145,6 +151,7 @@ public class DynamicStripsModel extends StripsModel<Strip> {
         transform.pop();
 
         applyCurveAndCircle(strip, cfg);
+        if (cfg.cv != 0f || cfg.circle) strip.update(false);
         return strip;
     }
 
@@ -217,6 +224,7 @@ public class DynamicStripsModel extends StripsModel<Strip> {
             t.pop();
         }
         applyCurveAndCircle(strip, cfg);
+        strip.update(false); // Refresh strip-local bounds before the parent publishes the new geometry.
 
         strip.metrics.grbSwap = cfg.grb;
 

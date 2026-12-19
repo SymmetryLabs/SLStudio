@@ -63,12 +63,7 @@ public class RKPattern05 extends P3CubeMapPattern {
 
     public RKPattern05(LX lx) {
 
-        super(
-            (P3LX) lx,
-            new PVector(lx.model.cx, lx.model.cy, lx.model.cz),
-            new PVector(lx.model.xRange, lx.model.yRange, lx.model.zRange),
-            200
-        );
+        super((P3LX) lx, 200);
         initRootVts();
         initRootMesh();
 

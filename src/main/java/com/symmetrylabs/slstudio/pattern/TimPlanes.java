@@ -36,7 +36,6 @@ public class TimPlanes extends LXPattern {//SLPattern<StripsModel<Strip>>  {
     private CompoundParameter hueParameter = new CompoundParameter("Hue", 0.75);
     private CompoundParameter hueSpreadParameter = new CompoundParameter("HSpr", 0.68);
 
-    final float centerX, centerY, centerZ;
     float phase;
 
     class Plane {
@@ -53,9 +52,6 @@ public class TimPlanes extends LXPattern {//SLPattern<StripsModel<Strip>>  {
 
     public TimPlanes(LX lx) {
         super(lx);
-        centerX = (model.xMin + model.xMax) / 2;
-        centerY = (model.yMin + model.yMax) / 2;
-        centerZ = (model.zMin + model.zMax) / 2;
         phase = 0;
         addParameter(wobbleParameter);
         addParameter(wobbleSpreadParameter);
@@ -96,15 +92,15 @@ public class TimPlanes extends LXPattern {//SLPattern<StripsModel<Strip>>  {
 
         Plane[] planes = {
             new Plane(
-                new LXVector(centerX, centerY + ySpread, centerZ),
+                new LXVector(model.cx, model.cy + ySpread, model.cz),
                 new Rotation(((float) wobble) - ((float) wobbleSpread), ((float) phase), 0f),
                 hue + 360f - hueSpread),
             new Plane(
-                new LXVector(centerX, centerY, centerZ),
+                new LXVector(model.cx, model.cy, model.cz),
                 new Rotation(wobble, phase, 0),
                 hue),
             new Plane(
-                new LXVector(centerX, centerY - ySpread, centerZ),
+                new LXVector(model.cx, model.cy - ySpread, model.cz),
                 new Rotation(wobble + wobbleSpread, phase, 0),
                 hue + 360 + hueSpread)
         };

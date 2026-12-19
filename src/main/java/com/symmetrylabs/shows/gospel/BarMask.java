@@ -1,8 +1,8 @@
 package com.symmetrylabs.shows.gospel;
 
+import com.symmetrylabs.slstudio.effect.SLEffect;
 import heronarts.lx.LX;
 import heronarts.lx.model.LXPoint;
-import heronarts.lx.LXEffect;
 import heronarts.lx.ModelBuffer;
 import heronarts.lx.blend.NormalBlend;
 import heronarts.lx.blend.ScreenBlend;
@@ -17,7 +17,7 @@ import com.symmetrylabs.shows.gospel.GospelModel;
 
 
 
-public class BarMask extends LXEffect {
+public class BarMask extends SLEffect<GospelModel> {
   public final String className = "bar";
 
   private final LX lx;
@@ -32,7 +32,8 @@ public class BarMask extends LXEffect {
   }
 
   public void run(double deltaMs, double amount) {
-    for (Strip strip : ((GospelModel)model).strips) {
+    if (model == null) return;
+    for (Strip strip : model.strips) {
 
       boolean in = strip.modelId.contains(className);
 

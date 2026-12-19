@@ -385,7 +385,7 @@ public class TimeCodedSlideshow extends SLPattern<SLModel> {
                  * off pixels. */
                 Arrays.fill(ccs, 0);
                 for (LXVector v : getVectors()) {
-                    ccs[v.index] = bakedImage.getRGB(v.index, currentFrame);
+                    if (v.index < bakedImage.getWidth()) ccs[v.index] = bakedImage.getRGB(v.index, currentFrame);
                 }
             } else {
                 Arrays.fill(ccs, 0);
@@ -408,6 +408,10 @@ public class TimeCodedSlideshow extends SLPattern<SLModel> {
         }
         final int PN = model.points.length;
         final int FN = nFrames;
+        if (PN == 0 || FN == 0) {
+            ApplicationState.setWarning(TAG, "Cannot bake without both LEDs and frames");
+            return;
+        }
         BufferedImage res = new BufferedImage(PN, FN, BufferedImage.TYPE_INT_ARGB);
         LXVector[] vectors = getVectorArray();
         for (int frame = 0; frame < FN; frame++) {

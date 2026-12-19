@@ -27,6 +27,7 @@ public class DrawHelper {
         List<Runnable> ourJobs;
 
         synchronized (jobs) {
+            if (jobs.isEmpty()) return;
             ourJobs = new ArrayList<Runnable>(jobs.values());
             jobs.clear();
         }

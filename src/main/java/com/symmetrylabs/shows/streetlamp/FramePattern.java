@@ -52,10 +52,10 @@ public abstract class FramePattern extends SLPattern<SLModel> {
         long[] colors = (long[]) getArray(PolyBuffer.Space.RGB16);
         Arrays.fill(colors, 0xFFFF_0000_0000_0000L);
         for (int i : frames[f1]) {
-            colors[i] = f1c;
+            if (i >= 0 && i < colors.length) colors[i] = f1c;
         }
         for (int i : frames[f2]) {
-            colors[i] = f2c;
+            if (i >= 0 && i < colors.length) colors[i] = f2c;
         }
         markModified(PolyBuffer.Space.RGB16);
     }

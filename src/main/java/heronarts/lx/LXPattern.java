@@ -282,6 +282,7 @@ public abstract class LXPattern extends LXBusComponent implements LXComponent.Re
     public void onVectorsChanged() {
         super.onVectorsChanged();
         clear();  // the set of filtered points may have changed
+        checkModelGeometry();
     }
 
     @Override public void dispose() {

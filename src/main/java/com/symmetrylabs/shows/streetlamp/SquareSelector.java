@@ -4,11 +4,11 @@ import com.symmetrylabs.color.Ops16;
 import com.symmetrylabs.slstudio.model.SLModel;
 import com.symmetrylabs.slstudio.pattern.base.SLPattern;
 import heronarts.lx.LX;
+import heronarts.lx.LXModelComponent;
 import heronarts.lx.PolyBuffer;
-import heronarts.lx.model.LXPoint;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.parameter.BooleanParameter;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 public class SquareSelector extends SLPattern<SLModel> {
@@ -20,11 +20,23 @@ public class SquareSelector extends SLPattern<SLModel> {
         super(lx);
 
         params = new ArrayList<>();
-        for (LXPoint p : model.points) {
-            params.add(new BooleanParameter(String.format("S%02d", p.index), false));
-        }
-        for (BooleanParameter p : params) {
-            addParameter(p);
+        SquareSelector.updateSelectors(this, params);
+    }
+
+    @Override
+    protected void onModelChanged(LXModel model) {
+        super.onModelChanged(model);
+        SquareSelector.updateSelectors(this, params);
+    }
+
+    static void updateSelectors(LXModelComponent owner, List<BooleanParameter> params) {
+        // Keep mapped controls when an index temporarily disappears.
+        int size = owner.getModel().size;
+        for (int i = 0; i < params.size(); i++) params.get(i).setVisible(i < size);
+        while (params.size() < size) {
+            BooleanParameter p = new BooleanParameter(String.format("S%02d", params.size()), false);
+            params.add(p);
+            owner.addParameter(p);
         }
     }
 

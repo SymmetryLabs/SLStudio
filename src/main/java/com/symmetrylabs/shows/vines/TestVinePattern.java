@@ -1,24 +1,22 @@
 package com.symmetrylabs.shows.vines;
 
 import heronarts.lx.LX;
-import heronarts.lx.LXPattern;
 import heronarts.lx.model.LXPoint;
 import heronarts.lx.parameter.BooleanParameter;
 import heronarts.lx.parameter.CompoundParameter;
 
 import com.symmetrylabs.shows.vines.VineModel;
 import com.symmetrylabs.shows.tree.TreeModel;
+import com.symmetrylabs.slstudio.pattern.base.SLPattern;
 
 
-public class TestVinePattern extends LXPattern {
+public class TestVinePattern extends SLPattern<VineModel> {
 
-	private final VineModel model;
 	public final BooleanParameter selectAllVines;
 	public final CompoundParameter selectedVine;
 	
 	public TestVinePattern(LX lx) {
 		super(lx);
-		this.model = (VineModel) lx.model;
 		this.selectAllVines = new BooleanParameter("select all", true);
 		this.selectedVine = new CompoundParameter("select vine", 1, 1, model.vines.size());
 

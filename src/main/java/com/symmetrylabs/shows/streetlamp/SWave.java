@@ -7,6 +7,7 @@ import com.symmetrylabs.util.MathUtils;
 import heronarts.lx.LX;
 import heronarts.lx.PolyBuffer;
 import heronarts.lx.color.LXColor;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.parameter.CompoundParameter;
 import heronarts.lx.transform.LXVector;
 
@@ -26,7 +27,7 @@ public class SWave extends SLPattern<SLModel> {
     private final CompoundParameter speed = new CompoundParameter("speed", 0.1, 1);
 
     private double[] hues = null;
-    private int[] hueGroups = new int[model.size];
+    private int[] hueGroups;
     private final Random random = new Random();
 
     float t;
@@ -42,7 +43,18 @@ public class SWave extends SLPattern<SLModel> {
         addParameter(hmax);
         addParameter(speed);
 
-        for (int i = 0; i < model.size; i++) {
+        resetHueGroups();
+    }
+
+    @Override
+    protected void onModelChanged(LXModel model) {
+        super.onModelChanged(model);
+        resetHueGroups();
+    }
+
+    private void resetHueGroups() {
+        hueGroups = new int[model.size];
+        for (int i = 0; i < hueGroups.length; i++) {
             hueGroups[i] = random.nextInt(HUE_GROUPS);
         }
     }

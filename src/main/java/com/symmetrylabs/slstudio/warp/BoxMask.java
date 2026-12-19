@@ -1,5 +1,6 @@
 package com.symmetrylabs.slstudio.warp;
 
+import com.symmetrylabs.slstudio.pattern.base.ModelParameter;
 import com.symmetrylabs.util.CubeMarker;
 import com.symmetrylabs.util.Marker;
 
@@ -7,42 +8,46 @@ import java.util.ArrayList;
 import java.util.List;
 
 import heronarts.lx.LX;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.parameter.BooleanParameter;
-import heronarts.lx.parameter.CompoundParameter;
 import heronarts.lx.transform.LXVector;
 import processing.core.PVector;
 
 public class BoxMask extends SLWarp {
-    private CompoundParameter xSizeParam = new CompoundParameter("xSize", model.xRange/2, 0, model.xRange);
-    private CompoundParameter cxParam = new CompoundParameter("cx", model.cx, model.xMin, model.xMax);
-    private CompoundParameter ySizeParam = new CompoundParameter("ySize", model.yRange/2, 0, model.yRange);
-    private CompoundParameter cyParam = new CompoundParameter("cy", model.cy, model.yMin, model.yMax);
-    private CompoundParameter zSizeParam = new CompoundParameter("zSize", model.zRange/2, 0, model.zRange);
-    private CompoundParameter czParam = new CompoundParameter("cz", model.cz, model.zMin, model.zMax);
+    private final ModelParameter xSizeParam = ModelParameter.relative("xSize", .5, 0, model.xRange);
+    private final WarpCenter center = new WarpCenter(model);
+    private final ModelParameter ySizeParam = ModelParameter.relative("ySize", .5, 0, model.yRange);
+    private final ModelParameter zSizeParam = ModelParameter.relative("zSize", .5, 0, model.zRange);
     private BooleanParameter invertParam = new BooleanParameter("invert", false);
 
     public BoxMask(LX lx) {
         super(lx);
         addParameter(xSizeParam);
-        addParameter(cxParam);
+        addParameter(center.x);
         addParameter(ySizeParam);
-        addParameter(cyParam);
+        addParameter(center.y);
         addParameter(zSizeParam);
-        addParameter(czParam);
+        addParameter(center.z);
         addParameter(invertParam);
     }
 
     @Override
-    public boolean run(double deltaMs, boolean inputVectorsChanged) {
-        if (inputVectorsChanged || getAndClearParameterChangeDetectedFlag()) {
-            System.out.println("Recomputing BoxMask warp (" + inputVectors.length + " vectors)...");
+    protected void onModelGeometryChanged(LXModel model) {
+        xSizeParam.remap(0, model.xRange);
+        ySizeParam.remap(0, model.yRange);
+        zSizeParam.remap(0, model.zRange);
+        center.remap(model);
+    }
 
+    @Override
+    public boolean run(double deltaMs, boolean inputVectorsChanged) {
+        if (getAndClearParameterChangeDetectedFlag() || inputVectorsChanged) {
             float xSize = xSizeParam.getValuef();
-            float cx = cxParam.getValuef();
+            float cx = center.x.getValuef();
             float ySize = ySizeParam.getValuef();
-            float cy = cyParam.getValuef();
+            float cy = center.y.getValuef();
             float zSize = zSizeParam.getValuef();
-            float cz = czParam.getValuef();
+            float cz = center.z.getValuef();
             boolean invert = invertParam.getValueb();
 
             for (int i = 0; i < inputVectors.length; i++)  {
@@ -51,9 +56,9 @@ public class BoxMask extends SLWarp {
                     outputVectors[i] = null;
                     continue;
                 }
-                boolean inside = Math.abs(iv.x - cx) < xSize &&
-                                                 Math.abs(iv.y - cy) < ySize &&
-                                                 Math.abs(iv.z - cz) < zSize;
+                // Include faces of the box, particularly when an entire axis is flat.
+                boolean inside = Math.abs(iv.x - cx) <= xSize + 1e-4f &&
+                    Math.abs(iv.y - cy) <= ySize + 1e-4f && Math.abs(iv.z - cz) <= zSize + 1e-4f;
                 if (inside ^ invert) {
                     outputVectors[i] = inputVectors[i];
                 } else {
@@ -68,7 +73,7 @@ public class BoxMask extends SLWarp {
     @Override public List<Marker> getMarkers() {
         List<Marker> markers = new ArrayList<>();
         markers.add(new CubeMarker(
-            new PVector(cxParam.getValuef(), cyParam.getValuef(), czParam.getValuef()),
+            new PVector(center.x.getValuef(), center.y.getValuef(), center.z.getValuef()),
             new PVector(xSizeParam.getValuef(), ySizeParam.getValuef(), zSizeParam.getValuef()),
             0x40ffffff
         ));

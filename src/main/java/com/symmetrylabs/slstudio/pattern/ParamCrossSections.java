@@ -1,10 +1,12 @@
 package com.symmetrylabs.slstudio.pattern;
 
 import com.symmetrylabs.color.Ops8;
+import com.symmetrylabs.slstudio.pattern.base.ModelParameter;
 import heronarts.lx.LX;
 import heronarts.lx.LXPattern;
 import heronarts.lx.PolyBuffer;
 import heronarts.lx.color.LXColor;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.model.LXPoint;
 import heronarts.lx.modulator.SinLFO;
 import heronarts.lx.parameter.CompoundParameter;
@@ -16,9 +18,9 @@ import static heronarts.lx.PolyBuffer.Space.SRGB8;
 
 public class ParamCrossSections extends LXPattern {
 
-    final CompoundParameter x = new CompoundParameter("xPos", 0, model.xMin, model.xMax);
-    final CompoundParameter y = new CompoundParameter("yPos", 0, model.yMin, model.yMax);
-    final CompoundParameter z = new CompoundParameter("zPos", 0, model.zMin, model.zMax);
+    final ModelParameter x = ModelParameter.absolute("xPos", 0, model.xMin, model.xMax);
+    final ModelParameter y = ModelParameter.absolute("yPos", 0, model.yMin, model.yMax);
+    final ModelParameter z = ModelParameter.absolute("zPos", 0, model.zMin, model.zMax);
 
     final CompoundParameter xl = new CompoundParameter("xLvl", 1);
     final CompoundParameter yl = new CompoundParameter("yLvl", 1);
@@ -47,6 +49,14 @@ public class ParamCrossSections extends LXPattern {
         addParameter(zl);
         addParameter(yw);
         addParameter(zw);
+    }
+
+    @Override
+    protected void onModelGeometryChanged(LXModel model) {
+        super.onModelGeometryChanged(model);
+        x.remap(model.xMin, model.xMax);
+        y.remap(model.yMin, model.yMax);
+        z.remap(model.zMin, model.zMax);
     }
 
     float xv, yv, zv;

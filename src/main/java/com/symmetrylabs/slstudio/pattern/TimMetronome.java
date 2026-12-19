@@ -5,6 +5,7 @@ import com.symmetrylabs.util.MathUtils;
 
 import heronarts.lx.LX;
 import heronarts.lx.LXPattern;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.parameter.CompoundParameter;
 import heronarts.lx.transform.LXProjection;
 import heronarts.lx.transform.LXVector;
@@ -17,7 +18,6 @@ public class TimMetronome extends LXPattern {
     private CompoundParameter derezParameter = new CompoundParameter("DREZ", 0.5, 0, 1.0);
     private CompoundParameter driftParameter = new CompoundParameter("DRIFT", 0, 0, 1.0);
     private CompoundParameter fadeParameter = new CompoundParameter("FADE", 0.05, 0, 0.2);
-    private float modelWidth;
     private int beatNum;
     private float prevTempoRamp;
     private LXProjection projection;
@@ -30,8 +30,6 @@ public class TimMetronome extends LXPattern {
         addParameter(derezParameter);
         addParameter(driftParameter);
         addParameter(fadeParameter);
-        modelWidth = model.xMax - model.xMin;
-        projection = new LXProjection(model);
         beatNum = 0;
         prevTempoRamp = 0;
         values = new float[model.points.length];
@@ -39,11 +37,17 @@ public class TimMetronome extends LXPattern {
     }
 
     @Override
-    protected void onModelChanged(heronarts.lx.model.LXModel model) {
-        values = new float[model.points.length];
-        hues = new float[model.points.length];
-        modelWidth = model.xMax - model.xMin;
-        projection = new heronarts.lx.transform.LXProjection(model);
+    protected void onModelChanged(LXModel model) {
+        super.onModelChanged(model);
+        values = new float[model.size];
+        hues = new float[model.size];
+        projection = null;
+    }
+
+    @Override
+    public void onVectorsChanged() {
+        super.onVectorsChanged();
+        projection = null;
     }
 
     public void run(double deltaMs) {
@@ -58,8 +62,9 @@ public class TimMetronome extends LXPattern {
 
         float phase = beatNum + MathUtils.pow(tempoRamp, 1.0f + clickyParameter.getValuef());
 
-        projection.reset();
-        projection.translateCenter(model.xMin, model.yMin, model.cz);
+        if (projection == null) projection = new LXProjection(model, getVectorArray());
+        float modelWidth = model.xRange < 1e-3f ? Math.max(1, Math.max(model.yRange, model.zRange)) : model.xRange;
+        projection.reset().center();
         projection.rotate(phase * 0.5f * PI, 0, 0, 1);
 
         projection.translate(driftParameter.getValuef() * tempoRamp * modelWidth * 0.5f, 0, 0);
@@ -70,7 +75,7 @@ public class TimMetronome extends LXPattern {
 
         float armRadius = modelWidth * 0.1f;
         for (LXVector p : projection) {
-            if (p.index < 0 || p.index >= values.length || p.index >= colors.length) {
+            if (p == null || p.index < 0 || p.index >= values.length || p.index >= colors.length) {
                 continue;
             }
             boolean onArm = false;
@@ -87,7 +92,7 @@ public class TimMetronome extends LXPattern {
             float saturation = MathUtils.pow(1 - values[p.index], 0.5f) * 0.7f + 0.3f;
             float brightness = values[p.index];
 
-            if (MathUtils.random(1.0f) > derezCutoff) {
+            if (derezCutoff == 0 || MathUtils.random(1.0f) > derezCutoff) {
                 colors[p.index] = lx.hsb(hues[p.index], saturation * 100, brightness * 100);
             }
         }

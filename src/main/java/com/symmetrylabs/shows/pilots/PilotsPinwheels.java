@@ -5,6 +5,7 @@ import com.symmetrylabs.slstudio.pattern.base.SLPattern;
 import com.symmetrylabs.util.MathUtils;
 import heronarts.lx.LX;
 import heronarts.lx.color.LXColor;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.parameter.BooleanParameter;
 import heronarts.lx.parameter.CompoundParameter;
 import heronarts.lx.parameter.LXParameter;
@@ -70,7 +71,7 @@ public class PilotsPinwheels extends SLPattern<SLModel> {
     }
 
     private final List<Pinwheel> pinwheels;
-    private final float[] values;
+    private float[] values;
 
     public PilotsPinwheels(LX lx) {
         super(lx);
@@ -90,10 +91,19 @@ public class PilotsPinwheels extends SLPattern<SLModel> {
         pinwheels.add(new Pinwheel(0, 0, NUM_BLADES, 0.1f));
         pinwheels.add(new Pinwheel(0, 0, NUM_BLADES, -0.1f));
 
-        this.updateHorizSpread();
-        this.updateVertPositions();
+        resetLayout();
+    }
 
-        values = new float[model.points.length]; // was -> model.points.size()
+    @Override
+    protected void onModelGeometryChanged(LXModel model) {
+        super.onModelGeometryChanged(model);
+        resetLayout();
+    }
+
+    private void resetLayout() {
+        updateHorizSpread();
+        updateVertPositions();
+        values = new float[model.size];
     }
 
     public void onParameterChanged(LXParameter parameter) {
@@ -105,7 +115,8 @@ public class PilotsPinwheels extends SLPattern<SLModel> {
     }
 
     private void updateHorizSpread() {
-        float xDist = model.xMax - model.xMin;
+        // Keep the two wheels apart on a vertical strip so they do not cancel.
+        float xDist = model.xRange < 1e-3f ? model.yRange : model.xRange;
         float xCenter = (model.xMin + model.xMax) / 2;
 
         float spread = horizSpreadParameter.getValuef() - 0.5f;
@@ -151,15 +162,13 @@ public class PilotsPinwheels extends SLPattern<SLModel> {
 
         float zSlope = (zSlopeParameter.getValuef() - 0.5f) * 2;
 
-        int i = -1;
+        boolean singleWheel = model.xRange < 1e-3f && model.yRange < 1e-3f;
         for (LXVector p : getVectors()) {
-            ++i;
-
-            int value = 0;
-            for (Pinwheel pw : pinwheels) {
-                value += (pw.isOnBlade(p.x, p.y - p.z * zSlope) ? 1 : 0);
-            }
-            if (value == 1) {
+            int i = p.index;
+            float y = p.y - (p.z - model.cz) * zSlope;
+            boolean on = pinwheels.get(0).isOnBlade(p.x, y);
+            if (!singleWheel) on ^= pinwheels.get(1).isOnBlade(p.x, y);
+            if (on) {
                 values[i] = 1;
 //        colors[p.index] = lx.hsb(120, 0, 100);
             } else {

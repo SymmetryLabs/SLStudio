@@ -2,8 +2,9 @@ package com.symmetrylabs.slstudio.pattern.texture;
 
 import java.util.Map;
 import java.util.HashMap;
-import java.io.File;
+import java.util.concurrent.CompletableFuture;
 import java.io.IOException;
+import java.io.InputStream;
 import java.lang.ref.WeakReference;
 import java.awt.image.BufferedImage;
 import javax.imageio.ImageIO;
@@ -13,11 +14,11 @@ import org.apache.commons.math3.util.FastMath;
 
 import heronarts.lx.LX;
 import heronarts.lx.color.LXColor;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.modulator.SawLFO;
 import heronarts.lx.parameter.BooleanParameter;
 import heronarts.lx.parameter.CompoundParameter;
-import heronarts.lx.parameter.LXParameter;
-import heronarts.lx.parameter.LXParameterListener;
+import heronarts.lx.transform.LXVector;
 
 import com.symmetrylabs.slstudio.pattern.base.SLPattern;
 
@@ -39,7 +40,8 @@ public abstract class TextureSlideshow extends SLPattern<SLModel> {
     private final BufferedImage[] images;
     private int[][] imageLayers;
 
-    private UpdateThread updateThread;
+    private volatile boolean dirty = true;
+    private CompletableFuture<Raster> pending;
 
     public TextureSlideshow(LX lx) {
         super(lx);
@@ -60,7 +62,9 @@ public abstract class TextureSlideshow extends SLPattern<SLModel> {
 
                 if (image == null) {
                     System.out.println("Loading image: " + filePath);
-                    image = ImageIO.read(createInput(filePath));
+                    try (InputStream input = createInput(filePath)) {
+                        if (input != null) image = ImageIO.read(input);
+                    }
 
                     synchronized (imageCache) {
                         imageCache.put(filePath, new WeakReference(image));
@@ -74,8 +78,6 @@ public abstract class TextureSlideshow extends SLPattern<SLModel> {
             }
         }
 
-        imageLayers = new int[images.length][model.points.length];
-
         addParameter(rate);
         addParameter(offsetX);
         addParameter(offsetY);
@@ -83,127 +85,110 @@ public abstract class TextureSlideshow extends SLPattern<SLModel> {
         addParameter(zoomY);
         addParameter(enableInterp);
 
-        LXParameterListener updateRastersListener = new LXParameterListener() {
-            public void onParameterChanged(LXParameter ignore) {
-                triggerUpdate();
-            }
-        };
-
-        zoomX.addListener(updateRastersListener);
-        zoomY.addListener(updateRastersListener);
-        offsetX.addListener(updateRastersListener);
-        offsetY.addListener(updateRastersListener);
-        enableInterp.addListener(updateRastersListener);
-
-        triggerUpdate();
+        zoomX.addListener(p -> dirty = true);
+        zoomY.addListener(p -> dirty = true);
+        offsetX.addListener(p -> dirty = true);
+        offsetY.addListener(p -> dirty = true);
+        enableInterp.addListener(p -> dirty = true);
     }
 
     @Override
-    protected void onModelChanged(heronarts.lx.model.LXModel model) {
-        imageLayers = new int[images.length][model.points.length];
-        triggerUpdate();
+    protected void onModelGeometryChanged(LXModel model) {
+        super.onModelGeometryChanged(model);
+        imageLayers = null;
+        dirty = true;
+    }
+
+    @Override
+    public void onVectorsChanged() {
+        super.onVectorsChanged();
+        dirty = true;
     }
 
     abstract String[] getPaths();
 
-    private int bilinearInterp(BufferedImage image, double px, double py) {
-        int imageWidth = image.getWidth();
-        int imageHeight = image.getHeight();
+    // Copy the current coordinates here: a worker must never populate or read the channel's live vector cache.
+    private final class Raster {
+        final SLModel source = model;
+        final int version = source.geometryVersion;
+        final double xOffset = offsetX.getValue(), yOffset = offsetY.getValue();
+        final double xZoom = zoomX.getValue() + 1, yZoom = zoomY.getValue() + 1;
+        final boolean interpolate = enableInterp.isOn();
+        final float[] u = new float[source.size], v = new float[source.size];
+        final int[][] layers = new int[images.length][source.size];
 
-        int imgOffsX = (int)(offsetX.getValue() * (imageWidth - 1) + imageWidth);
-        int imgOffsY = (int)(offsetY.getValue() * (imageHeight - 1) + imageHeight);
-
-        double zoomXValue = zoomX.getValue() + 1;
-        double zoomYValue = zoomY.getValue() + 1;
-
-        double imgX = px * (imageWidth - 1) / zoomXValue + imgOffsX;
-        double imgY = py * (imageHeight - 1) / zoomYValue + imgOffsY;
-
-        int imgXFloor = (int)FastMath.floor(imgX);
-        int imgYFloor = (int)FastMath.floor(imgY);
-
-        double xRem = imgX - imgXFloor;
-        double yRem = imgY - imgYFloor;
-
-        imgXFloor %= imageWidth;
-        imgYFloor %= imageHeight;
-
-        if (!enableInterp.isOn())
-            return image.getRGB(imgXFloor, imgYFloor);
-
-        int imgXCeil = (int)FastMath.ceil(imgX) % imageWidth;
-        int imgYCeil = (int)FastMath.ceil(imgY) % imageHeight;
-
-        int q11 = image.getRGB(imgXFloor, imgYFloor);
-        int q12 = image.getRGB(imgXFloor, imgYCeil);
-        int q21 = image.getRGB(imgXCeil, imgYFloor);
-        int q22 = image.getRGB(imgXCeil, imgYCeil);
-
-        int q1 = LXColor.lerp(q11, q21, xRem);
-        int q2 = LXColor.lerp(q12, q22, xRem);
-
-        return LXColor.lerp(q1, q2, yRem);
-    }
-
-    private class UpdateThread extends Thread {
-        public boolean needsUpdate = true;
-
-        @Override
-        public void run() {
-            while (true) {
-                synchronized (TextureSlideshow.this) {
-                    if (needsUpdate) {
-                        //System.out.println("needsUpdate was reset, unsetting");
-                        needsUpdate = false;
-                    }
-                    else {
-                        //System.out.println("updateThread is done, setting to null");
-                        updateThread = null;
-                        return;
-                    }
-                }
-
-                updateRasters();
+        Raster() {
+            for (LXVector p : getVectors()) {
+                u[p.index] = source.xRange < 1e-3f ? .5f : (p.x - source.xMin) / source.xRange;
+                v[p.index] = source.yRange < 1e-3f ? .5f : (p.y - source.yMin) / source.yRange;
             }
         }
-    }
 
-    private synchronized void triggerUpdate() {
-        if (updateThread != null) {
-            //System.out.println("updateThread found, setting needsUpdate");
-            updateThread.needsUpdate = true;
+        Raster render() {
+            for (int i = 0; i < images.length; i++) {
+                if (images[i] == null) continue;
+                for (int j = 0; j < u.length; j++) layers[i][j] = bilinearInterp(images[i], u[j], v[j]);
+            }
+            return this;
         }
-        else {
-            //System.out.println("updateThread is null, creating new");
-            updateThread = new UpdateThread();
-            updateThread.start();
+
+        private int bilinearInterp(BufferedImage image, double px, double py) {
+            int imageWidth = image.getWidth();
+            int imageHeight = image.getHeight();
+
+            int imgOffsX = (int)(xOffset * (imageWidth - 1) + imageWidth);
+            int imgOffsY = (int)(yOffset * (imageHeight - 1) + imageHeight);
+
+            double imgX = px * (imageWidth - 1) / xZoom + imgOffsX;
+            double imgY = py * (imageHeight - 1) / yZoom + imgOffsY;
+
+            int imgXFloor = (int)FastMath.floor(imgX);
+            int imgYFloor = (int)FastMath.floor(imgY);
+
+            double xRem = imgX - imgXFloor;
+            double yRem = imgY - imgYFloor;
+
+            imgXFloor = Math.floorMod(imgXFloor, imageWidth);
+            imgYFloor = Math.floorMod(imgYFloor, imageHeight);
+
+            if (!interpolate)
+                return image.getRGB(imgXFloor, imgYFloor);
+
+            int imgXCeil = Math.floorMod((int)FastMath.ceil(imgX), imageWidth);
+            int imgYCeil = Math.floorMod((int)FastMath.ceil(imgY), imageHeight);
+
+            int q11 = image.getRGB(imgXFloor, imgYFloor);
+            int q12 = image.getRGB(imgXFloor, imgYCeil);
+            int q21 = image.getRGB(imgXCeil, imgYFloor);
+            int q22 = image.getRGB(imgXCeil, imgYCeil);
+
+            int q1 = LXColor.lerp(q11, q21, xRem);
+            int q2 = LXColor.lerp(q12, q22, xRem);
+
+            return LXColor.lerp(q1, q2, yRem);
         }
     }
 
     private void updateRasters() {
-        for (int i = 0; i < images.length; ++i) {
-            BufferedImage image = images[i];
-            if (image == null)
-                continue;
-
-            int[] layer = imageLayers[i];
-
-            final BufferedImage imageFinal = image;
-            getVectorList().parallelStream().forEach(p -> {
-                if (p.index < 0 || p.index >= layer.length) {
-                    return;
-                }
-                double px = (model.xRange != 0) ? (p.x - model.xMin) / model.xRange : 0.5;
-                double py = (model.yRange != 0) ? (p.y - model.yMin) / model.yRange : 0.5;
-
-                layer[p.index] = bilinearInterp(imageFinal, px, py);
-            });
+        if (pending != null && pending.isDone()) {
+            CompletableFuture<Raster> ready = pending;
+            pending = null;
+            Raster raster = ready.join();
+            if (raster.source == model && raster.version == model.geometryVersion) imageLayers = raster.layers;
+        }
+        if (pending == null && dirty && model.size > 0) {
+            dirty = false;
+            Raster raster = new Raster();
+            pending = CompletableFuture.supplyAsync(raster::render);
         }
     }
 
     public void run(double deltaMs) {
         if (images.length == 0)
             return;
+        updateRasters();
+        final int[][] layers = imageLayers;
+        if (layers == null) return;
 
         double lerpValue = lerp.getValue();
         if (lerp.loop()) {
@@ -217,7 +202,6 @@ public abstract class TextureSlideshow extends SLPattern<SLModel> {
             if (p.index < 0 || p.index >= colors.length) {
                 return;
             }
-            int[][] layers = imageLayers;
             if (p.index >= layers[image1Index].length || p.index >= layers[image2Index].length) {
                 return;
             }

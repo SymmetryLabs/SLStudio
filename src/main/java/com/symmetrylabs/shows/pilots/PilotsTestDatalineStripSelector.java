@@ -6,22 +6,19 @@ import heronarts.lx.parameter.DiscreteParameter;
 import heronarts.lx.model.LXPoint;
 import heronarts.lx.modulator.SinLFO;
 import heronarts.lx.color.LXColor;
-import com.symmetrylabs.slstudio.model.SLModel;
 import com.symmetrylabs.slstudio.pattern.base.SLPattern;
 import com.symmetrylabs.slstudio.model.Strip;
 
 
-public class PilotsTestDatalineStripSelector extends SLPattern<SLModel> {
+public class PilotsTestDatalineStripSelector extends SLPattern<PilotsModel> {
     public static final String GROUP_NAME = PilotsShow.SHOW_NAME;
 
-    private final PilotsModel model;
     private final DiscreteParameter selectedStrip;
     private final CompoundParameter brightness = new CompoundParameter("bri", 50, 0, 100);
     private final SinLFO pulse = new SinLFO("pulse", 50, 100, 1000);
 
     public PilotsTestDatalineStripSelector(LX lx) {
         super(lx);
-        this.model = (PilotsModel)lx.model;
 
         this.selectedStrip = new DiscreteParameter("strip", 1, 1, 13);
         addParameter(selectedStrip);

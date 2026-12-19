@@ -1,7 +1,6 @@
 package com.symmetrylabs.slstudio.pattern.tree.mapping;
 
 import com.symmetrylabs.shows.treeV2.TreeModel_v2;
-import com.symmetrylabs.slstudio.model.SLModel;
 import com.symmetrylabs.slstudio.pattern.base.SLPattern;
 import heronarts.lx.LX;
 import heronarts.lx.PolyBuffer;
@@ -14,9 +13,8 @@ import java.util.List;
 
 import static heronarts.lx.PolyBuffer.Space.SRGB8;
 
-public class LimbSelectah extends SLPattern<SLModel> {
+public class LimbSelectah extends SLPattern<TreeModel_v2> {
 
-    private final TreeModel_v2 model;
     private final DiscreteParameter selectedLimb;
     private final DiscreteParameter skippy;
 
@@ -24,7 +22,6 @@ public class LimbSelectah extends SLPattern<SLModel> {
 
     public LimbSelectah(LX lx) {
         super(lx);
-        this.model = (TreeModel_v2) lx.model;
         this.selectedLimb = new DiscreteParameter("limb", 0, model.limbs2.size());
         this.skippy = new DiscreteParameter("every n pixel", 1, 5);
         this.directionalityTwigs = new BooleanParameter("twig directionality", false);

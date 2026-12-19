@@ -124,15 +124,12 @@ public class ColorGradient extends LXEffect {
         addModulator(this.hueOscillate);
 
         computeMults(lx.model);
-        lx.addListener(new LX.Listener() {
-            @Override public void modelChanged(LX lx, LXModel model) { computeMults(model); }
-        });
 
         this.hueMode.setOptions(new String[] { "Fixed", "Oscillate", "Cycle" });
     }
 
     @Override
-    protected void onModelChanged(LXModel model) {
+    protected void onModelGeometryChanged(LXModel model) {
         computeMults(model);
     }
 
@@ -141,10 +138,10 @@ public class ColorGradient extends LXEffect {
             this.xMult = this.yMult = this.zMult = this.rMult = 1;
             return;
         }
-        this.xMult = (model.xRange == 0) ? 1 : (1.0 / model.xRange);
-        this.yMult = (model.yRange == 0) ? 1 : (1.0 / model.yRange);
-        this.zMult = (model.zRange == 0) ? 1 : (1.0 / model.zRange);
-        this.rMult = (model.rRange == 0) ? 1 : (1.0 / model.rRange);
+        this.xMult = (model.xRange < 1e-3f) ? 0 : (1.0 / model.xRange);
+        this.yMult = (model.yRange < 1e-3f) ? 0 : (1.0 / model.yRange);
+        this.zMult = (model.zRange < 1e-3f) ? 0 : (1.0 / model.zRange);
+        this.rMult = (model.rRange < 1e-3f) ? 0 : (1.0 / model.rRange);
     }
 
     @Override

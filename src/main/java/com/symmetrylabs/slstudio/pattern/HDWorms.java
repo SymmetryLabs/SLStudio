@@ -3,9 +3,12 @@ package com.symmetrylabs.slstudio.pattern;
 import java.lang.Math;
 import java.util.List;
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
+import java.util.concurrent.CompletableFuture;
 
 import com.symmetrylabs.slstudio.pattern.base.SLPattern;
 import heronarts.lx.LX;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.model.LXPoint;
 import heronarts.lx.parameter.LXParameter;
 import heronarts.lx.parameter.CompoundParameter;
@@ -16,7 +19,6 @@ import heronarts.lx.LXUtils;
 
 import com.symmetrylabs.slstudio.model.StripsModel;
 import com.symmetrylabs.slstudio.model.Strip;
-import com.symmetrylabs.util.dispatch.Dispatcher;
 
 public class HDWorms extends SLPattern<StripsModel<Strip>> {
     private final float STRIPS_PER_SECOND = 10;
@@ -25,7 +27,7 @@ public class HDWorms extends SLPattern<StripsModel<Strip>> {
     private final int NUM_CURSORS = 50;
 
     public dLattice lattice;
-    private final List<Runnable> latticeInitedCallbacks = new ArrayList<Runnable>();
+    private CompletableFuture<dLattice> pendingLattice;
     private final ArrayList<dCursor> cur = new ArrayList<dCursor>(30);
     private final Click moveChase = new Click(1000);
     private final LXVector middle;
@@ -41,12 +43,8 @@ public class HDWorms extends SLPattern<StripsModel<Strip>> {
     private CompoundParameter pSpawn = new CompoundParameter("Spawn", 0);
     private CompoundParameter pColor = new CompoundParameter("Color", .1);
 
-    private Dispatcher dispatcher;
-
     public HDWorms(LX lx) {
         super(lx);
-
-        dispatcher = Dispatcher.getInstance(lx);
 
         addModulator(moveChase).start();
         addParameter(pBeat);
@@ -59,10 +57,7 @@ public class HDWorms extends SLPattern<StripsModel<Strip>> {
         addParameter(pColor);
 
         middle = new LXVector(1.5f*model.cx, 1.5f*model.cy, 71.f);
-    }
-
-    private boolean isLatticeInited() {
-        return lattice != null;
+        nConfusion = 1 - pConfusion.getValuef();
     }
 
     private int animNum() {
@@ -84,16 +79,16 @@ public class HDWorms extends SLPattern<StripsModel<Strip>> {
             new LXVector(randX(), (float) LXUtils.random(0, 2) < 1 ? model.yMin : model.yMax, Z_MID_LATE);
     }
 
-    public void onParameterChange(LXParameter parameter) {
-        onParameterChanged(parameter);
+    @Override
+    public void onParameterChanged(LXParameter parameter) {
+        super.onParameterChanged(parameter);
+        if (parameter != pSpawn && parameter != pConfusion) return;
         nConfusion = 1 - pConfusion.getValuef();
-
-        for (int i = 0; i < NUM_CURSORS; i++) {
-            if (parameter == pSpawn) {
-                reset(cur.get(i));
-            }
-            cur.get(i).destSpeed = nConfusion;
+        for (dCursor cursor : cur) {
+            cursor.destSpeed = nConfusion;
+            if (parameter == pSpawn) reset(cursor);
         }
+        if (parameter == pSpawn && !cur.isEmpty()) setNewDest();
     }
 
     private float getClr() {
@@ -117,6 +112,10 @@ public class HDWorms extends SLPattern<StripsModel<Strip>> {
 
             case 2: // chase a point around
                 c.clr = lx.hsb(getClr(), 100, 100);
+                if (c.vCur == null) {
+                    c.setDest(lattice.getClosest(randEdge()).v, nConfusion);
+                    c.setCur(lattice.getClosest(middle));
+                }
                 break;
 
             case 3: // sideways
@@ -145,7 +144,7 @@ public class HDWorms extends SLPattern<StripsModel<Strip>> {
     }
 
     public void run(double deltaMs) {
-        if (!isLatticeInited()) return;
+        if (!ensureLattice()) return;
         if (deltaMs > 100) return;
 
         if (moveChase.click()) {
@@ -183,7 +182,7 @@ public class HDWorms extends SLPattern<StripsModel<Strip>> {
             nLeft *= (1 - lx.tempo.rampf()*pBeat.getValuef());
 
             while (nLeft > 0) {
-                nLeft = c.draw(nLeft, this);
+                nLeft = c.draw(nLeft);
 
                 if (!c.isDone()) {
                     continue;
@@ -198,55 +197,40 @@ public class HDWorms extends SLPattern<StripsModel<Strip>> {
         }
     }
 
-    public void onActive() {
-        //   if (eq == null) {
-        //     eq = new GraphicEQ(lx.audioInput());
-        //     eq.slope.setValue(6);
-        //     eq.gain.setValue(12);
-        //     eq.range.setValue(36);
-        //     eq.release.setValue(640);
-        //     addModulator(eq).start();
-        //   }
-
-        initLattice(new Runnable() {
-            public void run() {
-                for (int i = 0; i < NUM_CURSORS; i++) {
-                    dCursor c = new dCursor();
-                    reset(c);
-                    cur.add(c);
-                }
-
-                //onParameterChange(pEQ);
-                setNewDest();
-            }
-        });
+    @Override
+    protected void onModelChanged(LXModel model) {
+        super.onModelChanged(model);
+        lattice = null;
+        cur.clear();
     }
 
-    private void initLattice(Runnable callback) {
-        if (!isLatticeInited()) {
-            //latticeInited = true;
-            new Thread() {
-                public void run() {
-                    final dLattice l = new dLattice(model);
-                    dispatcher.dispatchEngine(new Runnable() {
-                        public void run() {
-                            lattice = l;
-                            for (Runnable callback : latticeInitedCallbacks) {
-                                callback.run();
-                            }
-                            latticeInitedCallbacks.clear();
-                        }
-                    });
+    // Only the render thread installs a completed graph, and only for the current layout.
+    private boolean ensureLattice() {
+        if (lattice != null && lattice.version == model.geometryVersion) return true;
+        lattice = null;
+        cur.clear();
+        if (pendingLattice != null) {
+            if (!pendingLattice.isDone()) return false;
+            CompletableFuture<dLattice> ready = pendingLattice;
+            pendingLattice = null;
+            dLattice built = ready.join();
+            if (built.model == model && built.version == model.geometryVersion) {
+                lattice = built;
+                middle.set(1.5f * model.cx, 1.5f * model.cy, 71.f);
+                for (int i = 0; i < NUM_CURSORS; i++) {
+                    dCursor cursor = new dCursor();
+                    reset(cursor);
+                    cur.add(cursor);
                 }
-            }.start();
-        }
-        if (callback != null) {
-            if (isLatticeInited()) {
-                callback.run();
-            } else {
-                latticeInitedCallbacks.add(callback);
+                setNewDest();
+                return true;
             }
         }
+        if (model.size > 0) {
+            StripsModel<Strip> source = model;
+            pendingLattice = CompletableFuture.supplyAsync(() -> new dLattice(source));
+        }
+        return false;
     }
 
     enum CursorState {
@@ -279,7 +263,7 @@ public class HDWorms extends SLPattern<StripsModel<Strip>> {
         boolean atDest() {
             LXPoint vCurP = vCur.getPoint(0);
             LXPoint vDestP1 = vDest.getPoint(0);
-            LXPoint vDestP2 = vDest.getPoint(27);
+            LXPoint vDestP2 = vDest.getPoint(vDest.s.size - 1);
 
             return vCur.s == vDest.s ||
                 LXUtils.distance(vCurP.x, vCurP.y, vDestP1.x, vDestP1.y) < 12 ||
@@ -287,14 +271,13 @@ public class HDWorms extends SLPattern<StripsModel<Strip>> {
         }
 
         void setCur(dVertex _v, int _p) {
-            p2 = null;
             vCur = _v;
             pos = _p;
             pickNext();
         }
 
         void setCur(dPixel _p) {
-            setCur(_p.v, _p.pos);
+            setCur(_p.v, _p.pos << 12);
         }
 
         void setNext(dVertex _v, int _p, int _s) {
@@ -310,7 +293,6 @@ public class HDWorms extends SLPattern<StripsModel<Strip>> {
 
         void onDone() {
             setCur(vNext, posNext);
-            pickNext();
         }
 
         float minDist;
@@ -328,7 +310,7 @@ public class HDWorms extends SLPattern<StripsModel<Strip>> {
                 return;
 
             } else {
-                LXPoint p1 = v.getPoint(27);
+                LXPoint p1 = v.getPoint(v.s.size - 1);
                 LXPoint p2 = vDest.getPoint(0);
                 float d = (float) LXUtils.distance(p1.x, p1.y, p2.x, p2.y);
 
@@ -346,19 +328,21 @@ public class HDWorms extends SLPattern<StripsModel<Strip>> {
         void evalTurn(dTurn t) {
             if (t == null || t.pos0<<12 <= pos) return;
             evaluate(t.v, t.pos1, t.pos0);
-            evaluate(t.v.opp, 16 - t.pos1, t.pos0);
+            evaluate(t.v.opp, t.v.s.size - 1 - t.pos1, t.pos0);
         }
 
         void pickNext() {
             bRandEval = LXUtils.random(0, 0.05 + destSpeed) < 0.05;
-            minDist = 500;
+            minDist = Float.POSITIVE_INFINITY;
             nTurns = 0;
 
             if (vCur != null) {
-                evaluate(vCur.c0, 0, 28);
-                evaluate(vCur.c1, 0, 28);
-                evaluate(vCur.c2, 0, 28);
-                evaluate(vCur.c3, 0, 28);
+                // Reverse at a dead end instead of selecting a zero-length move.
+                setNext(vCur.opp, 0, vCur.s.size);
+                evaluate(vCur.c0, 0, vCur.s.size);
+                evaluate(vCur.c1, 0, vCur.s.size);
+                evaluate(vCur.c2, 0, vCur.s.size);
+                evaluate(vCur.c3, 0, vCur.s.size);
                 evalTurn(vCur.t0);
                 evalTurn(vCur.t1);
                 evalTurn(vCur.t2);
@@ -366,41 +350,17 @@ public class HDWorms extends SLPattern<StripsModel<Strip>> {
             }
         }
 
-        LXPoint p1, p2;
-        int i2;
-
-        int draw(int nAmount, SLPattern pat) {
-            if (pat == null) return 0;
-            if (vCur == null) return 0;
-
-            int nFrom = (pos) >> 12;
+        int draw(int nAmount) {
+            int nFrom = pos >> 12;
             int nMv = Math.min(nAmount, posStop - pos);
-            int nTo = Math.min(27, (pos + nMv) >> 12);
-            dVertex v = vCur;
-
-            // if (dDebug) {
-            //   p1 = v.getPoint(nFrom);
-            //   float d = (p2 == null ? 0 : pointDist(p1, p2));
-            //   if (d>5) {
-            //     System.out.print("too wide! quitting: " + d);
-            //     exit();
-            //   }
-            // }
-
-            for (int i = nFrom; i <= nTo; i++) {
-                pat.getColors()[v.ci + v.dir*i] = clr;
+            int nTo = Math.min(vCur.s.size - 1, (pos + nMv) >> 12);
+            for (int i = nFrom; i <= nTo; i++) colors[vCur.getPoint(i).index] = clr;
+            if (vCur.same != null) {
+                int size = vCur.same.s.size;
+                int from = (int) ((long) nFrom * size / vCur.s.size);
+                int to = (int) (((long) (nTo + 1) * size - 1) / vCur.s.size);
+                for (int i = from; i <= to; i++) colors[vCur.same.getPoint(i).index] = clr;
             }
-
-            if (v.same != null) {
-                for (int i = nFrom; i <= nTo; i++) {
-                    pat.getColors()[v.same.ci + v.same.dir*i] = clr;
-                }
-            }
-
-            // if (dDebug) {
-            //   p2 = v.getPoint(nTo); i2 = nTo;
-            // }
-
             pos += nMv;
             return nAmount - nMv;
         }
@@ -423,21 +383,16 @@ public class HDWorms extends SLPattern<StripsModel<Strip>> {
         dTurn t2;
         dTurn t3;
 
-        Strip s;
-        int dir, ci;
+        final Strip s;
+        final boolean reversed;
 
-        dVertex(Strip _s, LXPoint _p) {
-            s = _s;
-            ci = _p.index;
+        dVertex(Strip s, boolean reversed) {
+            this.s = s;
+            this.reversed = reversed;
         }
 
         LXPoint getPoint(int i) {
-            return s.points[dir > 0 ? i : 27 - i];
-        }
-
-        void setOpp(dVertex _opp) {
-            opp = _opp;
-            dir = (ci < opp.ci ? 1 : -1);
+            return s.points[reversed ? s.size - 1 - i : i];
         }
     }
 
@@ -463,7 +418,10 @@ public class HDWorms extends SLPattern<StripsModel<Strip>> {
     }
 
     class dLattice {
-        StripsModel<Strip> model;
+        final StripsModel<Strip> model;
+        final int version;
+        private final List<Strip> strips = new ArrayList<>();
+        private final IdentityHashMap<Strip, dVertex> starts = new IdentityHashMap<>();
 
         void addTurn(dVertex v0, int pos0, dVertex v1, int pos1) {
             dTurn t = new dTurn(pos0, v1, pos1);
@@ -501,12 +459,12 @@ public class HDWorms extends SLPattern<StripsModel<Strip>> {
 
         // same strut, same direction
         boolean sameSame(Strip s1, Strip s2) {
-            return Math.max(dist2(s1, 0, s2, 0), dist2(s1, 27, s2, 27)) < 5;
+            return Math.max(dist2(s1, 0, s2, 0), dist2(s1, s1.size - 1, s2, s2.size - 1)) < 5;
         }
 
         // same strut, opp direction
         boolean sameOpp(Strip s1, Strip s2) {
-            return Math.max(dist2(s1, 0, s2, 27), dist2(s1, 27, s2, 0)) < 5;
+            return Math.max(dist2(s1, 0, s2, s2.size - 1), dist2(s1, s1.size - 1, s2, 0)) < 5;
         }
 
         // 2 strips on same strut
@@ -528,11 +486,11 @@ public class HDWorms extends SLPattern<StripsModel<Strip>> {
         }
 
         dVertex v0(Strip s) {
-            return (dVertex) s.obj1;
+            return starts.get(s);
         }
 
         dVertex v1(Strip s) {
-            return (dVertex) s.obj2;
+            return starts.get(s).opp;
         }
 
         dPixel getClosest(LXVector p) {
@@ -540,7 +498,7 @@ public class HDWorms extends SLPattern<StripsModel<Strip>> {
             int pos = 0;
             float d = Float.MAX_VALUE;
 
-            for (Strip s : model.getStrips()) {
+            for (Strip s : strips) {
                 float nd = pd2(s.points[0], p.x, p.y, p.z);
 
                 if (nd < d) {
@@ -551,7 +509,7 @@ public class HDWorms extends SLPattern<StripsModel<Strip>> {
 
                 if (nd > 30) continue;
 
-                for (int k = 1; k <= 27; k++) {
+                for (int k = 1; k < s.size; k++) {
                     nd = pd2(s.points[k], p.x, p.y, p.z);
 
                     if (nd < d) {
@@ -562,28 +520,25 @@ public class HDWorms extends SLPattern<StripsModel<Strip>> {
                 }
             }
 
-            return LXUtils.random(0, 2) < 1 ? new dPixel(v, pos) : new dPixel(v.opp, 27 - pos);
+            return LXUtils.random(0, 2) < 1 ? new dPixel(v, pos) : new dPixel(v.opp, v.s.size - 1 - pos);
         }
 
         public dLattice(StripsModel<Strip> model) {
             this.model = model;
+            this.version = model.geometryVersion;
 
-            List<Strip> strips = model.getStrips();
-
-            for (Strip s : strips) {
-                dVertex vrtx0 = new dVertex(s, s.points[0]);
-                s.obj1 = vrtx0;
-
-                dVertex vrtx1 = new dVertex(s, s.points[27]);
-                s.obj2 = vrtx1;
-
-                vrtx0.setOpp(vrtx1);
-                vrtx1.setOpp(vrtx0);
+            for (Strip s : model.getStrips()) {
+                if (s.size == 0) continue;
+                strips.add(s);
+                dVertex start = new dVertex(s, false);
+                start.opp = new dVertex(s, true);
+                start.opp.opp = start;
+                starts.put(s, start);
             }
 
             for (Strip s1 : strips) {
                 for (Strip s2 : strips) {
-                    if (s1.points[0].index < s2.points[0].index) continue;
+                    if (s1.points[0].index <= s2.points[0].index) continue;
                     int c = 0;
 
                     // parallel
@@ -609,17 +564,17 @@ public class HDWorms extends SLPattern<StripsModel<Strip>> {
                         addJoint(v1(s1), v0(s2));
                         addJoint(v1(s2), v0(s1));
                     }
-                    if (dist2(s1, 0, s2, 27) < 20) {
+                    if (dist2(s1, 0, s2, s2.size - 1) < 20) {
                         c++;
                         addJoint(v1(s1), v1(s2));
                         addJoint(v0(s2), v0(s1));
                     }
-                    if (dist2(s1, 27, s2, 0) < 20) {
+                    if (dist2(s1, s1.size - 1, s2, 0) < 20) {
                         c++;
                         addJoint(v0(s1), v0(s2));
                         addJoint(v1(s2), v1(s1));
                     }
-                    if (dist2(s1, 27, s2, 27) < 20) {
+                    if (dist2(s1, s1.size - 1, s2, s2.size - 1) < 20) {
                         c++;
                         addJoint(v0(s1), v1(s2));
                         addJoint(v0(s2), v1(s1));
@@ -630,10 +585,10 @@ public class HDWorms extends SLPattern<StripsModel<Strip>> {
                     int pos1 = 0, pos2 = 0;
                     float d = 500;
 
-                    while (pos1 < 27 || pos2 < 27) {
+                    while (pos1 < s1.size - 1 || pos2 < s2.size - 1) {
                         float oldD = d;
 
-                        if (pos1 < 27) {
+                        if (pos1 < s1.size - 1) {
                             float d2 = dist2(s1, pos1 + 1, s2, pos2 + 0);
                             if (d2 < d) {
                                 d = d2;
@@ -641,7 +596,7 @@ public class HDWorms extends SLPattern<StripsModel<Strip>> {
                             }
                         }
 
-                        if (pos2 < 27) {
+                        if (pos2 < s2.size - 1) {
                             float d2 = dist2(s1, pos1 + 0, s2, pos2 + 1);
                             if (d2 < d) {
                                 d = d2;
@@ -654,9 +609,9 @@ public class HDWorms extends SLPattern<StripsModel<Strip>> {
 
                     if (d > 5) continue;
                     addTurn(v0(s1), pos1, v0(s2), pos2);
-                    addTurn(v1(s1), 27 - pos1, v0(s2), pos2);
+                    addTurn(v1(s1), s1.size - 1 - pos1, v0(s2), pos2);
                     addTurn(v0(s2), pos2, v0(s1), pos1);
-                    addTurn(v1(s2), 27 - pos2, v0(s1), pos1);
+                    addTurn(v1(s2), s2.size - 1 - pos2, v0(s1), pos1);
                 }
             }
         }

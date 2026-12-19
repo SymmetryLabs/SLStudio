@@ -7,12 +7,11 @@ import com.symmetrylabs.util.MathUtils;
 import com.symmetrylabs.util.SphereMarker;
 import heronarts.lx.LX;
 import heronarts.lx.color.LXColor;
-import heronarts.lx.model.LXPoint;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.parameter.BooleanParameter;
 import heronarts.lx.parameter.CompoundParameter;
 import heronarts.lx.parameter.DiscreteParameter;
 import heronarts.lx.parameter.EnumParameter;
-import heronarts.lx.parameter.LXParameter;
 import heronarts.lx.transform.LXVector;
 import processing.core.PVector;
 
@@ -52,14 +51,12 @@ public class Metaballs extends SLPattern<SLModel> {
         addParameter(repel);
         addParameter(posterize);
         addParameter(jump);
-        refillBalls();
     }
 
     @Override
-    public void onParameterChanged(LXParameter p) {
-        if (p == count) {
-            refillBalls();
-        }
+    protected void onModelGeometryChanged(LXModel model) {
+        super.onModelGeometryChanged(model);
+        balls.clear();
     }
 
     private void refillBalls() {
@@ -75,6 +72,8 @@ public class Metaballs extends SLPattern<SLModel> {
 
     @Override
     public void run(double deltaMs) {
+        if (getVectorList().isEmpty()) return;
+        refillBalls();
         final float hl = hueLimit.getValuef();
         final float fo = falloff.getValuef();
         final float a = add.getValuef();
@@ -146,34 +145,29 @@ public class Metaballs extends SLPattern<SLModel> {
         }
 
         private void pickRandomTarget() {
-            double[] weights = new double[model.points.length];
-            double totalWeight = 0;
-            LXVector[] vs = getVectorArray();
-            for (int i = 0; i < vs.length; i++) {
-                LXVector v = vs[i];
-                double minDist = Float.MAX_VALUE;
-                for (Ball b : balls) {
-                    minDist = Double.min(minDist, b.target.dist(v));
-                }
-                /* the further away the nearest current target is, the higher its weight */
-                weights[i] = minDist;
-                totalWeight += minDist;
+            List<LXVector> points = getVectorList();
+            if (points.isEmpty()) return;
+            double[] weights = new double[points.size()];
+            double total = 0;
+            for (int i = 0; i < points.size(); i++) {
+                double nearest = Float.MAX_VALUE;
+                for (Ball b : balls) nearest = Math.min(nearest, b.target.dist(points.get(i)));
+                weights[i] = nearest;
+                total += nearest;
             }
-            for (int i = 0; i < weights.length; i++) {
-                weights[i] /= totalWeight;
+            // With coincident points or fewer points than balls, every weight can be zero.
+            if (total == 0) {
+                target.set(points.get(random.nextInt(points.size())));
+                return;
             }
-
-            double w = random.nextDouble();
-            double accum = 0;
-            LXPoint p = null;
+            double pick = random.nextDouble() * total;
             for (int i = 0; i < weights.length; i++) {
-                accum += weights[i];
-                if (w < accum) {
-                    p = model.points[i];
-                    break;
+                pick -= weights[i];
+                if (pick < 0 || i == weights.length - 1) {
+                    target.set(points.get(i));
+                    return;
                 }
             }
-            target.set(p.x, p.y, p.z);
         }
 
         final void advance(double deltaMs) {

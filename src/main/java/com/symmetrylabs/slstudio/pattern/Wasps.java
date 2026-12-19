@@ -66,6 +66,10 @@ public class Wasps extends ParticlePattern {
     private static final float TWIST_SCALE = 0.005f;
     private static final float BLOB_PULL_SCALE = 0.001f;
 
+    private static double blobCoordinate(double value, float center, float range) {
+        return range < 1e-3f ? 0 : (value - center) * 2 / range;
+    }
+
     @Override
     protected void simulate(double deltaMs) {
         double timeStep = TIME_BOOST * deltaMs / 1000f;
@@ -95,17 +99,17 @@ public class Wasps extends ParticlePattern {
             switch (blobTrackingMode.getEnum()) {
                 case CLOSEST:
                     if (closestBlobDist != null) {
-                        blobPosX = (closestBlobDist.blob.pos.x - model.cx) * 2f / model.xRange;
-                        blobPosY = (closestBlobDist.blob.pos.y - model.cy) * 2f / model.yRange;
-                        blobPosZ = (closestBlobDist.blob.pos.z - model.cz) * 2f / model.zRange;
+                        blobPosX = blobCoordinate(closestBlobDist.blob.pos.x, model.cx, model.xRange);
+                        blobPosY = blobCoordinate(closestBlobDist.blob.pos.y, model.cy, model.yRange);
+                        blobPosZ = blobCoordinate(closestBlobDist.blob.pos.z, model.cz, model.zRange);
                         blobScale = BLOB_PULL_SCALE * blobPull.getValue() / (closestBlobDist.dist + 1);
                     }
                     break;
                 case AVERAGE:
                     if (visibleBlobCount > 0) {
-                        blobPosX = (avgBlobPos[0] - model.cx) * 2f / model.xRange;
-                        blobPosY = (avgBlobPos[1] - model.cy) * 2f / model.yRange;
-                        blobPosZ = (avgBlobPos[2] - model.cz) * 2f / model.zRange;
+                        blobPosX = blobCoordinate(avgBlobPos[0], model.cx, model.xRange);
+                        blobPosY = blobCoordinate(avgBlobPos[1], model.cy, model.yRange);
+                        blobPosZ = blobCoordinate(avgBlobPos[2], model.cz, model.zRange);
                         blobScale = BLOB_PULL_SCALE * blobPull.getValue() / (avgBlobDist + 1);
                     }
                     break;
@@ -145,7 +149,7 @@ public class Wasps extends ParticlePattern {
             p.vel[2] += blobScaleFinal * blobVecZ;
 
             // NOTE: assuming left-handed Z-axis
-            double pullNorm = FastMath.sqrt(pullVecX * pullVecX + pullVecY * pullVecY + pullVecZ * pullVecZ);
+            double pullNorm = Math.max(1e-9, FastMath.sqrt(pullVecX * pullVecX + pullVecY * pullVecY + pullVecZ * pullVecZ));
 
             double twistXVecX = 0;
             double twistXVecY = pullVecZ / pullNorm;

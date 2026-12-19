@@ -27,7 +27,7 @@ public class StripsModel<T extends Strip> extends SLModel {
     protected final Map<String, Strip> stripTable = new HashMap<>();
 
     private StripsTopology topology = null;
-    private boolean topologyInferenceAttempted = false;
+    private int topologyVersion = -1;
     private float orderTolerance = 2;  // tolerance for combining strips into bundles; inches along bundle's axis
     private float bucketTolerance = 6;  // tolerance for combining strips into bundles; inches perpendicular to bundle's axis
     private float endpointTolerance = 6;  // tolerance for combining endpoints into junctions; inches in any direction
@@ -50,20 +50,20 @@ public class StripsModel<T extends Strip> extends SLModel {
         super(modelId, fixtures);
     }
 
-    public StripsTopology getTopology() {
-        /* This is here so that we don't repeatedly fail to load the topology
-         * when inference fails. */
-        if (topologyInferenceAttempted) {
-            return topology;
-        }
-        topologyInferenceAttempted = true;
+    protected boolean splitOverlappingBundles() {
+        return false;
+    }
 
-        if (topology == null) {
-            try {
-                topology = new StripsTopology(this, orderTolerance, bucketTolerance, endpointTolerance);
-            } catch (RuntimeException e) {
-                e.printStackTrace();
-            }
+    public synchronized StripsTopology getTopology() {
+        // Cache failures too: blank or entirely diagonal mappings have no axis-aligned graph.
+        if (topologyVersion == geometryVersion) return topology;
+        topologyVersion = geometryVersion;
+        topology = null;
+        try {
+            StripsTopology inferred = new StripsTopology(this, orderTolerance, bucketTolerance, endpointTolerance);
+            if (!inferred.bundles.isEmpty()) topology = inferred;
+        } catch (RuntimeException e) {
+            e.printStackTrace();
         }
         return topology;
     }
@@ -95,6 +95,7 @@ public class StripsModel<T extends Strip> extends SLModel {
 
     private float stripJoiningDistance = DEFAULT_STRIP_JOINING_DISTANCE;
     private Map<T, List<T>> connectivityGraph = null;
+    private int connectivityVersion = -1;
 
     public void setTopologyTolerances(float orderTolerance, float bucketTolerance, float endpointTolerance) {
         if (topology == null) {
@@ -114,9 +115,9 @@ public class StripsModel<T extends Strip> extends SLModel {
         return stripJoiningDistance;
     }
 
-    public Map<T, List<T>> getConnectivityGraph() {
-        if (connectivityGraph != null)
-            return connectivityGraph;
+    public synchronized Map<T, List<T>> getConnectivityGraph() {
+        if (connectivityGraph != null && connectivityVersion == geometryVersion) return connectivityGraph;
+        connectivityVersion = geometryVersion;
 
         Map<T, List<T>> graph = new HashMap<>();
 

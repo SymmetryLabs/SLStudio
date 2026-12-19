@@ -109,7 +109,8 @@ public abstract class ParticlePattern extends SLPattern<SLModel> implements Mark
     }
 
     @Override
-    protected void onModelChanged(heronarts.lx.model.LXModel model) {
+    protected void onModelChanged(LXModel model) {
+        super.onModelChanged(model);
         for (ParticleGroup pg : particleGroups) {
             if (pg.layer.length != model.points.length) {
                 pg.layer = new float[model.points.length];

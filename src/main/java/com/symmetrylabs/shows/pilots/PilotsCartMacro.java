@@ -1,6 +1,5 @@
 package com.symmetrylabs.shows.pilots;
 
-import com.symmetrylabs.slstudio.model.SLModel;
 import com.symmetrylabs.slstudio.model.Strip;
 import com.symmetrylabs.slstudio.pattern.base.SLPattern;
 import heronarts.lx.LX;
@@ -11,10 +10,9 @@ import heronarts.lx.parameter.CompoundParameter;
 import heronarts.lx.parameter.DiscreteParameter;
 
 
-public class PilotsCartMacro extends SLPattern<SLModel> {
+public class PilotsCartMacro extends SLPattern<PilotsModel> {
         public static final String GROUP_NAME = PilotsShow.SHOW_NAME;
 
-        private final PilotsModel model = (PilotsModel)lx.model;
         private CompoundParameter hues[];
         private BooleanParameter enabled[];
         private BooleanParameter alpha;

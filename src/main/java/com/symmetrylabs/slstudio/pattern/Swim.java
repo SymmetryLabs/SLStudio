@@ -71,11 +71,11 @@ public class Swim extends LXPattern {
 
         // Swim around the world
         float crazyFactor = crazyParam.getValuef() / 0.2f;
-        projection.reset()
+        projection.reset().center()
             .rotate(rotationZ.getValuef() * crazyFactor, 0, 1, 0)
             .rotate(rotationX.getValuef() * crazyFactor, 0, 0, 1)
             .rotate(rotationY.getValuef() * crazyFactor, 0, 1, 0)
-            .translate(0, upDownRange * yPos.getValuef(), 0);
+            .translate(model.cx, model.cy + upDownRange * yPos.getValuef(), model.cz);
 
         final float model_height = model.yMax - model.yMin;
         final float model_width = model.xMax - model.xMin;
@@ -86,10 +86,11 @@ public class Swim extends LXPattern {
             Spliterators.spliteratorUnknownSize(projection.iterator(), Spliterator.CONCURRENT),
             true
         ).forEach(p -> {
-            float x_percentage = (p.x - model.xMin) / model_width;
+            if (p == null) return;
+            float x_percentage = model_width < 1e-3f ? .5f : (p.x - model.xMin) / model_width;
 
             // Multiply by sineHeight to shrink the size of the sin wave to be less than the height of the cubes.
-            float y_in_range = sineHeight.getValuef() * (2 * p.y - model.yMax - model.yMin) / model_height;
+            float y_in_range = model_height < 1e-3f ? 0 : sineHeight.getValuef() * (2 * p.y - model.yMax - model.yMin) / model_height;
             float sin_x = (float) Math.sin(phase + 2 * Math.PI * x_percentage);
 
             float size_of_sin_wave = 0.4f;
@@ -100,8 +101,8 @@ public class Swim extends LXPattern {
 
             float hue_color = monochrome ? monohue :
                 palette.getHuef() + hueScale.getValuef()
-                * ((float) Math.abs(p.x - model.xMax / 2.) * .01f
-                + (float) Math.abs(p.y - model.yMax / 2) * .6f
+                * ((float) Math.abs(p.x - model.cx) * .01f
+                + (float) Math.abs(p.y - model.cy) * .6f
                 + (float) Math.abs(p.z - model.zMax));
 
             colors[p.index] = LXColor.hsb(hue_color, palette.getSaturationf(), v1);

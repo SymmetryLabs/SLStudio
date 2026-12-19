@@ -25,6 +25,7 @@ import heronarts.lx.model.LXModel;
 public abstract class LXModelComponent extends LXModulatorComponent {
 
     protected LXModel model;
+    private int modelGeometryVersion;
 
     protected LXModelComponent(LX lx) {
         this(lx, null);
@@ -33,6 +34,7 @@ public abstract class LXModelComponent extends LXModulatorComponent {
     protected LXModelComponent(LX lx, String label) {
         super(lx, label);
         this.model = lx.model;
+        modelGeometryVersion = model == null ? -1 : model.geometryVersion;
     }
 
     public LXModel getModel() {
@@ -45,7 +47,9 @@ public abstract class LXModelComponent extends LXModulatorComponent {
         }
         if (this.model != model) {
             this.model = model;
+            modelGeometryVersion = model.geometryVersion;
             onModelChanged(model);
+            onModelGeometryChanged(model);
         }
         return this;
     }
@@ -57,5 +61,15 @@ public abstract class LXModelComponent extends LXModulatorComponent {
      * @param model New model
      */
     protected void onModelChanged(LXModel model) {}
+
+    /** A new model or an in-place edit of its points, not a temporary channel warp. */
+    protected void onModelGeometryChanged(LXModel model) { }
+
+    protected final boolean checkModelGeometry() {
+        if (model == null || modelGeometryVersion == model.geometryVersion) return false;
+        modelGeometryVersion = model.geometryVersion;
+        onModelGeometryChanged(model);
+        return true;
+    }
 
 }

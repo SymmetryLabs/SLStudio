@@ -258,12 +258,30 @@ public abstract class LXComponent implements LXParameterListener, LXSerializable
             parameter.dispose();
         }
         this.parameters.clear();
+        this.parameterListeners.clear();
         this.parent = null;
         this.lx.componentRegistry.dispose(this);
     }
 
     protected final Map<String, LXParameter> parameters = new LinkedHashMap<String, LXParameter>();
     protected final List<LXParameter> sortedParameters = new ArrayList<>();
+    private final List<LXParameterListener> parameterListeners = new ArrayList<>();
+
+    /** Subscribe to current parameters and those added later, e.g. by a live model resize. */
+    public final void addParameterListener(LXParameterListener listener) {
+        if (parameterListeners.contains(listener)) return;
+        parameterListeners.add(listener);
+        for (LXParameter p : sortedParameters) {
+            if (p instanceof LXListenableParameter) ((LXListenableParameter) p).addListener(listener);
+        }
+    }
+
+    public final void removeParameterListener(LXParameterListener listener) {
+        if (!parameterListeners.remove(listener)) return;
+        for (LXParameter p : sortedParameters) {
+            if (p instanceof LXListenableParameter) ((LXListenableParameter) p).removeListener(listener);
+        }
+    }
 
     public final LXComponent addParameter(LXParameter parameter) {
         return addParameter(parameter.getLabel(), parameter);
@@ -283,6 +301,9 @@ public abstract class LXComponent implements LXParameterListener, LXSerializable
         parameter.setComponent(this, path);
         if (parameter instanceof LXListenableParameter) {
             ((LXListenableParameter) parameter).addListener(this);
+            for (LXParameterListener listener : parameterListeners) {
+                ((LXListenableParameter) parameter).addListener(listener);
+            }
         }
         sortedParameters.add(parameter);
         sortedParameters.sort(Comparator.comparingDouble(p -> p.getPriority()));

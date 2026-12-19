@@ -1,11 +1,13 @@
 package com.symmetrylabs.slstudio.pattern;
 
 import com.symmetrylabs.slstudio.model.SLModel;
+import com.symmetrylabs.slstudio.pattern.base.ModelParameter;
 import com.symmetrylabs.slstudio.pattern.base.SLPattern;
 import com.symmetrylabs.util.CubeMarker;
 import com.symmetrylabs.util.Marker;
 import heronarts.lx.LX;
 import heronarts.lx.color.LXColor;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.parameter.BooleanParameter;
 import heronarts.lx.parameter.CompoundParameter;
 import heronarts.lx.parameter.DiscreteParameter;
@@ -21,14 +23,14 @@ import java.util.Random;
 
 public class Vortex extends SLPattern<SLModel> {
     private final DiscreteParameter countParam = new DiscreteParameter("count", 50, 0, 200);
-    private final CompoundParameter xCenterParam = new CompoundParameter("xc", model.cx, model.xMin, model.xMax);
-    private final CompoundParameter zCenterParam = new CompoundParameter("zc", model.cz, model.zMin, model.zMax);
-    private final CompoundParameter xRadiusParam = new CompoundParameter("xrad", model.xRange / 10, 0, model.xRange);
-    private final CompoundParameter zRadiusParam = new CompoundParameter("zrad", model.zRange / 10, 0, model.zRange);
+    private final ModelParameter xCenterParam = ModelParameter.relative("xc", .5, model.xMin, model.xMax);
+    private final ModelParameter zCenterParam = ModelParameter.relative("zc", .5, model.zMin, model.zMax);
+    private final ModelParameter xRadiusParam = ModelParameter.relative("xrad", .1, 0, model.xRange);
+    private final ModelParameter zRadiusParam = ModelParameter.relative("zrad", .1, 0, model.zRange);
     private final CompoundParameter radiusVarianceParam = new CompoundParameter("radvar", 0.05, 0, 1);
     private final CompoundParameter sizeParam = new CompoundParameter("size", 12, 0, 120);
     private final CompoundParameter angVelParam = new CompoundParameter("omega", 90, 0, 360);
-    private final CompoundParameter linVelParam = new CompoundParameter("v", model.yRange / 3, 0, model.yRange);
+    private final ModelParameter linVelParam = ModelParameter.relative("v", 1.0 / 3, 0, model.yRange);
     private final CompoundParameter smearParam = new CompoundParameter("smear", 0.4, 0, 1);
     private final BooleanParameter reset = new BooleanParameter("reset", false).setMode(BooleanParameter.Mode.MOMENTARY);
 
@@ -90,6 +92,18 @@ public class Vortex extends SLPattern<SLModel> {
     }
 
     @Override
+    protected void onModelGeometryChanged(LXModel model) {
+        super.onModelGeometryChanged(model);
+        xCenterParam.remap(model.xMin, model.xMax);
+        zCenterParam.remap(model.zMin, model.zMax);
+        xRadiusParam.remap(0, model.xRange);
+        zRadiusParam.remap(0, model.zRange);
+        linVelParam.remap(0, model.yRange);
+        particles.clear();
+        firstRun = true;
+    }
+
+    @Override
     public void onParameterChanged(LXParameter p) {
         if (p == reset && reset.getValueb()) {
             particles.clear();
@@ -121,6 +135,7 @@ public class Vortex extends SLPattern<SLModel> {
             for (int i = 0; i < count; i++) {
                 Particle p = randomParticle();
                 p.h = random.nextFloat() * model.yRange;
+                p.updateLoc();
                 particles.add(p);
             }
             firstRun = false;

@@ -11,8 +11,6 @@ import com.symmetrylabs.slstudio.mappings.SLSculptureControllerMapping;
 import com.symmetrylabs.slstudio.palettes.PaletteLibrary;
 import org.apache.commons.collections4.IteratorUtils;
 
-import org.apache.commons.math3.util.FastMath;
-
 import heronarts.lx.model.LXFixture;
 import heronarts.lx.model.LXModel;
 import heronarts.lx.model.LXPoint;
@@ -27,6 +25,7 @@ public class SLModel extends LXModel {
     public static final int OCTREE_INDEX_MIN_POINTS = 1000;
 
     private ModelIndex modelIndex, modelIndexZFlattened;
+    private int indexVersion = -1;
 
 
 //    public final SLSculptureControllerMapping mapping = null;
@@ -80,13 +79,19 @@ public class SLModel extends LXModel {
     }
 
     private void setupPointsArray() {
-        this.pointsXYZ = new float[this.points.length * 3];
+        if (this.pointsXYZ == null) this.pointsXYZ = new float[this.points.length * 3];
         for (int i = 0; i < this.points.length; i++) {
             LXPoint point = this.points[i];
             this.pointsXYZ[3 * i] = point.x;
             this.pointsXYZ[3 * i + 1] = point.y;
             this.pointsXYZ[3 * i + 2] = point.z;
         }
+    }
+
+    @Override
+    public LXModel refreshVectors() {
+        if (pointsXYZ != null) setupPointsArray();
+        return super.refreshVectors();
     }
 
     protected ModelIndex createModelIndex(boolean flattenZ) {
@@ -100,7 +105,11 @@ public class SLModel extends LXModel {
         return getModelIndex(false);
     }
 
-    public ModelIndex getModelIndex(boolean flattenZ) {
+    public synchronized ModelIndex getModelIndex(boolean flattenZ) {
+        if (indexVersion != geometryVersion) {
+            indexVersion = geometryVersion;
+            modelIndex = modelIndexZFlattened = null;
+        }
         if (flattenZ && modelIndexZFlattened == null)
             return modelIndexZFlattened = createModelIndex(true);
 
@@ -155,10 +164,10 @@ public class SLModel extends LXModel {
             this.batchCount = batchCount;
             this.pointBatches = new ArrayList<>(batchCount);
 
-            int batchStride = (int)FastMath.ceil(points.size() / batchCount);
-            for (int i = 0; i < batchCount; i++) {
-                int start = i * batchStride;
-                int end = FastMath.min(start + batchStride, points.size() - 1);
+            int batches = Math.min(batchCount, points.size());
+            for (int i = 0; i < batches; i++) {
+                int start = (int) ((long) i * points.size() / batches);
+                int end = (int) ((long) (i + 1) * points.size() / batches);
                 pointBatches.add(new PointBatch(start, end));
             }
         }

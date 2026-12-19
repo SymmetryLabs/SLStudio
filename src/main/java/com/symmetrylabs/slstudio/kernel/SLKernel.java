@@ -33,6 +33,7 @@ public abstract class SLKernel extends Kernel {
         }
 
         public void executeForSize(int size) {
+                if (size == 0) return;
                 execute(getRangeForSize(this, size));
         }
 

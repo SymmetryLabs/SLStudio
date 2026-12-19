@@ -6,6 +6,7 @@ import java.lang.Math;
 
 import heronarts.lx.LX;
 import heronarts.lx.LXPattern;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.model.LXPoint;
 import heronarts.lx.parameter.CompoundParameter;
 import heronarts.lx.parameter.DiscreteParameter;
@@ -19,9 +20,6 @@ public class Voronoi extends LXPattern {
     final CompoundParameter width = new CompoundParameter("WIDTH", 0.2, 0.1, 1);
     final DiscreteParameter num = new DiscreteParameter("NUM", 14, 5, 28);
     private final List<Site> sites = new ArrayList<Site>();
-    private float xMaxDist = model.xMax - model.xMin;
-    private float yMaxDist = model.yMax - model.yMin;
-    private float zMaxDist = model.zMax - model.zMin;
 
     class Site {
         float xPos = 0;
@@ -59,6 +57,12 @@ public class Voronoi extends LXPattern {
         addParameter(num);
     }
 
+    @Override
+    protected void onModelGeometryChanged(LXModel model) {
+        super.onModelGeometryChanged(model);
+        sites.clear();
+    }
+
     public void run(double deltaMs) {
         for (LXVector p : getVectors()) {
             float numSites = num.getValuef();
@@ -82,9 +86,9 @@ public class Voronoi extends LXPattern {
                 float dy = site.yPos - p.y;
                 float dz = site.zPos - p.z;
 
-                if (abs(dy) < yMaxDist * calcRestraintConst &&
-                        abs(dx) < xMaxDist * calcRestraintConst &&
-                        abs(dz) < zMaxDist * calcRestraintConst) { //restraint on calculation
+                if ((model.yRange < 1e-3f || abs(dy) < model.yRange * calcRestraintConst) &&
+                        (model.xRange < 1e-3f || abs(dx) < model.xRange * calcRestraintConst) &&
+                        (model.zRange < 1e-3f || abs(dz) < model.zRange * calcRestraintConst)) { //restraint on calculation
                     float distSq = dx * dx + dy * dy + dz * dz;
                     if (distSq < nextMinDistSq) {
                         if (distSq < minDistSq) {

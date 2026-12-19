@@ -68,7 +68,7 @@ public class Fourier<T extends Strip> extends SLPattern<StripsModel<T>> {
             Strip s = model.getStripByIndex(stripIndex);
             for (LXVector v : getVectors(s.points)) {
                 double sig = 0;
-                double xd = xda * Math.cos(v.x / xdf + xdo) + v.x;
+                double xd = xdf == 0 ? v.x : xda * Math.cos(v.x / xdf + xdo) + v.x;
                 for (int b = 0; b < BANDS; b++) {
                     sig += amp[b] * (
                         Math.cos((xd + ps[b]) * frequencies[b])

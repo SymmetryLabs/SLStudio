@@ -50,7 +50,7 @@ public class Peaks extends SLPattern<SLModel> {
         for (int i = 0; i < n; i++) {
             centers.add(
                 new LXVector(
-                    (float) (i * xstep + (i % 2 == 0 ? 1 : -1) * rad * Math.sin(rot)),
+                    (float) (model.xMin + i * xstep + (i % 2 == 0 ? 1 : -1) * rad * Math.sin(rot)),
                     (float) (model.yMin + rad * Math.cos(rot) + h),
                     model.cz));
         }

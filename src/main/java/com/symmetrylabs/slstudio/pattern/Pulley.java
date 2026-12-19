@@ -102,11 +102,14 @@ public class Pulley extends LXPattern {
         }
         float falloff = 100f / (3f + sz.getValuef() * 36f + fPos * beatAmount.getValuef()*48f);
         for (LXPoint p : model.points) {
-            int gi = (int) MathUtils.constrain((p.x - model.xMin) * NUM_DIVISIONS / (model.xMax - model.xMin), 0, NUM_DIVISIONS-1);
+            float x = model.xRange < 1e-3f ? .5f : (p.x - model.xMin) / model.xRange;
+            int gi = (int) MathUtils.constrain(x * NUM_DIVISIONS, 0, NUM_DIVISIONS - 1);
+            float y = p.y - model.yMin;
+            float position = Math.min(model.yRange, gravity[gi].getValuef());
             colors[p.index] = lx.hsb(
-                palette.getHuef() + MathUtils.abs(p.x - model.cx)*.8f + p.y*.4f,
-                MathUtils.constrain(130 - p.y*.8f, 0, 100),
-                MathUtils.max(0, 100 - MathUtils.abs(p.y - gravity[gi].getValuef())*falloff)
+                palette.getHuef() + MathUtils.abs(p.x - model.cx)*.8f + y*.4f,
+                MathUtils.constrain(130 - y*.8f, 0, 100),
+                MathUtils.max(0, 100 - MathUtils.abs(y - position)*falloff)
             );
         }
     }

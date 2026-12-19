@@ -5,7 +5,9 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.symmetrylabs.slstudio.ApplicationState;
 import com.symmetrylabs.slstudio.component.GammaExpander;
+import com.symmetrylabs.slstudio.logging.PatternErrorGuard;
 import com.symmetrylabs.slstudio.model.Strip;
+import com.symmetrylabs.slstudio.pattern.Sparkle;
 import heronarts.lx.LX;
 import heronarts.lx.LXChannel;
 import heronarts.lx.PolyBuffer;
@@ -344,6 +346,57 @@ public class DynamicMappingTest {
     }
 
     // ---------- 3. blank start + hot swap ----------
+
+    @Test
+    public void sparkleSurvivesStripAndControllerDeletion() {
+        File dir = new File(System.getProperty("java.io.tmpdir"), "dm-sparkle-" + System.nanoTime());
+        DynamicMappingConfig.LegacyOptions opts = new DynamicMappingConfig.LegacyOptions();
+        opts.startBlank = true;
+        DynamicMappingController ctrl = new DynamicMappingController(
+            "sparkle", new File(dir, "mapping.json"), new File(dir, "groups.json"), 12, opts);
+        try {
+            ctrl.useImmediateSwapForTests = true;
+            ctrl.config.controllers.addAll(simpleConfig("127.0.0.1", 1, 60, 60).controllers);
+            ctrl.config.controllers.addAll(simpleConfig("127.0.0.2", 2, 60).controllers);
+            DynamicMappingConfig.UniverseConfig universe = ctrl.config.allUniverses().get(0).universe;
+            universe.strips.get(1).tx = 100;
+            ctrl.buildInitialModel();
+            LX lx = newLX(ctrl.currentModel);
+            ctrl.attachLx(lx);
+            ctrl.output.setPacketSender(new CaptureSender());
+            LXChannel channel = lx.engine.addChannel();
+            channel.fader.setValue(1);
+            Sparkle sparkle = new Sparkle(lx);
+            sparkle.getParameter("Attack").setValue(1);
+            sparkle.getParameter("Dens").setValue(1);
+            channel.addPattern(sparkle);
+
+            checkSparklePreview(lx, channel, sparkle, 180);
+            ctrl.removeStrip(universe.id, 1);
+            checkSparklePreview(lx, channel, sparkle, 120);
+            ctrl.removeController(ctrl.config.controllers.get(1).id);
+            checkSparklePreview(lx, channel, sparkle, 60);
+            ctrl.removeStrip(universe.id, 0);
+            checkSparklePreview(lx, channel, sparkle, 0);
+            ctrl.insertStripAfter(universe.id, -1);
+            checkSparklePreview(lx, channel, sparkle, 60);
+        } finally {
+            ctrl.dispose();
+        }
+    }
+
+    private void checkSparklePreview(LX lx, LXChannel channel, Sparkle sparkle, int pixels) {
+        for (int frame = 0; frame < 4; frame++) {
+            channel.loop(50);
+            lx.engine.run();
+            Assert.assertFalse(PatternErrorGuard.isQuarantined(sparkle));
+            int[] preview = (int[]) lx.engine.getUIPolyBufferNonThreadSafe().getArray(PolyBuffer.Space.SRGB8);
+            Assert.assertEquals(pixels, preview.length);
+            boolean lit = false;
+            for (int color : preview) lit |= (color & 0xffffff) != 0;
+            Assert.assertEquals(pixels > 0, lit);
+        }
+    }
 
     @Test
     public void testBlankStartHotSwap() throws Exception {
@@ -753,6 +806,7 @@ public class DynamicMappingTest {
         ctrl.buildInitialModel();
         LX lx = newLX(ctrl.currentModel);
         ctrl.attachLx(lx);
+        ctrl.output.setPacketSender(packet -> { }); // Exercise output without sending to live controllers.
 
         DynamicMappingConfig.ControllerConfig c = ctrl.addEmptyController("P", "10.0.0.10");
         DynamicMappingConfig.ChannelConfig ch = ctrl.addChannel(c.id, "Ch 1");

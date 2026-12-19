@@ -46,12 +46,7 @@ public class RKPattern03 extends P3CubeMapPattern {
 
     public RKPattern03(LX lx) {
 
-        super(
-            (P3LX) lx,
-            new PVector(lx.model.cx, lx.model.cy, lx.model.cz),
-            new PVector(lx.model.xRange, lx.model.yRange, lx.model.zRange),
-            200
-        );
+        super((P3LX) lx, 200);
 
         gF = random(100);
         thetaF = random(100);

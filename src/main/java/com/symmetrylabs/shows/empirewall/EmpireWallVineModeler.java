@@ -10,16 +10,13 @@ import com.symmetrylabs.slstudio.model.Strip;
 import com.symmetrylabs.shows.tree.TreeModel;
 
 
-public class EmpireWallVineModeler extends SLPattern {
+public class EmpireWallVineModeler extends SLPattern<VineModel> {
 	public static final String GROUP_NAME = EmpireWallShow.SHOW_NAME;
-
-	final VineModel model;
 
 	final VineWallModelingTool modeler;
 
 	public EmpireWallVineModeler(LX lx) {
 		super(lx);
-		this.model = (VineModel) lx.model;
 		this.modeler = VineWallModelingTool.getInstance(lx);
 	}
 

@@ -3,6 +3,7 @@ package com.symmetrylabs.slstudio.pattern;
 import com.symmetrylabs.color.Ops16;
 import com.symmetrylabs.color.Spaces;
 import com.symmetrylabs.slstudio.model.SLModel;
+import com.symmetrylabs.slstudio.pattern.base.ModelParameter;
 import com.symmetrylabs.slstudio.pattern.base.SLPattern;
 import com.symmetrylabs.util.CubeMarker;
 import com.symmetrylabs.util.Marker;
@@ -10,6 +11,7 @@ import com.symmetrylabs.util.Octahedron;
 import heronarts.lx.LX;
 import heronarts.lx.PolyBuffer;
 import heronarts.lx.audio.LXAudioBuffer;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.model.LXPoint;
 import heronarts.lx.parameter.CompoundParameter;
 import heronarts.lx.transform.LXVector;
@@ -27,7 +29,7 @@ public class FlowMotion extends SLPattern<SLModel> {
     private CompoundParameter brtParam = new CompoundParameter("brt", 1, 0, 2);
     private CompoundParameter fadeParam = new CompoundParameter("fade", 4, 1, 7);
     private CompoundParameter xSclParam = new CompoundParameter("xScl", 1, 0, 3);
-    private CompoundParameter xOffParam = new CompoundParameter("xOff", 0, -model.xRange, model.xRange);
+    private ModelParameter xOffParam = ModelParameter.relative("xOff", .5, -model.xRange, model.xRange);
 
     private LXAudioBuffer audioBuffer;
     private float[] audioSamples;
@@ -68,6 +70,12 @@ public class FlowMotion extends SLPattern<SLModel> {
         fft.window(ddf.minim.analysis.FFT.HAMMING);
     }
 
+    @Override
+    protected void onModelGeometryChanged(LXModel model) {
+        super.onModelGeometryChanged(model);
+        xOffParam.remap(-model.xRange, model.xRange);
+    }
+
     private CubeMarker makeBar(float x, float z, float minY, float maxY, float thickness, int color) {
         return new CubeMarker(
             new PVector(x - thickness/2, (minY + maxY)/2, z),
@@ -100,12 +108,12 @@ public class FlowMotion extends SLPattern<SLModel> {
         float xScale = xSclParam.getValuef();
         float xOffset = xOffParam.getValuef();
         for (LXVector v : getVectors()) {
-            float x = Math.abs(v.x - xOffset - model.cx) / (model.xRange / 2);
-            float pos = (x / xScale) * STREAM_LENGTH;
+            float x = model.xRange < 1e-3f ? 0 : Math.abs(v.x - xOffset - model.cx) / (model.xRange / 2);
+            float pos = (x / Math.max(1e-6f, xScale)) * STREAM_LENGTH;
             int index = (int) pos;
             double frac = pos - index;
             long left = index >= STREAM_LENGTH ? Ops16.BLACK : stream[index];
-            long right = index + 1 >= STREAM_LENGTH ? Ops16.BLACK : stream[index + 1];
+            long right = index >= STREAM_LENGTH - 1 ? Ops16.BLACK : stream[index + 1];
             colors[v.index] = Ops16.blend(left, right, frac);
         }
         markModified(RGB16);

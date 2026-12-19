@@ -4,6 +4,7 @@ import heronarts.lx.LX;
 import heronarts.lx.LXDeviceComponent;
 import heronarts.lx.LXLayer;
 import heronarts.lx.color.LXColor;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.parameter.BoundedParameter;
 
 public class L8onBlurLayer extends LXLayer {
@@ -22,6 +23,12 @@ public class L8onBlurLayer extends LXLayer {
         for (int i = 0; i < blurBuffer.length; ++i) {
             this.blurBuffer[i] = 0xff000000;
         }
+    }
+
+    @Override
+    protected void onModelChanged(LXModel model) {
+        super.onModelChanged(model);
+        blurBuffer = new int[model.size];
     }
 
     public void run(double deltaMs) {

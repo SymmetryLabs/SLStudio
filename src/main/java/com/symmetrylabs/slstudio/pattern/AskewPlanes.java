@@ -49,7 +49,6 @@ public class AskewPlanes extends DPat {
         for (int i = 0; i < planes.length; ++i) {
             planes[i] = new Plane(i);
         }
-        pTransX.setValue(1);
         addParameter(numPlanes);
         removeParameter(pRotX);
         removeParameter(pRotY);
@@ -82,12 +81,12 @@ public class AskewPlanes extends DPat {
         for (Plane plane : planes) {
             if (i++ <= numPlanes.getValuei() - 1) continue;
             if (plane.denom != 0) {
-                d = MathUtils.min(d, MathUtils.abs(plane.av * (p.x - model.cx) + plane.bv * (p.y - model.cy) + plane.cv) / plane.denom);
+                d = MathUtils.min(d, MathUtils.abs(plane.av * (p.x - mCtr.x) + plane.bv * (p.y - mCtr.y) + plane.cv) / plane.denom);
             }
         }
         return lx.hsb(
-            huev + MathUtils.abs(p.x - model.cx) * .3f + p.y * .8f,
-            MathUtils.max(0, 100 - .15f * MathUtils.abs(p.x - model.cx)),
+            huev + MathUtils.abs(p.x - mCtr.x) * .3f + p.y * .8f,
+            MathUtils.max(0, 100 - .15f * MathUtils.abs(p.x - mCtr.x)),
             MathUtils.constrain(700f * thickness.getValuef() - 10f * d, 0, 100)
         );
     }

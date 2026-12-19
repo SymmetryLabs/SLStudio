@@ -48,7 +48,7 @@ public class BoundedParameter extends LXListenableNormalizedParameter {
     /**
      * Range of the parameter
      */
-    public final Range range;
+    public volatile Range range;
 
     /**
      * Underlying LXListenableParameter that this wraps
@@ -139,9 +139,22 @@ public class BoundedParameter extends LXListenableNormalizedParameter {
         return (BoundedParameter) super.setDescription(description);
     }
 
+    /** Update the bounds and unmodulated value without replacing a mapped parameter. */
+    public void setRange(double v0, double v1, double value) {
+        Range next = new Range(v0, v1);
+        double clamped = Math.max(next.min, Math.min(next.max, value));
+        boolean changed = range.v0 != v0 || range.v1 != v1;
+        range = next;
+        if (clamped != super.getValue()) {
+            setValue(clamped);
+        } else if (changed) {
+            bang(); // The normalized value may have changed even if the raw value did not.
+        }
+    }
+
     public BoundedParameter incrementValue(double amount, boolean wrap) {
         double newValue = getValue() + amount;
-        if (wrap) {
+        if (wrap && range.max > range.min) {
             if (newValue > this.range.max) {
                 newValue = this.range.min + ((newValue - this.range.max) % (this.range.max - this.range.min));
             } else if (newValue < this.range.min) {

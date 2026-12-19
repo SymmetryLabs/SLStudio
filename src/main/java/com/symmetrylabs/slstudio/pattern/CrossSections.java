@@ -5,6 +5,7 @@ import heronarts.lx.LX;
 import heronarts.lx.LXPattern;
 import heronarts.lx.PolyBuffer;
 import heronarts.lx.color.LXColor;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.model.LXPoint;
 import heronarts.lx.modulator.SinLFO;
 import heronarts.lx.parameter.CompoundParameter;
@@ -39,6 +40,14 @@ public class CrossSections extends LXPattern {
         addModulator(y).trigger();
         addModulator(z).trigger();
         addParams();
+    }
+
+    @Override
+    protected void onModelGeometryChanged(LXModel model) {
+        super.onModelGeometryChanged(model);
+        x.setRange(model.xMin, model.xMax);
+        y.setRange(model.yMin, model.yMax);
+        z.setRange(model.zMin, model.zMax);
     }
 
     protected void addParams() {

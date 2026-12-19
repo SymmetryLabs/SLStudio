@@ -8,6 +8,7 @@ import heronarts.lx.LX;
 import heronarts.lx.LXPattern;
 import heronarts.lx.audio.BandGate;
 import heronarts.lx.color.LXColor;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.model.LXPoint;
 import heronarts.lx.modulator.QuadraticEnvelope;
 import heronarts.lx.modulator.SinLFO;
@@ -58,8 +59,18 @@ public class Explosions extends LXPattern {
         addModulator(saturationModulator).start();
         addModulator(beatGate).start();
         addModulator(clapGate).start();
+    }
 
-        initExplosions();
+    private void removeExplosion(int i) {
+        L8onExplosion explosion = explosions.remove(i);
+        explosion.dispose();
+        removeModulator(explosion.radius_modulator);
+    }
+
+    @Override
+    protected void onModelGeometryChanged(LXModel model) {
+        super.onModelGeometryChanged(model);
+        while (!explosions.isEmpty()) removeExplosion(explosions.size() - 1);
     }
 
     private void createAudioModulator() {
@@ -81,6 +92,7 @@ public class Explosions extends LXPattern {
     }
 
     public void run(double deltaMs) {
+        if (getVectorList().isEmpty()) return;
         initExplosions();
 
         float base_hue = lx.palette.getHuef();
@@ -131,6 +143,10 @@ public class Explosions extends LXPattern {
         }
     }
 
+    private float radiusRange() {
+        return model.xRange < 1e-3f ? Math.max(1f, Math.max(model.yRange, model.zRange)) : model.xRange;
+    }
+
     private void initExplosions() {
         int num_explosions = (int) numExplosionsParameter.getValue();
 
@@ -139,9 +155,9 @@ public class Explosions extends LXPattern {
         }
 
         if (this.explosions.size() < num_explosions) {
-            for(int i = 0; i < (num_explosions - this.explosions.size()); i++) {
+            while (explosions.size() < num_explosions) {
                 float stroke_width = this.new_stroke_width();
-                QuadraticEnvelope new_radius_env = new QuadraticEnvelope(0.0, model.xRange, rateParameter);
+                QuadraticEnvelope new_radius_env = new QuadraticEnvelope(0.0, radiusRange(), rateParameter);
                 new_radius_env.setEase(QuadraticEnvelope.Ease.OUT);
                 List<LXVector> vectors = getVectorList();
                 LXVector center = vectors.get(pointRandom.nextInt(vectors.size()));
@@ -153,8 +169,7 @@ public class Explosions extends LXPattern {
             }
         } else {
             for(int i = (this.explosions.size() - 1); i >= num_explosions; i--) {
-                removeModulator(this.explosions.get(i).radius_modulator);
-                this.explosions.remove(i);
+                removeExplosion(i);
             }
         }
     }
@@ -164,10 +179,11 @@ public class Explosions extends LXPattern {
         List<LXVector> vectors = getVectorList();
         LXVector center = vectors.get(pointRandom.nextInt(vectors.size()));
         float chill_time = (15.0f + random(15)) * 1000;
-        QuadraticEnvelope new_radius_env = new QuadraticEnvelope(0.0, model.xRange, rateParameter);
+        QuadraticEnvelope new_radius_env = new QuadraticEnvelope(0.0, radiusRange(), rateParameter);
         new_radius_env.setEase(QuadraticEnvelope.Ease.OUT);
 
         explosion.setCenter(center.x, center.y, center.z);
+        removeModulator(explosion.radius_modulator);
         addModulator(new_radius_env);
         explosion.setRadiusModulator(new_radius_env, stroke_width);
         explosion.setChillTime(chill_time);

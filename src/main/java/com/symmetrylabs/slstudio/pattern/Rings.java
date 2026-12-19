@@ -74,9 +74,9 @@ public class Rings extends LXPattern {
 
         getVectorList().parallelStream().forEach(p -> {
             // Scale while preserving aspect ratio
-            float x = map(p.x, coordMin, coordMax, 0.0f, 1.0f);
-            float y = map(p.y, coordMin, coordMax, 0.0f, 1.0f);
-            float z = map(p.z, coordMin, coordMax, 0.0f, 1.0f);
+            float x = coordMax == coordMin ? .5f : map(p.x, coordMin, coordMax, 0.0f, 1.0f);
+            float y = coordMax == coordMin ? .5f : map(p.y, coordMin, coordMax, 0.0f, 1.0f);
+            float z = coordMax == coordMin ? .5f : map(p.z, coordMin, coordMax, 0.0f, 1.0f);
 
             float dist = MathUtils.dist(x, y, z, centerx, centery, centerz);
             float pulse = (MathUtils.sin(dz + dist * spacing) - 0.3f) * 0.6f;

@@ -8,6 +8,7 @@ import heronarts.lx.parameter.BooleanParameter;
 public final class LXPatternLook extends LXBus implements LXComponent.Renamable {
     public final LXChannel channel;
     public final int index;
+    private int inputVersion = -1;
     public final BooleanParameter autoCycleEligible = new BooleanParameter("Cycle", true);
 
     LXPatternLook(LXChannel channel, int index) {
@@ -63,7 +64,9 @@ public final class LXPatternLook extends LXBus implements LXComponent.Renamable 
             bank.blendMode.getObject().blend(output, layer, 1, output, space);
         }
         if (effects.isEmpty()) return;
-        if (vectorArray != channel.vectorArray || vectorSource != channel.vectorSource) {
+        int version = channel.getVectorVersion();
+        if (vectorArray != channel.vectorArray || vectorSource != channel.vectorSource || inputVersion != version) {
+            inputVersion = version;
             setVectorArray(channel.vectorArray, channel.vectorSource);
         }
         for (LXEffect effect : effects) {

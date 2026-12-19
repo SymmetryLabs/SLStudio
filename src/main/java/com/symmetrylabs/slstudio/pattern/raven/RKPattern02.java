@@ -50,12 +50,7 @@ public class RKPattern02 extends P3CubeMapPattern {
 
     public RKPattern02(LX lx) {
 
-        super(
-            (P3LX) lx,
-            new PVector(lx.model.cx, lx.model.cy, lx.model.cz),
-            new PVector(lx.model.xRange, lx.model.yRange, lx.model.zRange),
-            200
-        );
+        super((P3LX) lx, 200);
 
         arcs = new ArrayList<Arc>();
         Arc parentArc = new Arc(0, 0, 12, 0, PI, 0, TWO_PI);

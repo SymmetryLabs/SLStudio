@@ -4,10 +4,9 @@ import com.symmetrylabs.color.Ops16;
 import heronarts.lx.LX;
 import heronarts.lx.LXEffect;
 import heronarts.lx.PolyBuffer;
-import heronarts.lx.model.LXPoint;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.parameter.BooleanParameter;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 public class SquareSelectorEffect extends LXEffect {
@@ -19,12 +18,13 @@ public class SquareSelectorEffect extends LXEffect {
         super(lx);
 
         params = new ArrayList<>();
-        for (LXPoint p : model.points) {
-            params.add(new BooleanParameter(String.format("S%02d", p.index), false));
-        }
-        for (BooleanParameter p : params) {
-            addParameter(p);
-        }
+        SquareSelector.updateSelectors(this, params);
+    }
+
+    @Override
+    protected void onModelChanged(LXModel model) {
+        super.onModelChanged(model);
+        SquareSelector.updateSelectors(this, params);
     }
 
     @Override

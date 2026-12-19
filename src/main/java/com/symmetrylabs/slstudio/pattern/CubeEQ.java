@@ -65,7 +65,7 @@ public class CubeEQ extends SLPattern<SLModel> {
 
         model.forEachPoint((start, end) -> {
             for (LXVector v : getVectors(start, end)) {
-                float normalizedX = (v.x - model.xMin) / model.xRange;
+                float normalizedX = model.xRange < 1e-3f ? .5f : (v.x - model.xMin) / model.xRange;
                 float avgIndex = constrain(2 + normalizedX * (eq.numBands - 4), 0, eq.numBands - 4);
                 int avgFloor = (int) avgIndex;
 
@@ -82,8 +82,9 @@ public class CubeEQ extends SLPattern<SLModel> {
 
                 float value = lerp(smoothValue, chunkyValue, blockiness.getValuef());
 
-                float h = 480 + palette.getHuef() - min(clrConst * v.y, 120);
-                float b = constrain(edgeConst * (value * model.yMax - v.y), 0, 100);
+                float y = v.y - model.yMin;
+                float h = 480 + palette.getHuef() - min(clrConst * y, 120);
+                float b = model.yRange < 1e-3f ? 100 * value : constrain(edgeConst * (value * model.yRange - y), 0, 100);
                 colors[v.index] = LXColor.hsb(h, 100, b);
             }
         });

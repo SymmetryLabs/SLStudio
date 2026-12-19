@@ -6,6 +6,7 @@ import heronarts.lx.LXPattern;
 import heronarts.lx.LXUtils;
 import heronarts.lx.PolyBuffer;
 import heronarts.lx.color.LXColor;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.model.LXPoint;
 import heronarts.lx.modulator.QuadraticEnvelope;
 import heronarts.lx.parameter.CompoundParameter;
@@ -49,7 +50,17 @@ public class Bubbles extends LXPattern {
         addParameter(zDep);
     }
 
+    @Override
+    protected void onModelGeometryChanged(LXModel model) {
+        super.onModelGeometryChanged(model);
+        for (Bubble bubble : bubbles) bubble.destroy();
+        bubbles.clear();
+        leftoverMs = 0;
+    }
+
+    @Override
     public void run(final double deltaMs, PolyBuffer.Space space) {
+        if (model.size == 0) return;
         int[] colors = (int[]) getArray(SRGB8);
 
         leftoverMs += deltaMs;
@@ -100,7 +111,7 @@ public class Bubbles extends LXPattern {
         float zVelocity = rand.nextFloat() * rand.nextFloat() * MAX_VELOCITY;
 
         float size = rand.nextFloat() * maxBubbleSize.getValuef() + 4.0f;
-        float sproutTime = rand.nextFloat() * MAX_SPROUT_TIME;
+        float sproutTime = Math.max(1f, rand.nextFloat() * MAX_SPROUT_TIME);
         float hue = rand.nextFloat() * 360;
 
         boolean hasGrown = false;
@@ -133,7 +144,7 @@ public class Bubbles extends LXPattern {
                 x += xVel * 0.2f;
                 y += yVel * 0.2f;
                 z += zVel * 0.2f;
-                radius = (float) counter / sproutTime * size;
+                radius = (counter + 1f) / sproutTime * size;
                 radius *= radius;
                 if (radius > size)
                     hasGrown = true;
@@ -150,8 +161,8 @@ public class Bubbles extends LXPattern {
                     radius += pop.getValuef();
             }
 
-            if (x > model.xMax + radius || x < model.xMin - radius
-                || y > model.yMax + radius || y < model.yMin - radius) {
+            if (hasGrown && (x > model.xMax + radius || x < model.xMin - radius
+                || y > model.yMax + radius || y < model.yMin - radius)) {
                 isDead = true;
             }
         }

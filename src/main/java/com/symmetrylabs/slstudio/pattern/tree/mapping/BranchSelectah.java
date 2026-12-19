@@ -2,7 +2,6 @@ package com.symmetrylabs.slstudio.pattern.tree.mapping;
 
 import com.symmetrylabs.shows.tree.TreeModel;
 import com.symmetrylabs.shows.treeV2.TreeModel_v2;
-import com.symmetrylabs.slstudio.model.SLModel;
 import com.symmetrylabs.slstudio.pattern.base.SLPattern;
 import heronarts.lx.LX;
 import heronarts.lx.PolyBuffer;
@@ -18,9 +17,8 @@ import java.util.List;
 
 import static heronarts.lx.PolyBuffer.Space.SRGB8;
 
-public class BranchSelectah extends SLPattern<SLModel> {
+public class BranchSelectah extends SLPattern<TreeModel> {
 
-    private final TreeModel model;
     private final DiscreteParameter selectedBrancy;
 
     private final CompoundParameter bright = new CompoundParameter("bright", 0, 100);
@@ -30,7 +28,6 @@ public class BranchSelectah extends SLPattern<SLModel> {
 
     public BranchSelectah(LX lx) {
         super(lx);
-        this.model = (TreeModel) lx.model;
         this.selectedBrancy = new DiscreteParameter("branch", 0, model.branches.size());
         addParameter(selectedBrancy);
         addParameter(pulseFrequency);

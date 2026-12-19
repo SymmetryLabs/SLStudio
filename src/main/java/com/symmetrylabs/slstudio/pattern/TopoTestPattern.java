@@ -12,6 +12,7 @@ import com.symmetrylabs.slstudio.pattern.base.SLPattern;
 import com.symmetrylabs.util.StripsTopologyComponents;
 import heronarts.lx.LX;
 import heronarts.lx.color.LXColor;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.model.LXPoint;
 import heronarts.lx.parameter.DiscreteParameter;
 import heronarts.lx.parameter.EnumParameter;
@@ -30,7 +31,8 @@ public class TopoTestPattern<T extends Strip> extends SLPattern<StripsModel<T>> 
     }
 
     private EnumParameter<Mode> modeParam = new EnumParameter<>("mode", Mode.DIRS);
-    private DiscreteParameter bundleParam;
+    private final DiscreteParameter bundleParam = new DiscreteParameter("bundle", 1);
+    private volatile StripsTopology topology;
     private float elapsed = 0;
     private int i = 0;
     List<StripsTopologyComponents.ConnectedComponent> components;
@@ -38,16 +40,26 @@ public class TopoTestPattern<T extends Strip> extends SLPattern<StripsModel<T>> 
     public TopoTestPattern(LX lx) {
         super(lx);
         addParameter(modeParam);
+        addParameter(bundleParam);
+        resetTopology();
+    }
 
-        if (model.getTopology() != null) {
-            StripsTopologyComponents stc = new StripsTopologyComponents(model.getTopology());
-            components = stc.getComponents();
-            bundleParam = new DiscreteParameter("bundle", 0, 0, model.getTopology().bundles.size());
-            addParameter(bundleParam);
-        } else {
-            components = new ArrayList<>();
-            ApplicationState.setWarning("TopoTestPattern", "no topology on model");
-        }
+    @Override
+    protected void onModelGeometryChanged(LXModel model) {
+        super.onModelGeometryChanged(model);
+        resetTopology();
+    }
+
+    private void resetTopology() {
+        StripsTopology next = model.getTopology();
+        elapsed = 0;
+        i = 0;
+        components = next == null ? new ArrayList<>() : new StripsTopologyComponents(next).getComponents();
+        int count = next == null ? 1 : next.bundles.size();
+        bundleParam.setValue(Math.min(bundleParam.getValuei(), count - 1));
+        bundleParam.setRange(count);
+        topology = next;
+        ApplicationState.setWarning("TopoTestPattern", next == null ? "no topology on model" : null);
     }
 
     private void setStripColor(Strip s, int color) {
@@ -87,16 +99,15 @@ public class TopoTestPattern<T extends Strip> extends SLPattern<StripsModel<T>> 
 
     @Override
     public String getCaption() {
-        if (model.getTopology() == null) {
-            return null;
-        }
+        StripsTopology current = topology;
+        if (current == null) return null;
         Bundle b = null;
         switch (modeParam.getEnum()) {
             case ITER:
-                b = model.getTopology().bundles.get(i);
+                b = current.bundles.get(Math.min(i, current.bundles.size() - 1));
                 break;
             case BUNDLE:
-                b = model.getTopology().bundles.get(bundleParam.getValuei());
+                b = current.bundles.get(Math.min(bundleParam.getValuei(), current.bundles.size() - 1));
                 break;
             case CCS:
                 return String.format("%d components", components.size());
@@ -123,15 +134,12 @@ public class TopoTestPattern<T extends Strip> extends SLPattern<StripsModel<T>> 
 
     @Override
     public void run(double deltaMs) {
-        if (model.getTopology() == null) {
-            return;
-        }
-
         Arrays.fill(colors, 0);
+        if (topology == null) return;
 
         switch (modeParam.getEnum()) {
             case DIRS: {
-                for (Bundle e : model.getTopology().bundles) {
+                for (Bundle e : topology.bundles) {
                     float h;
                     switch (e.dir) {
                         case X:
@@ -155,9 +163,9 @@ public class TopoTestPattern<T extends Strip> extends SLPattern<StripsModel<T>> 
                 elapsed += deltaMs;
                 if (elapsed > 500) {
                     elapsed = 0;
-                    i = (i + 1) % model.getTopology().bundles.size();
+                    i = (i + 1) % topology.bundles.size();
                 }
-                Bundle b = model.getTopology().bundles.get(i);
+                Bundle b = topology.bundles.get(i);
                 paintBundleNeighbors(b);
                 break;
             }
@@ -178,7 +186,7 @@ public class TopoTestPattern<T extends Strip> extends SLPattern<StripsModel<T>> 
             }
 
             case BUNDLE: {
-                paintBundleNeighbors(model.getTopology().bundles.get(bundleParam.getValuei()));
+                paintBundleNeighbors(topology.bundles.get(bundleParam.getValuei()));
                 break;
             }
         }

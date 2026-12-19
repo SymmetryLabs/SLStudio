@@ -11,6 +11,7 @@ import heronarts.lx.LX;
 import heronarts.lx.color.LXColor;
 import heronarts.lx.midi.MidiNote;
 import heronarts.lx.midi.MidiNoteOn;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.model.LXPoint;
 import heronarts.lx.modulator.ADSREnvelope;
 import heronarts.lx.parameter.BooleanParameter;
@@ -138,6 +139,7 @@ public class PilotsPrisms<T extends Strip> extends SLPattern<StripsModel<T>> {
     }
 
     private final List<Prism> prisms;
+    private StripsTopology topology;
     private final HashMap<Integer, List<Prism>> midiPrisms;
     private final Random random = new Random();
 
@@ -156,6 +158,18 @@ public class PilotsPrisms<T extends Strip> extends SLPattern<StripsModel<T>> {
 
         prisms = new ArrayList<>();
         midiPrisms = new HashMap<>();
+        topology = this.model.getTopology();
+    }
+
+    @Override
+    protected void onModelGeometryChanged(LXModel model) {
+        super.onModelGeometryChanged(model);
+        topology = this.model.getTopology();
+        for (Prism p : prisms) removeModulator(p.adsr);
+        prisms.clear();
+        for (int pitch : new ArrayList<>(midiPrisms.keySet())) {
+            attackPitch(pitch, pitch == 0 ? count.getValuei() : pitch - 59);
+        }
     }
 
     @Override
@@ -175,6 +189,7 @@ public class PilotsPrisms<T extends Strip> extends SLPattern<StripsModel<T>> {
         for (int i = 0; i < colors.length; i++) {
             colors[i] = black;
         }
+        if (prisms.isEmpty() || topology == null) return;
 
         for (Iterator<Prism> iter = prisms.iterator(); iter.hasNext(); ) {
             Prism p = iter.next();
@@ -184,7 +199,7 @@ public class PilotsPrisms<T extends Strip> extends SLPattern<StripsModel<T>> {
             }
         }
 
-        for (StripsTopology.Bundle b : model.getTopology().bundles) {
+        for (StripsTopology.Bundle b : topology.bundles) {
             for (Prism p : prisms) {
                 if (p.allEdges.contains(b)) {
                     for (int stripIndex : b.strips) {
@@ -199,7 +214,7 @@ public class PilotsPrisms<T extends Strip> extends SLPattern<StripsModel<T>> {
     }
 
     private StripsTopology.Junction randomJunction() {
-        List<StripsTopology.Junction> js = model.getTopology().junctions;
+        List<StripsTopology.Junction> js = topology.junctions;
         return js.get(random.nextInt(js.size()));
     }
 
@@ -240,7 +255,8 @@ public class PilotsPrisms<T extends Strip> extends SLPattern<StripsModel<T>> {
         StripsTopology.Junction next;
         StripsTopology.Bundle bundle;
 
-        while (j != end) {
+        int steps = 0;
+        while (j != end && steps++ < topology.bundles.size()) {
             bundle = j.get(dir, StripsTopology.Sign.POS);
             if (bundle == null) {
                 break;
@@ -253,7 +269,8 @@ public class PilotsPrisms<T extends Strip> extends SLPattern<StripsModel<T>> {
          * relevant strips turned on. */
         if (j != end) {
             j = end;
-            while (j != start) {
+            steps = 0;
+            while (j != start && steps++ < topology.bundles.size()) {
                 bundle = j.get(dir, StripsTopology.Sign.NEG);
                 if (bundle == null) {
                     break;
@@ -290,16 +307,14 @@ public class PilotsPrisms<T extends Strip> extends SLPattern<StripsModel<T>> {
 
     private Prism randomPrism() {
         Prism p = new Prism();
-
-        ADSREnvelope adsr = new ADSREnvelope(
-            "PilotsPrismsADSR", 0f, 100f,
-            attackParam, decayParam, sustainParam, releaseParam);
-        p.adsr = adsr;
-
         boolean found = false;
         for (int attempts = 0; attempts < 50 && !found; attempts++) {
-            fillWithRandomUnitPrism(p);
+            found = fillWithRandomUnitPrism(p);
         }
+        if (!found) return null;
+        p.adsr = new ADSREnvelope(
+            "PilotsPrismsADSR", 0f, 100f,
+            attackParam, decayParam, sustainParam, releaseParam);
 
         int targetGrowth = random.nextInt(maxSizeParam.getValuei());
         int added = 0;
@@ -356,22 +371,25 @@ public class PilotsPrisms<T extends Strip> extends SLPattern<StripsModel<T>> {
     }
 
     private void releasePitch(int pitch) {
-        if (!midiPrisms.containsKey(pitch)) {
-            return;
-        }
-        for (Prism p : midiPrisms.get(pitch)) {
-            p.adsr.release();
+        List<Prism> released = midiPrisms.remove(pitch);
+        if (released != null) {
+            for (Prism p : released) p.adsr.release();
         }
     }
 
     private void attackPitch(int pitch, int add) {
+        if (add <= 0) return;
         List<Prism> newPrisms = new ArrayList<>();
+        // Retain the key even while no part of this layout can form a prism.
+        midiPrisms.put(pitch, newPrisms);
+        if (topology == null || topology.junctions.isEmpty()) return;
         for (int i = 0; i < add; i++) {
             Prism p = null;
 
             boolean ok = false;
             for (int attempts = 0; attempts < 50 && !ok; attempts++) {
                 p = randomPrism();
+                if (p == null) break;
                 ok = true;
 
                 if (noIntersectParam.getValueb()) {
@@ -393,7 +411,6 @@ public class PilotsPrisms<T extends Strip> extends SLPattern<StripsModel<T>> {
                 newPrisms.add(p);
             }
         }
-        midiPrisms.put(pitch, newPrisms);
     }
 
     @Override

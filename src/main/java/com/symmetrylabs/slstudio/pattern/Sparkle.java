@@ -10,6 +10,7 @@ import java.util.List;
 import heronarts.lx.LX;
 import heronarts.lx.LXPattern;
 import heronarts.lx.LXUtils;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.parameter.CompoundParameter;
 import heronarts.lx.transform.LXVector;
 
@@ -24,16 +25,13 @@ public class Sparkle extends LXPattern {
     private boolean[] occupied;
 
     class Spark {
-        LXVector vector;
         float value;
         float hue;
         boolean hasPeaked;
-        int index;
+        final int index;
 
-        Spark() {
-            List<LXVector> vectors = getVectorList();
-            index = (int) Math.floor(LXUtils.random(0, vectors.size()));
-            vector = vectors.get(index);
+        Spark(int index) {
+            this.index = index;
             hue = (float) LXUtils.random(0, 1);
             boolean infiniteAttack = (attackParameter.getValuef() > 0.999);
             hasPeaked = infiniteAttack;
@@ -57,7 +55,7 @@ public class Sparkle extends LXPattern {
     }
 
     private float leftoverMs = 0;
-    private List<Spark> sparks;
+    private final List<Spark> sparks = new LinkedList<>();
 
     public Sparkle(LX lx) {
         super(lx);
@@ -67,31 +65,40 @@ public class Sparkle extends LXPattern {
         addParameter(hueParameter);
         addParameter(hueVarianceParameter);
         addParameter(saturationParameter);
-        sparks = new LinkedList<Spark>();
-        occupied = new boolean[getVectorList().size()];
-        for (int i = 0; i < occupied.length; i++) {
-            occupied[i] = false;
-        }
+        occupied = new boolean[model.size];
+    }
+
+    @Override
+    protected void onModelChanged(LXModel model) {
+        super.onModelChanged(model);
+        // A structural edit can reassign point indexes even when the size is unchanged.
+        sparks.clear();
+        occupied = new boolean[model.size];
+        leftoverMs = 0;
     }
 
     public void run(double deltaMs) {
+        Arrays.fill(colors, Ops8.BLACK);
+        List<LXVector> vectors = getVectorList();
+        if (vectors.isEmpty()) return;
+
         leftoverMs += deltaMs;
-        float msPerSpark = 1000.f / (float)((densityParameter.getValuef() + .01) * (model.xRange*10));
+        // A single vertical strip has effectively no X span.
+        float span = model.xRange < .001f ? Math.max(1, Math.max(model.yRange, model.zRange)) : model.xRange;
+        float msPerSpark = 1000.f / (float)((densityParameter.getValuef() + .01) * (span * 10));
         while (leftoverMs > msPerSpark) {
             leftoverMs -= msPerSpark;
-            Spark spark = new Spark();
-            if (!occupied[spark.index]) {
-                sparks.add(spark);
-                occupied[spark.index] = true;
+            int index = vectors.get((int) LXUtils.random(0, vectors.size())).index;
+            if (!occupied[index]) {
+                sparks.add(new Spark(index));
+                occupied[index] = true;
             }
         }
-
-        Arrays.fill(colors, Ops8.BLACK);
 
         for (Spark spark : sparks) {
             float hue = ((float)(hueParameter.getValuef() + (hueVarianceParameter.getValuef() * spark.hue))) % 1.0f;
             int c = lx.hsb(hue * 360, saturationParameter.getValuef() * 100, (spark.value) * 100);
-            colors[spark.vector.index] = c;
+            colors[spark.index] = c;
         }
 
         Iterator<Spark> i = sparks.iterator();

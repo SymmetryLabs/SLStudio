@@ -189,6 +189,7 @@ public abstract class LXEffect extends LXBusComponent implements LXComponent.Ren
     @Override
     public final void onLoop(double deltaMs) {
         long runStart = System.nanoTime();
+        checkModelGeometry();
         if (enabledDamped.getValue() > 0) {
             run(deltaMs, enabledDamped.getValue(), preferredSpace);
         }

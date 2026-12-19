@@ -9,15 +9,13 @@ import com.symmetrylabs.slstudio.pattern.base.SLPattern;
 import com.symmetrylabs.slstudio.model.Strip;
 
 
-public class EmpireWallStripSelect extends SLPattern {
+public class EmpireWallStripSelect extends SLPattern<VineModel> {
 	public static final String GROUP_NAME = EmpireWallShow.SHOW_NAME;
 
-	final VineModel model;
 	final DiscreteParameter selectedStrip;
 
 	public EmpireWallStripSelect(LX lx) {
 		super(lx);
-		this.model = (VineModel) lx.model;
 		this.selectedStrip = new DiscreteParameter("strip", 0, 0, model.strips.size());
 		addParameter(selectedStrip);
 	}

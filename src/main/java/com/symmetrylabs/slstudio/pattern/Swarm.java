@@ -6,6 +6,7 @@ import com.symmetrylabs.slstudio.pattern.base.SLPattern;
 import heronarts.lx.LX;
 import heronarts.lx.PolyBuffer;
 import heronarts.lx.color.LXColor;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.model.LXPoint;
 import heronarts.lx.modulator.SawLFO;
 import heronarts.lx.modulator.SinLFO;
@@ -31,6 +32,14 @@ public class Swarm extends SLPattern<StripsModel<Strip>> {
         addModulator(fY).trigger();
         addModulator(hOffX).trigger();
         offset.setPeriod(rate);
+    }
+
+    @Override
+    protected void onModelGeometryChanged(LXModel model) {
+        super.onModelGeometryChanged(model);
+        fX.setRange(model.xMin, model.xMax);
+        fY.setRange(model.yMin, model.yMax);
+        hOffX.setRange(model.xMin, model.xMax);
     }
 
     float modDist(float v1, float v2, float mod) {

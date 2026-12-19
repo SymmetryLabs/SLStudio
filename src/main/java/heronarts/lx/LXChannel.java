@@ -1176,6 +1176,7 @@ public class LXChannel extends LXBus implements LXComponent.Renamable, PolyBuffe
         boolean geometryChanged = (model != null && model.geometryVersion != this.lastModelGeometryVersion);
         if (geometryChanged) {
             this.lastModelGeometryVersion = model.geometryVersion;
+            for (LXPatternBank bank : banks) bank.invalidateRenderedLayer();
         }
 
         // Apply channel warps
@@ -1190,7 +1191,7 @@ public class LXChannel extends LXBus implements LXComponent.Renamable, PolyBuffe
                 nextInputVectors = warp.getOutputVectors();
             }
         }
-        if (nextInputVectors != vectorArray || nextInputSource != vectorSource || nextInputChanged) {
+        if (geometryChanged || nextInputVectors != vectorArray || nextInputSource != vectorSource || nextInputChanged) {
             setVectorArray(nextInputVectors, nextInputSource);
         }
 
@@ -1212,18 +1213,17 @@ public class LXChannel extends LXBus implements LXComponent.Renamable, PolyBuffe
     /**
      * Run a single pattern with its pattern-scoped warps and effects.
      * Warps temporarily mutate the channel's vectorArray; the caller is responsible
-     * for restoring it after all patterns have run.
+     * for restoring it after the pattern and its effects have run.
      */
-    void runPatternScoped(LXPattern pat, double deltaMs, PolyBuffer.Space space,
-                                  LXVector[] baseVectors, LXWarp baseVectorSource) {
+    void runPatternScoped(LXPattern pat, double deltaMs, PolyBuffer.Space space, PolyBuffer layer) {
         if (PatternErrorGuard.isQuarantined(pat)) {
+            layer.setZero();
             return;
         }
 
         List<LXWarp> pWarps = patternWarps.get(pat);
-        LXVector[] curVecs = baseVectors;
-        LXWarp curSource = baseVectorSource;
-        boolean changed = false;
+        LXVector[] curVecs = vectorArray;
+        LXWarp curSource = vectorSource;
         if (pWarps != null) {
             for (LXWarp w : pWarps) {
                 if (!w.isEnabled()) {
@@ -1232,21 +1232,19 @@ public class LXChannel extends LXBus implements LXComponent.Renamable, PolyBuffe
                 final LXWarp warp = w;
                 final LXWarp inSource = curSource;
                 final LXVector[] inVecs = curVecs;
-                final boolean inChanged = changed;
                 boolean ok = PatternErrorGuard.run(
                     warp, "warp " + warp.getLabel() + " on pattern " + pat.getLabel(),
                     () -> {
-                        warp.setInputVectors(inSource, inVecs, inChanged);
+                        warp.setInputVectors(inSource, inVecs, false);
                         warp.applyWarp(deltaMs);
                     });
                 if (ok) {
-                    changed = warp.getOutputVectors() != curVecs;
                     curSource = warp;
                     curVecs = warp.getOutputVectors();
                 }
             }
         }
-        if (curVecs != vectorArray || curSource != vectorSource || changed) {
+        if (curVecs != vectorArray || curSource != vectorSource) {
             setVectorArray(curVecs, curSource);
         }
 
@@ -1258,17 +1256,21 @@ public class LXChannel extends LXBus implements LXComponent.Renamable, PolyBuffe
             pat.loop(loopDeltaMs);
         });
         if (!patternOk) {
+            layer.setZero();
             return;
         }
 
-        // Per-pattern effects modify the pattern's own polyBuffer before blending.
+        // Snapshot before restoring temporary vectors. Effects must not overwrite the
+        // pattern's saved pixels: static patterns may not redraw on the next frame.
+        PolyBuffer.Space rendered = pat.getPolyBuffer().getBestFreshSpace();
+        layer.copyFrom(pat, rendered != null && pEffects != null && !pEffects.isEmpty() ? rendered : space);
         if (pEffects != null) {
             for (LXEffect e : pEffects) {
                 final LXEffect effect = e;
                 PatternErrorGuard.run(
                     effect, "effect " + effect.getLabel() + " on pattern " + pat.getLabel(),
                     () -> {
-                        effect.setPolyBuffer(pat.getPolyBuffer());
+                        effect.setPolyBuffer(layer);
                         effect.loop(loopDeltaMs);
                     });
             }

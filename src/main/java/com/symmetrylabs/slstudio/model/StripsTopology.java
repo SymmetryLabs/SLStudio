@@ -742,12 +742,14 @@ public class StripsTopology {
     StripsTopology(StripsModel model, float orderTolerance, float bucketTolerance, float endpointTolerance) {
         this.model = model;
         int N = model.getStrips().size();
+        boolean splitOverlaps = model.splitOverlappingBundles();
         bundles = new ArrayList<>();
         junctions = new ArrayList<>();
 
         /* Create TopoEdges for each bundle */
         for (int i = 0; i < N; i++) {
             Strip s = model.getStripByIndex(i);
+            if (s.size == 0) continue;
 
             Bundle e = new Bundle(bundles.size());
             if (s.xRange < 1e-3 && s.yRange < 1e-3) {
@@ -767,6 +769,7 @@ public class StripsTopology {
             if (pl != null) {
                 float proj = e.projection();
                 for (Bundle testEdge : bundles) {
+                    if (splitOverlaps && testEdge.size() == Bundle.MAX_STRIPS) continue;
                     float testProj = testEdge.projection();
                     float projDist = Math.abs(proj - testProj);
                     PlanarLocation testPl = testEdge.planarLocation();
@@ -781,15 +784,13 @@ public class StripsTopology {
                 bundles.add(e);
             }
         }
-        if (bundles.isEmpty()) {
-            throw new IllegalStateException("model has no axis-aligned bundles");
-        }
+        if (bundles.isEmpty()) return;
         for (Bundle e : bundles) {
             e.finishedAddingStrips();
         }
 
         /* Once we have all the bundles, create the junctions at their endpoints. */
-        int junctionCountGuess = bundles.size() / 6;
+        int junctionCountGuess = Math.max(1, bundles.size() / 6);
         FixedWidthOctree<Junction> junctionTree =
             new FixedWidthOctree<>(
                 model.cx, model.cy, model.cz, 2 * model.rMax,
@@ -808,6 +809,8 @@ public class StripsTopology {
             List<Junction> js = junctionTree.withinDistance(
                 be.positive.x, be.positive.y, be.positive.z, endpointTolerance);
 
+            // A junction has one slot per direction. Stacked strips can use independent junctions.
+            if (splitOverlaps) js.removeIf(j -> j.get(b.dir, Sign.NEG) != null);
             if (!js.isEmpty()) {
                 b.p = js.get(0);
                 float dist = b.endpoints.positive.dist(js.get(0).loc);
@@ -849,6 +852,7 @@ public class StripsTopology {
 
             js = junctionTree.withinDistance(
                 be.negative.x, be.negative.y, be.negative.z, endpointTolerance);
+            if (splitOverlaps) js.removeIf(j -> j.get(b.dir, Sign.POS) != null);
             if (!js.isEmpty()) {
                 b.n = js.get(0);
                 float dist = b.endpoints.negative.dist(js.get(0).loc);

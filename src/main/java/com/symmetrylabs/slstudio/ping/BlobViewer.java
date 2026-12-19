@@ -1,9 +1,11 @@
 package com.symmetrylabs.slstudio.ping;
 
 import com.symmetrylabs.slstudio.model.SLModel;
+import com.symmetrylabs.slstudio.pattern.base.ModelParameter;
 import com.symmetrylabs.slstudio.pattern.base.SLPattern;
 import com.symmetrylabs.util.BlobTracker;
 import heronarts.lx.LX;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.model.LXPoint;
 import heronarts.lx.parameter.CompoundParameter;
 import heronarts.lx.parameter.DiscreteParameter;
@@ -19,7 +21,7 @@ public class BlobViewer extends SLPattern<SLModel> {
     DiscreteParameter mode = new DiscreteParameter("mode", new String[]{"planes", "spheres"});
     CompoundParameter tolerance = new CompoundParameter("tolerance", 2, 0, 8); // in
     CompoundParameter radius = new CompoundParameter("radius", 12, 0, 240); // in
-    CompoundParameter y = new CompoundParameter("y", model.cy, model.yMin, model.yMax);
+    final ModelParameter y = ModelParameter.relative("y", .5, model.yMin, model.yMax);
     CompoundParameter oscMergeRadius = new CompoundParameter("bMrgRad", 30, 0, 100);  // blob merge radius (in)
     CompoundParameter oscMaxSpeed = new CompoundParameter("bMaxSpd", 240, 0, 1000);  // max blob speed (in/s)
     CompoundParameter oscMaxDeltaSec = new CompoundParameter("bMaxDt", 0.5, 0, 1);
@@ -36,6 +38,12 @@ public class BlobViewer extends SLPattern<SLModel> {
         addParameter(oscMergeRadius);
         addParameter(oscMaxSpeed);
         blobTracker = BlobTracker.getInstance(lx);
+    }
+
+    @Override
+    protected void onModelGeometryChanged(LXModel model) {
+        super.onModelGeometryChanged(model);
+        y.remap(model.yMin, model.yMax);
     }
 
     void updateBlobTrackerParameters() {

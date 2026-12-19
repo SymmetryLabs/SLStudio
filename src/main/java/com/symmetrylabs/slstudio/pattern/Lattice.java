@@ -16,6 +16,7 @@ import java.util.List;
 import heronarts.lx.LX;
 import heronarts.lx.PolyBuffer.Space;
 import heronarts.lx.color.LXColor;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.model.LXPoint;
 import heronarts.lx.parameter.BooleanParameter;
 import heronarts.lx.parameter.CompoundParameter;
@@ -90,6 +91,20 @@ public class Lattice extends MidiPolyphonicExpressionPattern<StripsModel<? exten
 
         addParameter(noteLoParam);
         addParameter(noteHiParam);
+    }
+
+    @Override
+    protected void onModelGeometryChanged(LXModel model) {
+        super.onModelGeometryChanged(model);
+        // Both pending and running animations refer to strips from the previous model.
+        activations.clear();
+        activeRuns.clear();
+        if (triggerParam.isOn()) trigger(createShape(new LXVector(model.cx, model.cy, model.cz)));
+        retriggerHeldNotes();
+    }
+
+    private static double fraction(float delta, float span) {
+        return span < 1e-3f ? 0 : delta / span;
     }
 
     @Override
@@ -290,8 +305,8 @@ public class Lattice extends MidiPolyphonicExpressionPattern<StripsModel<? exten
 
         public double getDelay(Strip strip) {
             return duration * (
-                  4 * Math.abs(strip.cx - origin.x) / model.xRange +
-                    Math.abs(strip.cy - origin.y) / model.yRange
+                  4 * fraction(Math.abs(strip.cx - origin.x), model.xRange) +
+                    fraction(Math.abs(strip.cy - origin.y), model.yRange)
             ) / 5;
         }
     }
@@ -307,7 +322,7 @@ public class Lattice extends MidiPolyphonicExpressionPattern<StripsModel<? exten
 
         public double getDelay(Strip strip) {
             if (Math.abs(strip.cx - origin.x) > model.xRange / 48f) return -1;
-            return duration * Math.abs(strip.cy - model.yMax) / model.yRange;
+            return duration * fraction(Math.abs(strip.cy - model.yMax), model.yRange);
         }
     }
 
@@ -351,11 +366,11 @@ public class Lattice extends MidiPolyphonicExpressionPattern<StripsModel<? exten
     protected double getModelPos(LXPoint point, Dir dir, Sign sign) {
         double pos;
         if (dir == Dir.X) {
-            pos = (point.x - model.xMin) / model.xRange;
+            pos = fraction(point.x - model.xMin, model.xRange);
         } else if (dir == Dir.Y) {
-            pos = (point.y - model.yMin) / model.yRange;
+            pos = fraction(point.y - model.yMin, model.yRange);
         } else {
-            pos = (point.z - model.zMin) / model.zRange;
+            pos = fraction(point.z - model.zMin, model.zRange);
         }
         return (sign == Sign.NEG) ? 1 - pos : pos;
     }
@@ -363,11 +378,11 @@ public class Lattice extends MidiPolyphonicExpressionPattern<StripsModel<? exten
     public static double getPos(LXPoint point, Strip strip, Dir dir, Sign sign) {
         double pos;
         if (dir == Dir.X) {
-            pos = (point.x - strip.xMin)/strip.xRange;
+            pos = fraction(point.x - strip.xMin, strip.xRange);
         } else if (dir == Dir.Y) {
-            pos = (point.y - strip.yMin)/strip.yRange;
+            pos = fraction(point.y - strip.yMin, strip.yRange);
         } else {
-            pos = (point.z - strip.zMin)/strip.zRange;
+            pos = fraction(point.z - strip.zMin, strip.zRange);
         }
         return (sign == sign.NEG) ? 1 - pos : pos;
     }

@@ -140,7 +140,7 @@ public class MidiMusic extends SLPattern<SLModel> {
                 blendColor(p.index, lx.hsb(
                     palette.getHuef() + 0.2f*Math.abs(p.x - model.cx) + 0.2f*Math.abs(p.y - model.cy),
                     100,
-                    Math.max(0, bright - posf*100 - falloff*Math.abs(p.y - posf*model.yMax))
+                    Math.max(0, bright - posf*100 - falloff*Math.abs(p.y - (model.yMin + posf * model.yRange)))
                 ), LXColor.Blend.ADD);
             }
         }
@@ -150,7 +150,7 @@ public class MidiMusic extends SLPattern<SLModel> {
 
         private final LinearEnvelope brt = new LinearEnvelope(0, 0, 0);
         private final Accelerator yPos = new Accelerator(0, 0, 0);
-        private float xPos;
+        private float pitchFraction, velocityFraction;
 
         LightUp() {
             super(MidiMusic.this.lx, MidiMusic.this);
@@ -176,12 +176,9 @@ public class MidiMusic extends SLPattern<SLModel> {
             float velT = note.getVelocity() / 127.f;
             if (velFlip.isOn()) velT = 1f - velT;
 
-            xPos = axisMin(pitchAxis.getEnum()) + pitchT * axisRange(pitchAxis.getEnum());
-            yPos.setValue(LXUtils.lerpf(
-                axisMin(velAxis.getEnum()),
-                axisMin(velAxis.getEnum()) + axisRange(velAxis.getEnum()) * top.getValuef(),
-                velT
-            )).stop();
+            pitchFraction = pitchT;
+            velocityFraction = velT * top.getValuef();
+            yPos.setValue(0).stop();
             brt.setRangeFromHereTo(LXUtils.lerpf(60, 100, velT), 20).start();
         }
 
@@ -195,9 +192,10 @@ public class MidiMusic extends SLPattern<SLModel> {
             if (bVal <= 0) {
                 return;
             }
-            float yVal = yPos.getValuef();
             Axis pAxis = pitchAxis.getEnum();
             Axis vAxis = velAxis.getEnum();
+            float xPos = axisMin(pAxis) + pitchFraction * axisRange(pAxis);
+            float yVal = axisMin(vAxis) + velocityFraction * axisRange(vAxis) + yPos.getValuef();
             float fx = 6 - 7*sizeX.getValuef();
             float fy = 6 - 7*sizeY.getValuef();
             float fz = 6 - 7*sizeZ.getValuef();
@@ -302,7 +300,7 @@ public class MidiMusic extends SLPattern<SLModel> {
     public synchronized void run(double deltaMs) {
         wavoff += deltaMs * .001;
         for (int i = 0; i < wval.length; ++i) {
-            wval[i] = model.cy + 0.2f * model.yMax/2.0f * (float)Math.sin(wavoff + i / 1.9f);
+            wval[i] = model.cy + 0.1f * model.yRange * (float)Math.sin(wavoff + i / 1.9f);
         }
 
         if (model instanceof StripsModel) {
@@ -315,7 +313,8 @@ public class MidiMusic extends SLPattern<SLModel> {
 
                 int i = 0;
                 for (LXVector p : getVectors(s.points)) {
-                    int wavi = (int) LXUtils.constrain(p.x/model.xMax*wval.length, 0, wval.length - 1);
+                    float x = model.xRange < 1e-3f ? .5f : (p.x - model.xMin) / model.xRange;
+                    int wavi = (int) LXUtils.constrain(x * wval.length, 0, wval.length - 1);
                     float wavb = (float) Math.max(0, wave.getValuef()*100. - 8.*Math.abs(p.y - wval[wavi]));
                     colors[p.index] = lx.hsb(
                         palette.getHuef() + 0.2f*Math.abs(p.x - model.cx) + 0.2f*Math.abs(p.y - model.cy),

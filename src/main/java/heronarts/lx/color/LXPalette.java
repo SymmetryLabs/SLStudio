@@ -145,7 +145,6 @@ public class LXPalette extends LXModelComponent implements LXOscComponent {
             @Override
             public void modelChanged(LX lx, LXModel model) {
                 setModel(model);
-                computeMults(model);
             }
         });
 
@@ -179,7 +178,13 @@ public class LXPalette extends LXModelComponent implements LXOscComponent {
     }
 
     @Override
-    protected void onModelChanged(LXModel model) {
+    public void loop(double deltaMs) {
+        checkModelGeometry();
+        super.loop(deltaMs);
+    }
+
+    @Override
+    protected void onModelGeometryChanged(LXModel model) {
         computeMults(model);
     }
 
@@ -188,10 +193,10 @@ public class LXPalette extends LXModelComponent implements LXOscComponent {
             this.xMult = this.yMult = this.zMult = this.rMult = 1;
             return;
         }
-        this.xMult = (model.xRange == 0) ? 1 : (1 / model.xRange);
-        this.yMult = (model.yRange == 0) ? 1 : (1 / model.yRange);
-        this.zMult = (model.zRange == 0) ? 1 : (1 / model.zRange);
-        this.rMult = (model.rRange == 0) ? 1 : (1 / model.rRange);
+        this.xMult = model.xRange < 1e-3f ? 0 : 1.0 / model.xRange;
+        this.yMult = model.yRange < 1e-3f ? 0 : 1.0 / model.yRange;
+        this.zMult = model.zRange < 1e-3f ? 0 : 1.0 / model.zRange;
+        this.rMult = model.rRange < 1e-3f ? 0 : 1.0 / model.rRange;
     }
 
     @Override

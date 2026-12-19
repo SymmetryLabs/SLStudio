@@ -4,6 +4,7 @@ import com.symmetrylabs.slstudio.model.SLModel;
 import com.symmetrylabs.slstudio.pattern.base.SLPattern;
 import heronarts.lx.LX;
 import heronarts.lx.PolyBuffer;
+import heronarts.lx.model.LXModel;
 import java.util.Arrays;
 import heronarts.lx.parameter.BooleanParameter;
 import heronarts.lx.parameter.CompoundParameter;
@@ -31,13 +32,24 @@ public class Twinkle extends SLPattern<SLModel> {
 
     public Twinkle(LX lx) {
         super(lx);
-        ages = new double[model.size];
-        Arrays.fill(ages, Double.MAX_VALUE);
+        resetAges();
 
         addParameter(reupParam);
         addParameter(attackParam);
         addParameter(releaseParam);
         addParameter(alpha);
+    }
+
+    @Override
+    protected void onModelChanged(LXModel model) {
+        super.onModelChanged(model);
+        resetAges();
+    }
+
+    private void resetAges() {
+        ages = new double[model.size];
+        Arrays.fill(ages, Double.MAX_VALUE);
+        timeSinceReUp = 0;
     }
 
     private double adsr(double age, double a, double r) {

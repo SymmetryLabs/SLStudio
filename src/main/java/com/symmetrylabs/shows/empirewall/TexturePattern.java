@@ -6,10 +6,8 @@ import com.symmetrylabs.shows.tree.TreeModel;
 import heronarts.lx.parameter.BooleanParameter;
 import com.symmetrylabs.slstudio.pattern.base.SLPattern;
 
-public abstract class TexturePattern extends SLPattern {
+public abstract class TexturePattern extends SLPattern<VineModel> {
     public static final String GROUP_NAME = EmpireWallShow.SHOW_NAME;
-
-    public final VineModel model;
 
     public final BooleanParameter rotate =
         new BooleanParameter("Rotate", false)
@@ -17,7 +15,6 @@ public abstract class TexturePattern extends SLPattern {
 
     public TexturePattern(LX lx) {
         super(lx);
-        this.model = (VineModel) lx.model;
         addParameter(rotate);
     }
 

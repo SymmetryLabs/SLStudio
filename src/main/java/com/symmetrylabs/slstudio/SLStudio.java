@@ -349,6 +349,7 @@ public class SLStudio extends PApplet implements ApplicationState.Provider {
 @Override
 public void draw() {
     FreezeDetector.pulse();
+    DrawHelper.runAll();
 
     if (startupWindowPosition != null && surface != null) {
         surface.setLocation(startupWindowPosition.x, startupWindowPosition.y);

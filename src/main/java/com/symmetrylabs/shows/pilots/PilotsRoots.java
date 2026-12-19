@@ -11,6 +11,7 @@ import heronarts.lx.LX;
 import heronarts.lx.color.LXColor;
 import heronarts.lx.midi.MidiNote;
 import heronarts.lx.midi.MidiNoteOn;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.model.LXPoint;
 import heronarts.lx.modulator.ADSREnvelope;
 import heronarts.lx.parameter.BooleanParameter;
@@ -48,6 +49,7 @@ public class PilotsRoots<T extends Strip> extends SLPattern<StripsModel<T>> {
     private static class PathElement {
         Strip[] strips;
         boolean[] forwards;
+        int length;
     }
 
     private static class Root {
@@ -63,19 +65,20 @@ public class PilotsRoots<T extends Strip> extends SLPattern<StripsModel<T>> {
     }
 
     private EdgeAStar aStar;
+    private StripsTopology topology;
     private List<Root> roots;
     private boolean started = false;
     private LinkedList<Gap> gaps;
     private int maxGapAge = 0;
     private double gapDelay = 0;
     private int nextRootToAttack = 0;
+    private boolean oneHeld;
 
     private ADSREnvelope globalADSR;
 
     public PilotsRoots(LX lx) {
         super(lx);
 
-        aStar = new EdgeAStar(model.getTopology());
         gaps = new LinkedList<>();
 
         addParameter(attackParam);
@@ -103,7 +106,23 @@ public class PilotsRoots<T extends Strip> extends SLPattern<StripsModel<T>> {
         /* Each addParameter will call onParameterChanged, and we don't want
          * to build that many times, because each build can take ~100ms. */
         started = true;
+        resetTopology();
+    }
+
+    @Override
+    protected void onModelGeometryChanged(LXModel model) {
+        super.onModelGeometryChanged(model);
+        resetTopology();
+    }
+
+    private void resetTopology() {
+        boolean gapHeld = !gaps.isEmpty() && gaps.peekFirst().end < 0;
+        gaps.clear();
+        gapDelay = 0;
+        topology = model.getTopology();
+        aStar = topology == null ? null : new EdgeAStar(topology);
         build();
+        if (gapHeld) startGap();
     }
 
     @Override
@@ -158,7 +177,7 @@ public class PilotsRoots<T extends Strip> extends SLPattern<StripsModel<T>> {
 
     private List<RootSpec> buildSliceRoots() {
         HashMap<Float, List<StripsTopology.Bundle>> slices = new HashMap<>();
-        for (StripsTopology.Bundle b : model.getTopology().bundles) {
+        for (StripsTopology.Bundle b : topology.bundles) {
             if (b.dir == Dir.X) {
                 continue;
             }
@@ -181,41 +200,16 @@ public class PilotsRoots<T extends Strip> extends SLPattern<StripsModel<T>> {
         List<RootSpec> res = new ArrayList<>(slices.size());
         for (float x : slices.keySet()) {
             List<StripsTopology.Bundle> slice = slices.get(x);
-            StripsTopology.Bundle start = null;
-
-            boolean startIsVertical = r.nextBoolean();
-            Dir startDir = startIsVertical ? Dir.Y : Dir.Z;
-            for (StripsTopology.Bundle b : slice) {
-                if (b.dir != startDir) {
-                    continue;
-                }
-
-                /* Looking for one with nothing below it and nothing in front
-                 * (in negative-Z) of it. */
-                boolean ok;
-                if (startIsVertical) {
-                    ok = b.get(Sign.NEG).get(Dir.Y, Sign.NEG) == null;
-                    ok = ok && b.get(Sign.NEG).get(Dir.Z, Sign.NEG) == null;
-                    ok = ok && b.get(Sign.POS).get(Dir.Z, Sign.NEG) == null;
-                } else {
-                    ok = b.get(Sign.NEG).get(Dir.Y, Sign.NEG) == null;
-                    ok = ok && b.get(Sign.POS).get(Dir.Y, Sign.NEG) == null;
-                    ok = ok && b.get(Sign.NEG).get(Dir.Z, Sign.NEG) == null;
-                }
-                if (ok) {
-                    start = b;
-                    break;
-                }
-            }
-            if (start == null) {
-                throw new IllegalStateException("slice has no admissable start bundles");
-            }
+            Dir first = r.nextBoolean() ? Dir.Y : Dir.Z;
+            StripsTopology.Bundle start = findStart(slice, first);
+            if (start == null) start = findStart(slice, first == Dir.Y ? Dir.Z : Dir.Y);
+            if (start == null) continue;
             List<StripsTopology.Bundle> path = new ArrayList<>();
 
             StripsTopology.Bundle t = start;
             while (t != null) {
                 if (path.contains(t)) {
-                    throw new IllegalStateException("cycle in path");
+                    break;
                 }
                 path.add(t);
                 StripsTopology.Bundle pz = t.get(Sign.POS).get(Dir.Z, Sign.POS);
@@ -244,10 +238,33 @@ public class PilotsRoots<T extends Strip> extends SLPattern<StripsModel<T>> {
         return res;
     }
 
+    private StripsTopology.Bundle findStart(List<StripsTopology.Bundle> slice, Dir startDir) {
+        for (StripsTopology.Bundle b : slice) {
+            if (b.dir != startDir) {
+                continue;
+            }
+
+            /* Looking for one with nothing below it and nothing in front
+             * (in negative-Z) of it. */
+            boolean ok;
+            if (startDir == Dir.Y) {
+                ok = b.get(Sign.NEG).get(Dir.Y, Sign.NEG) == null;
+                ok = ok && b.get(Sign.NEG).get(Dir.Z, Sign.NEG) == null;
+                ok = ok && b.get(Sign.POS).get(Dir.Z, Sign.NEG) == null;
+            } else {
+                ok = b.get(Sign.NEG).get(Dir.Y, Sign.NEG) == null;
+                ok = ok && b.get(Sign.POS).get(Dir.Y, Sign.NEG) == null;
+                ok = ok && b.get(Sign.NEG).get(Dir.Z, Sign.NEG) == null;
+            }
+            if (ok) return b;
+        }
+        return null;
+    }
+
     private List<RootSpec> buildTreeRoots() {
         /* Generate lists of allowable root top bundles and root bottom bundles */
         List<StripsTopology.Bundle> rootTops = new ArrayList<>();
-        for (StripsTopology.Bundle e : model.getTopology().bundles) {
+        for (StripsTopology.Bundle e : topology.bundles) {
             if (e.dir != Dir.Y) {
                 continue;
             }
@@ -263,7 +280,7 @@ public class PilotsRoots<T extends Strip> extends SLPattern<StripsModel<T>> {
         }
 
         List<StripsTopology.Bundle> rootBottoms = new ArrayList<>();
-        for (StripsTopology.Bundle e : model.getTopology().bundles) {
+        for (StripsTopology.Bundle e : topology.bundles) {
             if (e.dir == Dir.Y) {
                 continue;
             }
@@ -327,7 +344,6 @@ public class PilotsRoots<T extends Strip> extends SLPattern<StripsModel<T>> {
                 try {
                     path = aStar.findPath(r.top, r.bottom);
                 } catch (EdgeAStar.NotConnectedException ex) {
-                    ex.printStackTrace();
                     continue;
                 }
 
@@ -367,6 +383,8 @@ public class PilotsRoots<T extends Strip> extends SLPattern<StripsModel<T>> {
         nextRootToAttack = 0;
 
         roots = new ArrayList<>();
+        maxGapAge = 0;
+        if (aStar == null) return;
         List<RootSpec> newRoots;
         if (rootModeParam.getValuei() == 0) {
             newRoots = buildSliceRoots();
@@ -398,6 +416,7 @@ public class PilotsRoots<T extends Strip> extends SLPattern<StripsModel<T>> {
                 for (int strip = 0; strip < b.strips.length; strip++) {
                     Strip s = model.getStripByIndex(b.strips[strip]);
                     e.strips[strip] = s;
+                    e.length = Math.max(e.length, s.size);
 
                     LXVector front = new LXVector(s.points[0]);
                     LXVector back = new LXVector(s.points[s.points.length - 1]);
@@ -413,16 +432,17 @@ public class PilotsRoots<T extends Strip> extends SLPattern<StripsModel<T>> {
             r.adsr = makeADSR();
             addModulator(r.adsr);
             roots.add(r);
-
+        }
+        if (!globalADSR.engage.isOn()) {
             globalADSR.attack();
             globalADSR.release();
         }
+        if (oneHeld) attackOne();
 
-        maxGapAge = 0;
         for (Root r : roots) {
             int elementCount = 0;
             for (PathElement e : r.path) {
-                elementCount += e.strips[0].size;
+                elementCount += e.length;
             }
             maxGapAge = Integer.max(maxGapAge, elementCount);
         }
@@ -487,9 +507,7 @@ public class PilotsRoots<T extends Strip> extends SLPattern<StripsModel<T>> {
                         }
                     }
                 }
-                /* We assume that all strips in a given element have the same length
-                 * (or at least close enough that it doesn't matter */
-                previousStripLEDs += e.strips[0].size;
+                previousStripLEDs += e.length;
             }
         }
     }
@@ -510,10 +528,14 @@ public class PilotsRoots<T extends Strip> extends SLPattern<StripsModel<T>> {
     }
 
     private void attackOne() {
+        oneHeld = true;
+        if (roots.isEmpty()) return;
         roots.get(nextRootToAttack).adsr.attack();
     }
 
     private void releaseOne() {
+        oneHeld = false;
+        if (roots.isEmpty()) return;
         roots.get(nextRootToAttack).adsr.release();
         nextRootToAttack++;
         if (nextRootToAttack >= roots.size()) {

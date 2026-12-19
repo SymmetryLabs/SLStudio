@@ -5,6 +5,7 @@ import java.lang.Math;
 import com.symmetrylabs.slstudio.model.StripsModel;
 import com.symmetrylabs.slstudio.pattern.base.SLPattern;
 import heronarts.lx.LX;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.model.LXPoint;
 import heronarts.lx.modulator.SinLFO;
 import heronarts.lx.parameter.CompoundParameter;
@@ -40,6 +41,16 @@ public class StripBounce extends SLPattern<StripsModel<Strip>> {
 
         addParameter(size);
         addParameter(hueVariance);
+    }
+
+    @Override
+    protected void onModelGeometryChanged(LXModel model) {
+        super.onModelGeometryChanged(model);
+        for (int i = 0; i < numOsc; i++) {
+            fX[i].setRange(model.xMin, model.xMax);
+            fY[i].setRange(model.yMin, model.yMax);
+            fZ[i].setRange(model.zMin, model.zMax);
+        }
     }
 
     public void run(double deltaMs) {

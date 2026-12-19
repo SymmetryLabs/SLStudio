@@ -45,6 +45,8 @@ public abstract class LXWarp extends LXModelComponent implements LXComponent.Ren
     protected LXVector[] inputVectors = null;  // externally provided, treated as read-only
     protected LXVector[] outputVectors = null;  // solely owned and written by this LXWarp
     protected boolean inputVectorsChanged = false;
+    private int inputVersion = -1;
+    private int outputVersion;
     protected boolean parameterChangeDetected = false;
 
     protected LXWarp(LX lx) {
@@ -124,7 +126,10 @@ public abstract class LXWarp extends LXModelComponent implements LXComponent.Ren
             throw new IllegalArgumentException(
                     "LXWarp vector array must have the same length as model.points");
         }
-        if (source != inputSource || vectors != inputVectors || changed) {
+        boolean geometryChanged = checkModelGeometry();
+        int version = source == null ? model.geometryVersion : source.getOutputVersion();
+        if (source != inputSource || vectors != inputVectors || changed || geometryChanged || version != inputVersion) {
+            inputVersion = version;
             if (vectors != inputVectors) {
                 inputVectors = vectors;
                 outputVectors = new LXVector[inputVectors.length];
@@ -149,6 +154,11 @@ public abstract class LXWarp extends LXModelComponent implements LXComponent.Ren
         return outputVectors;
     }
 
+    /** Consumers may miss a frame while their pattern is inactive. */
+    public final int getOutputVersion() {
+        return outputVersion;
+    }
+
     /**
      * Performs the warp, operating on the input vectors that were passed in with
      * setInputVectors(), and producing output retrievable by getOutputVectors().
@@ -157,6 +167,7 @@ public abstract class LXWarp extends LXModelComponent implements LXComponent.Ren
         boolean outputVectorsChanged = false;
         if (isEnabled()) {
             outputVectorsChanged = run(deltaMs, inputVectorsChanged);
+            if (outputVectorsChanged) outputVersion++;
             inputVectorsChanged = false;
         }
         return outputVectorsChanged;

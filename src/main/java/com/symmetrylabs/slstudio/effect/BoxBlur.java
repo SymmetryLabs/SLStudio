@@ -19,6 +19,8 @@ public class BoxBlur extends SLEffect {
     private final CompoundParameter radiusParam
         = new CompoundParameter("radius", 5, 0.1, 50);
     private float radiusForCurrentKernel;
+    private LXVector[] kernelInput;
+    private int kernelVersion;
 
     public BoxBlur(LX lx) {
         super(lx);
@@ -28,8 +30,7 @@ public class BoxBlur extends SLEffect {
 
     @Override
     protected void onModelChanged(heronarts.lx.model.LXModel model) {
-        // Force kernel rebuild on next run()
-        radiusForCurrentKernel = -Float.MAX_VALUE;
+        kernelInput = null;
     }
 
     private void initKernels() {
@@ -86,8 +87,12 @@ public class BoxBlur extends SLEffect {
 
     @Override
     public void run(double deltaMs, double amount, PolyBuffer.Space preferredSpace) {
-        if (Math.abs(radiusForCurrentKernel - radiusParam.getValuef()) > 1) {
+        LXVector[] input = getVectorArray();
+        int version = getBus() == null ? model.geometryVersion : getBus().getVectorVersion();
+        if (input != kernelInput || kernelVersion != version || Math.abs(radiusForCurrentKernel - radiusParam.getValuef()) > 1) {
             initKernels();
+            kernelInput = input;
+            kernelVersion = version;
         }
 
         switch (preferredSpace) {

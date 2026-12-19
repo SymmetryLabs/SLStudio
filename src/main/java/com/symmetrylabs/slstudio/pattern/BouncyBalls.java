@@ -5,6 +5,7 @@ import heronarts.lx.LX;
 import heronarts.lx.LXPattern;
 import heronarts.lx.color.LXColor;
 import heronarts.lx.midi.MidiNote;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.model.LXPoint;
 import heronarts.lx.modulator.Accelerator;
 import heronarts.lx.modulator.TriangleLFO;
@@ -38,7 +39,7 @@ public class BouncyBalls extends LXPattern {
         }
 
         void run(double deltaMs) {
-            float flrLevel = flr.getValuef() * model.xMax/2f;
+            float flrLevel = flr.getValuef() * model.yRange * .5f;
             if (yPos.getValuef() < flrLevel) {
                 if (yPos.getVelocity() < -50) {
                     yPos.setValue(2*flrLevel-yPos.getValuef());
@@ -50,15 +51,15 @@ public class BouncyBalls extends LXPattern {
             }
             float falloff = 130.f / (12 + blobSize.getValuef() * 36);
             float xv = xPos.getValuef();
-            float yv = yPos.getValuef();
+            float yv = model.yMin + yPos.getValuef();
 
             for (LXPoint p : model.points) {
                 float d = MathUtils.sqrt((p.x-xv)*(p.x-xv) + (p.y-yv)*(p.y-yv) + .1f*(p.z-zPos)*(p.z-zPos));
                 float b = MathUtils.constrain(130 - falloff*d, 0, 100);
                 if (b > 0) {
                     blendColor(p.index, lx.hsb(
-                        palette.getHuef() + p.y*.5f + MathUtils.abs(model.cx - p.x) * .5f,
-                        MathUtils.max(0, 100 - .45f*(p.y - flrLevel)),
+                        palette.getHuef() + (p.y - model.yMin)*.5f + MathUtils.abs(model.cx - p.x) * .5f,
+                        MathUtils.max(0, 100 - .45f*(p.y - model.yMin - flrLevel)),
                         b
                     ), LXColor.Blend.ADD);
                 }
@@ -80,6 +81,15 @@ public class BouncyBalls extends LXPattern {
         addParameter(bounce);
         addParameter(flr);
         addParameter(blobSize);
+    }
+
+    @Override
+    protected void onModelGeometryChanged(LXModel model) {
+        super.onModelGeometryChanged(model);
+        for (int i = 0; i < balls.length; i++) {
+            balls[i].xPos.setRange(model.xMin, model.xMax);
+            balls[i].zPos = MathUtils.lerp(model.zMin, model.zMax, (i + 2f) / (NUM_BALLS + 4f));
+        }
     }
 
     public void run(double deltaMs) {

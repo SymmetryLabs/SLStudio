@@ -6,6 +6,7 @@ import com.symmetrylabs.slstudio.pattern.base.SLPattern;
 import heronarts.lx.LX;
 import heronarts.lx.PolyBuffer;
 import heronarts.lx.color.LXColor;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.parameter.CompoundParameter;
 import heronarts.lx.transform.LXVector;
 import static com.symmetrylabs.util.MathUtils.*;
@@ -39,7 +40,8 @@ public class Raindrops extends SLPattern<SLModel> {
         float speed;
 
         Raindrop() {
-            this.radius = (float)((model.yRange*0.4f)*(size.getValuef() + random(-0.5f, 0.5f)));
+            float height = model.yRange < 1e-3f ? Math.max(1, Math.max(model.xRange, model.zRange)) : model.yRange;
+            this.radius = Math.max(.01f, height * .4f * (size.getValuef() + random(-.5f, .5f)));
 
             this.p = new LXVector(
                 random(model.xMax - model.xMin) + model.xMin,
@@ -47,16 +49,15 @@ public class Raindrops extends SLPattern<SLModel> {
                 random(model.zMax - model.zMin) + model.zMin
             );
 
-            float velMagnitude = 120;
-            this.v = new LXVector(0, -3 * model.yMax, 0);
+            this.v = new LXVector(0, -3 * height, 0);
             this.hue = (random(0, 50) * hueV.getValuef()) + palette.getHuef();
-            this.speed = abs(speedP.getValuef() + (speedVar.getValuef() * random(-1000, 1000)));
+            this.speed = Math.max(1, abs(speedP.getValuef() + speedVar.getValuef() * random(-1000, 1000)));
         }
 
         // returns TRUE when this should die
         boolean age(double ms) {
             p.add(new LXVector(v).mult((float) (ms / this.speed)));
-            return this.p.y < (0 - this.radius);
+            return p.y < model.yMin - radius;
         }
     }
 
@@ -79,7 +80,15 @@ public class Raindrops extends SLPattern<SLModel> {
         );
     }
 
+    @Override
+    protected void onModelGeometryChanged(LXModel model) {
+        super.onModelGeometryChanged(model);
+        raindrops.clear();
+        leftoverMs = 0;
+    }
+
     public void run(double deltaMs, PolyBuffer.Space space) {
+        if (model.size == 0) return;
         int[] colors = (int[]) getArray(SRGB8);
 
         leftoverMs += deltaMs;
@@ -115,5 +124,4 @@ public class Raindrops extends SLPattern<SLModel> {
         markModified(SRGB8);
     }
 }
-
 

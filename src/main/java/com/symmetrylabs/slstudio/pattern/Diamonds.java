@@ -2,10 +2,12 @@ package com.symmetrylabs.slstudio.pattern;
 
 import com.symmetrylabs.color.Ops16;
 import com.symmetrylabs.slstudio.model.SLModel;
+import com.symmetrylabs.slstudio.pattern.base.ModelParameter;
 import com.symmetrylabs.slstudio.pattern.base.SLPattern;
 import heronarts.lx.LX;
 import heronarts.lx.PolyBuffer;
 import heronarts.lx.color.LXColor;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.modulator.ADSREnvelope;
 import heronarts.lx.parameter.BooleanParameter;
 import heronarts.lx.parameter.CompoundParameter;
@@ -32,8 +34,7 @@ public class Diamonds extends SLPattern<SLModel> {
         new CompoundParameter("reup", 0, 0, 1000);
     private CompoundParameter releaseParam =
         new CompoundParameter("release", 300, 0, 2000);
-    private CompoundParameter sizeParam =
-        new CompoundParameter("size", 0.1 * model.rMax, 0, model.rMax);
+    private ModelParameter sizeParam = ModelParameter.relative("size", 0.1, 0, Math.max(1f, model.rMax));
     private CompoundParameter shrinkParam =
         new CompoundParameter("shrink", 0.1, 0, 1);
     private BooleanParameter trigger =
@@ -55,6 +56,15 @@ public class Diamonds extends SLPattern<SLModel> {
     }
 
     @Override
+    protected void onModelGeometryChanged(LXModel model) {
+        super.onModelGeometryChanged(model);
+        diamonds.clear();
+        sinceLastReUp = 0;
+        sizeParam.remap(0, Math.max(1f, model.rMax));
+        if (trigger.isOn()) addDiamond();
+    }
+
+    @Override
     public void onParameterChanged(LXParameter p) {
         super.onParameterChanged(p);
         if (p == trigger) {
@@ -65,9 +75,10 @@ public class Diamonds extends SLPattern<SLModel> {
     }
 
     private void addDiamond() {
+        List<LXVector> vs = getVectorList();
+        if (vs.isEmpty()) return;
         Diamond d = new Diamond();
-        LXVector[] vs = getVectorArray();
-        d.loc = vs[random.nextInt(vs.length)];
+        d.loc = vs.get(random.nextInt(vs.size()));
         d.age = 0;
         diamonds.add(d);
     }
@@ -79,6 +90,7 @@ public class Diamonds extends SLPattern<SLModel> {
 
     @Override
     public void run(double elapsedMs, PolyBuffer.Space preferredSpace) {
+        if (model.size == 0) return;
         if (reupParam.getValuef() > 0) {
             float reup = reupParam.getValuef();
             sinceLastReUp += elapsedMs;

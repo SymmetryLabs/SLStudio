@@ -41,6 +41,7 @@ import com.symmetrylabs.util.NoiseUtils;
 import heronarts.lx.LX;
 import heronarts.lx.PolyBuffer;
 import heronarts.lx.midi.LXMidiOutput;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.model.LXPoint;
 import heronarts.lx.parameter.BooleanParameter;
 import heronarts.lx.parameter.CompoundParameter;
@@ -116,7 +117,10 @@ public abstract class APat extends SLPattern<SLModel> {
     public float lxh () { return lx.palette.getHuef(); }
     public int c1c (float a) { return MathUtils.round(100*MathUtils.constrain(a,0,1)); }
     public float interpWv(float i, float[] vals) { return MathUtils.lerp(i-MathUtils.floor(i), vals[MathUtils.floor(i)], vals[MathUtils.ceil(i)]); }
-    public void setNorm (PVector vec) { vec.set(vec.x/mMax.x, vec.y/mMax.y, vec.z/mMax.z); }
+    public void setNorm (PVector vec) { vec.set(normalizeAxis(vec.x, mMax.x), normalizeAxis(vec.y, mMax.y), normalizeAxis(vec.z, mMax.z)); }
+    private static float normalizeAxis(float v, float span) {
+        return span < 1e-3f ? .5f : v / span;
+    }
     public void setRand (PVector vec) { vec.set(MathUtils.random(mMax.x), MathUtils.random(mMax.y), MathUtils.random(mMax.z)); }
     public void setVec (PVector vec, LXPoint p) { vec.set(p.x, p.y, p.z); }
     public void interpolate(float i, PVector a, PVector b) { a.set(MathUtils.lerp(i,a.x,b.x), MathUtils.lerp(i,a.y,b.y), MathUtils.lerp(i,a.z,b.z)); }
@@ -168,7 +172,6 @@ public abstract class APat extends SLPattern<SLModel> {
 
 
 
-        nPoints = model.points.length;
         pXsym = new DBool("X-SYM", false, 48, 0); bools.add(pXsym );
         pYsym = new DBool("Y-SYM", false, 48, 1); bools.add(pYsym );
         pRsym = new DBool("R-SYM", false, 48, 2); bools.add(pRsym );
@@ -183,16 +186,27 @@ public abstract class APat extends SLPattern<SLModel> {
         // addNonKnobParameter(pJog);
         // addNonKnobParameter(pGrey);
 
+        resetBounds();
+
+        //println (model.xMin + " " + model.yMin + " " + model.zMin);
+        //println (model.xMax + " " + model.yMax + " " + model.zMax);
+        //for (MidiOutputDevice o: RWMidi.getOutputDevices()) { if (o.toString().contains("APC")) { APCOut = o.createOutput(); break;}}
+    }
+
+    @Override
+    protected void onModelGeometryChanged(LXModel model) {
+        super.onModelGeometryChanged(model);
+        resetBounds();
+    }
+
+    private void resetBounds() {
+        nPoints = model.size;
         modmin = new PVector(model.xMin, model.yMin, model.zMin);
         mMax = new PVector(model.xMax, model.yMax, model.zMax); mMax.sub(modmin);
         mCtr = new PVector(); mCtr.set(mMax); mCtr.mult(.5f);
         mHalf = new PVector(.5f,.5f,.5f);
         xWaveNz = new float[MathUtils.ceil(mMax.y)+1];
         yWaveNz = new float[MathUtils.ceil(mMax.x)+1];
-
-        //println (model.xMin + " " + model.yMin + " " + model.zMin);
-        //println (model.xMax + " " + model.yMax + " " + model.zMax);
-        //for (MidiOutputDevice o: RWMidi.getOutputDevices()) { if (o.toString().contains("APC")) { APCOut = o.createOutput(); break;}}
     }
 
     public float spin() {
@@ -253,10 +267,10 @@ public abstract class APat extends SLPattern<SLModel> {
         float wvAmp = val(pWave), sprk = val(pSpark);
         if (wvAmp > 0) {
             for (int i=0; i<MathUtils.ceil(mMax.x)+1; i++)
-                yWaveNz[i] = wvAmp * (NoiseUtils.noise(i/(mMax.x*.3f)-(2e3f+NoiseMove)/1500.f) - .5f) * (mMax.y/2.f);
+                yWaveNz[i] = wvAmp * (NoiseUtils.noise(i/(Math.max(1f, mMax.x)*.3f)-(2e3f+NoiseMove)/1500.f) - .5f) * (mMax.y/2.f);
 
             for (int i=0; i<MathUtils.ceil(mMax.y)+1; i++)
-                xWaveNz[i] = wvAmp * (NoiseUtils.noise(i/(mMax.y*.3f)-(1e3f+NoiseMove)/1500.f) - .5f) * (mMax.x/2.f);
+                xWaveNz[i] = wvAmp * (NoiseUtils.noise(i/(Math.max(1f, mMax.y)*.3f)-(1e3f+NoiseMove)/1500.f) - .5f) * (mMax.x/2.f);
         }
 
         for (LXPoint p : model.points) { nPoint++;
@@ -274,7 +288,7 @@ public abstract class APat extends SLPattern<SLModel> {
             if (pXsym.b) { tP.set(mMax.x-P.x,P.y,P.z); cNew = PImage.blendColor(cNew, CalcPoint(tP), ADD); }
             if (pYsym.b) { tP.set(P.x,mMax.y-P.y,P.z); cNew = PImage.blendColor(cNew, CalcPoint(tP), ADD); }
             if (pRsym.b) { tP.set(mMax.x-P.x,mMax.y-P.y,mMax.z-P.z); cNew = PImage.blendColor(cNew, CalcPoint(tP), ADD); }
-            if (pXdup.b) { tP.set((P.x+mMax.x*.5f)%mMax.x,P.y,P.z); cNew = PImage.blendColor(cNew, CalcPoint(tP), ADD); }
+            if (pXdup.b && mMax.x > 0) { tP.set((P.x+mMax.x*.5f)%mMax.x,P.y,P.z); cNew = PImage.blendColor(cNew, CalcPoint(tP), ADD); }
             if (pGrey.b) { cNew = lx.hsb(0, 0, LXColor.b(cNew)); }
             colors[p.index] = cNew;
         }

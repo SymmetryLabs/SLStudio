@@ -12,6 +12,7 @@ import heronarts.lx.LX;
 import heronarts.lx.color.LXColor;
 import heronarts.lx.midi.MidiNote;
 import heronarts.lx.midi.MidiNoteOn;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.parameter.BooleanParameter;
 import heronarts.lx.parameter.CompoundParameter;
 import heronarts.lx.parameter.DiscreteParameter;
@@ -61,6 +62,7 @@ public class PilotsLines<T extends Strip> extends SLPattern<StripsModel<T>> {
     /* a map from mode to the effect that that note is currently playing, so
      * that we can flip the sustaining bit on the effect when the note is released. */
     HashMap<Mode, LineEffect> currentEffects = new HashMap<>();
+    private final EnumSet<Mode> heldModes = EnumSet.noneOf(Mode.class);
 
     /* We can't use a mirror warp on this pattern because we're need a topological
      * mirror, not a geometric mirror. This caches the mirror image of the left side
@@ -69,6 +71,8 @@ public class PilotsLines<T extends Strip> extends SLPattern<StripsModel<T>> {
     private HashMap<StripsTopology.Bundle, StripsTopology.Bundle> xMirrorMap = new HashMap<>();
     private HashMap<StripsTopology.Bundle, StripsTopology.Bundle> yMirrorMap = new HashMap<>();
     private HashMap<StripsTopology.Bundle, StripsTopology.Bundle> zMirrorMap = new HashMap<>();
+    private final List<StripsTopology.Bundle> horizontal = new ArrayList<>();
+    private final List<StripsTopology.Bundle> vertical = new ArrayList<>();
 
     public PilotsLines(LX lx) {
         super(lx);
@@ -101,7 +105,28 @@ public class PilotsLines<T extends Strip> extends SLPattern<StripsModel<T>> {
         addParameter(colorUp.setMode(BooleanParameter.Mode.MOMENTARY));
         addParameter(colorDown.setMode(BooleanParameter.Mode.MOMENTARY));
 
-        for (StripsTopology.Bundle b : model.getTopology().bundles) {
+        resetTopology();
+    }
+
+    @Override
+    protected void onModelGeometryChanged(LXModel model) {
+        super.onModelGeometryChanged(model);
+        resetTopology();
+    }
+
+    private void resetTopology() {
+        effects.clear();
+        currentEffects.clear();
+        horizontal.clear();
+        vertical.clear();
+        xMirrorMap.clear();
+        yMirrorMap.clear();
+        zMirrorMap.clear();
+        StripsTopology topology = model.getTopology();
+        if (topology == null) return;
+        for (StripsTopology.Bundle b : topology.bundles) {
+            if (b.dir == Dir.X) horizontal.add(b);
+            if (b.dir == Dir.Y) vertical.add(b);
             LXVector v = new LXVector(b.endpoints().negative);
             LXVector end = new LXVector(b.endpoints().positive);
             LXVector delta = v.copy().mult(-1).add(end); // delta = end - v
@@ -113,10 +138,10 @@ public class PilotsLines<T extends Strip> extends SLPattern<StripsModel<T>> {
             ymirror.y += 2 * (model.cy - v.y) - delta.y;
 
             LXVector zmirror = v.copy();
-            ymirror.z += 2 * (model.cz - v.z) - delta.z;
+            zmirror.z += 2 * (model.cz - v.z) - delta.z;
 
             boolean foundX = false, foundY = false, foundZ = false;
-            for (StripsTopology.Bundle maybeMirror : model.getTopology().bundles) {
+            for (StripsTopology.Bundle maybeMirror : topology.bundles) {
                 if (maybeMirror.dir != b.dir) {
                     continue;
                 }
@@ -138,7 +163,7 @@ public class PilotsLines<T extends Strip> extends SLPattern<StripsModel<T>> {
                 }
             }
         }
-        System.out.println(String.format("%d elements in symmetry map", xMirrorMap.size()));
+        for (Mode mode : heldModes) startEffect(mode);
     }
 
     private abstract class LineEffect {
@@ -257,7 +282,7 @@ public class PilotsLines<T extends Strip> extends SLPattern<StripsModel<T>> {
             min = new float[lines.size()];
             max = new float[lines.size()];
             Arrays.fill(min, Float.MAX_VALUE);
-            Arrays.fill(max, Float.MIN_VALUE);
+            Arrays.fill(max, -Float.MAX_VALUE);
             for (int i = 0; i < lines.size(); i++) {
                 for (StripsTopology.Bundle e : lines.get(i)) {
                     min[i] = Float.min(e.minProjection(), min[i]);
@@ -376,6 +401,12 @@ public class PilotsLines<T extends Strip> extends SLPattern<StripsModel<T>> {
     }
 
     public void runEffect(Mode mode) {
+        heldModes.add(mode);
+        startEffect(mode);
+    }
+
+    private void startEffect(Mode mode) {
+        if ((vertParam.isOn() ? vertical : horizontal).isEmpty()) return;
         LineEffect cur = currentEffects.getOrDefault(mode, null);
         if (cur != null) {
             cur.sustaining = false;
@@ -425,6 +456,7 @@ public class PilotsLines<T extends Strip> extends SLPattern<StripsModel<T>> {
     }
 
     private void releaseEffect(Mode m) {
+        heldModes.remove(m);
         LineEffect cur = currentEffects.getOrDefault(m, null);
         if (cur != null) {
             cur.sustaining = false;
@@ -480,12 +512,9 @@ public class PilotsLines<T extends Strip> extends SLPattern<StripsModel<T>> {
     }
 
     private List<StripsTopology.Bundle> randomLineSeg(Dir d, int expectedLength) {
-        int N = model.getTopology().bundles.size();
+        List<StripsTopology.Bundle> candidates = d == Dir.X ? horizontal : vertical;
         Random r = new Random();
-        StripsTopology.Bundle e;
-        do {
-            e = model.getTopology().bundles.get(r.nextInt(N));
-        } while (e.dir != d);
+        StripsTopology.Bundle e = candidates.get(r.nextInt(candidates.size()));
 
         /* determine our target line length by drawing from a poisson distribution */
         double L = Math.exp(-expectedLength);

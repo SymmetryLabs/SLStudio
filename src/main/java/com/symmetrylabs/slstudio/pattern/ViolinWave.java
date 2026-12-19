@@ -131,12 +131,13 @@ public class ViolinWave extends LXPattern {
             dbValue.setRangeFromHereTo(MathUtils.max(dB, -96), 50 + 1000 * release.getValuef()).trigger();
         }
         float edg = 1 + edge.getValuef() * 40;
-        float rng = (78 - 64 * range.getValuef()) / (model.yMax - model.cy);
+        float rng = (78 - 64 * range.getValuef()) / Math.max(1f, model.yMax - model.cy);
         float val = MathUtils.max(2, dbValue.getValuef());
 
         for (LXVector v : getVectors()) {
-            int ci = (int)MathUtils.lerp(0, centers.length - 1, (v.point.x - model.xMin) / (model.xMax - model.xMin));
-            float rFactor = 1.0f - 0.9f * MathUtils.abs(v.x - model.cx) / (model.xMax - model.cx);
+            float x = model.xRange < 1e-3f ? .5f : (v.point.x - model.xMin) / model.xRange;
+            int ci = (int) MathUtils.lerp(0, centers.length - 1, MathUtils.constrain(x, 0, 1));
+            float rFactor = 1.0f - 0.9f * MathUtils.abs(v.x - model.cx) / Math.max(1e-3f, model.xMax - model.cx);
             colors[v.index] = LXColor.hsb(
                 palette.getHuef() + MathUtils.abs(v.x - model.cx),
                 MathUtils.min(100, 20 + 8 * MathUtils.abs(v.y - centers[ci])),

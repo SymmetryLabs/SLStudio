@@ -1,6 +1,7 @@
 package com.symmetrylabs.slstudio.pattern;
 
 import heronarts.lx.LX;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.modulator.SawLFO;
 import heronarts.lx.modulator.SinLFO;
 import heronarts.lx.parameter.CompoundParameter;
@@ -8,6 +9,7 @@ import heronarts.lx.transform.LXProjection;
 import heronarts.lx.transform.LXVector;
 
 import com.symmetrylabs.slstudio.pattern.base.APat;
+import com.symmetrylabs.slstudio.pattern.base.ModelParameter;
 import com.symmetrylabs.util.MathUtils;
 
 import processing.core.PApplet;
@@ -37,7 +39,7 @@ import static java.lang.Math.*;
 
 
 public class SineSphere extends APat {
-    float modelrad = sqrt((model.xMax)*(model.xMax) + (model.yMax)*(model.yMax) + (model.zMax)*(model.zMax));
+    float modelrad = modelDiagonal();
     private CompoundParameter yrotspeed = new CompoundParameter("yspeed", 5800, 1, 10000);
     private CompoundParameter yrot2speed = new CompoundParameter("y2speed", 4500, 1, 15000);
     private CompoundParameter yrot3speed = new CompoundParameter("y3speed", 1400, 1, 15000);
@@ -48,15 +50,15 @@ public class SineSphere extends APat {
     private SawLFO yrot3 = new SawLFO(0, -TWO_PI, yrot3speed);
     public CompoundParameter huespread = new CompoundParameter("HueSpread", 0, 180);
     public CompoundParameter widthparameter= new CompoundParameter("Width", 2.7f, 1, 10);
-    public CompoundParameter vibration_magnitude = new CompoundParameter("Vmag", 20, 2, modelrad/2);
+    public final ModelParameter vibration_magnitude = ModelParameter.absolute("Vmag", 20, 2, Math.max(2f, modelrad / 2));
     public CompoundParameter scale = new CompoundParameter("Scale", 1, .1f, 5);
     private int pitch = 0;
     private int channel = 0;
     private int velocity = 0;
     private int cur = 0;
-    public final LXProjection sinespin;
-    public final LXProjection sinespin2;
-    public final LXProjection sinespin3;
+    public LXProjection sinespin;
+    public LXProjection sinespin2;
+    public LXProjection sinespin3;
 
     Pick Galaxy, STime;
 
@@ -100,7 +102,7 @@ public class SineSphere extends APat {
             //addParameter(vibrationrate = new CompoundParameter("vibration", 1000, 10000));
             //addParameter(widthparameter = new CompoundParameter("Width", .2));
             //addModulator(xbounce = new SinLFO(model.xMax/3, 2*model.yMax/3, 2000)).trigger();
-            addModulator(ybounce= new SinLFO(model.yMax/3, 2*model.yMax/3, 240000)).trigger(); //bounce.modulateDurationBy
+            addModulator(ybounce= new SinLFO(model.yMin + model.yRange / 3, model.yMin + 2 * model.yRange / 3, 240000)).trigger(); //bounce.modulateDurationBy
 
             //addModulator(bounceamp); //ybounce.setMagnitude(bouncerate);
             addModulator( vibration = new SinLFO( this.radius - vibration_magnitude , this.radius + vibration_magnitude, vperiod)).trigger(); //vibration.setPeriod(240000/lx.tempo.bpm());
@@ -167,8 +169,6 @@ public class SineSphere extends APat {
 
         public float quadrant(PVector q) {
             float qtheta = atan2( (q.x-f1xcenter) , (q.z - f1zcenter) );
-            float qphi = acos( (q.z-f1zcenter)/(PVector.dist(q,circlecenter)) );
-
 
             return map(qtheta, -PConstants.PI/2, PConstants.PI/2, 200-huespread.getValuef(), 240+huespread.getValuef());
             //if (q.x > f1xcenter ) {return 140 ;}
@@ -231,14 +231,11 @@ public class SineSphere extends APat {
 // }
 
     //public grid
-    final Sphery[] spherys;
+    Sphery[] spherys;
 
     public SineSphere(LX lx)
     {
         super(lx);
-        sinespin = new LXProjection(model);
-        sinespin2 = new LXProjection(model);
-        sinespin3= new LXProjection(model);
         addParameter(huespread);
         addParameter(vibrationrate);
         addParameter(widthparameter);
@@ -256,12 +253,35 @@ public class SineSphere extends APat {
         //Galaxy = addPick("Galaxy", 1, 3, new String[] {"home", "vertical","single","aquarium"});
         STime =addPick("Time", 1, 4, new String[]{"half", "triplet", "beat", "2x", "3x" });
 
+        resetGeometry();
+    }
+
+    @Override
+    protected void onModelGeometryChanged(LXModel model) {
+        super.onModelGeometryChanged(model);
+        modelrad = modelDiagonal();
+        vibration_magnitude.remap(2, Math.max(2f, modelrad / 2));
+        for (Sphery sphere : spherys) {
+            removeModulator(sphere.ybounce);
+            removeModulator(sphere.vibration);
+        }
+        resetGeometry();
+    }
+
+    private float modelDiagonal() {
+        return sqrt(model.xRange * model.xRange + model.yRange * model.yRange + model.zRange * model.zRange);
+    }
+
+    private void resetGeometry() {
+        sinespin = new LXProjection(model);
+        sinespin2 = new LXProjection(model);
+        sinespin3 = new LXProjection(model);
         spherys = new Sphery[] {
-            new Sphery(lx, new PVector (model.xMax/4, model.yMax/2, model.zMax/2), modelrad/12, modelrad/25, 3000),
-            new Sphery(lx, new PVector(.75f*model.xMax, model.yMax/2, model.zMax/2), modelrad/14, modelrad/28, 2000),
-            new Sphery(lx, new PVector( model.cx, model.cy, model.cz), modelrad/8, modelrad/15, 2300),
-            new Sphery(lx, new PVector( .7f*model.xMax, .65f*model.yMax, .5f*model.zMax), modelrad/11, modelrad/25, 3500),
-            new Sphery(lx, new PVector( .75f*model.xMax, .8f*model.yMax, .7f*model.zMax), modelrad/12, modelrad/30, 2000)
+            new Sphery(lx, new PVector(model.xMin + .25f * model.xRange, model.cy, model.cz), modelrad/12, modelrad/25, 3000),
+            new Sphery(lx, new PVector(model.xMin + .75f * model.xRange, model.cy, model.cz), modelrad/14, modelrad/28, 2000),
+            new Sphery(lx, new PVector(model.cx, model.cy, model.cz), modelrad/8, modelrad/15, 2300),
+            new Sphery(lx, new PVector(model.xMin + .7f * model.xRange, model.yMin + .65f * model.yRange, model.cz), modelrad/11, modelrad/25, 3500),
+            new Sphery(lx, new PVector(model.xMin + .75f * model.xRange, model.yMin + .8f * model.yRange, model.zMin + .7f * model.zRange), modelrad/12, modelrad/30, 2000)
 
 
         };

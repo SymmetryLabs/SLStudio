@@ -5,6 +5,7 @@ import com.symmetrylabs.util.MusicUtils;
 
 import heronarts.lx.LX;
 import heronarts.lx.PolyBuffer;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.model.LXPoint;
 import heronarts.lx.parameter.BooleanParameter;
 import heronarts.lx.parameter.CompoundParameter;
@@ -47,8 +48,13 @@ public class MidiTrigger extends MidiPolyphonicExpressionEffect {
     protected boolean needReset;
 
     @Override
-    protected void onModelChanged(heronarts.lx.model.LXModel model) {
+    protected void onModelChanged(LXModel model) {
         amplitudes = new float[model.points.length];
+    }
+
+    @Override
+    protected void onModelGeometryChanged(LXModel model) {
+        radius = (float) Math.hypot(Math.hypot(model.xRange, model.yRange), model.zRange) / 2;
     }
 
     public MidiTrigger(LX lx) {
@@ -75,7 +81,7 @@ public class MidiTrigger extends MidiPolyphonicExpressionEffect {
         addParameter(holeParam);
 
         amplitudes = new float[model.points.length];
-        radius = (float) Math.hypot(Math.hypot(model.xRange, model.yRange), model.zRange)/2;
+        onModelGeometryChanged(model);
     }
 
     @Override public void onParameterChanged(LXParameter param) {
@@ -141,22 +147,20 @@ public class MidiTrigger extends MidiPolyphonicExpressionEffect {
         float dx = point.x - model.cx;
         float dy = point.y - model.cy;
         float dz = point.z - model.cz;
-        float dFrac = (dx * dx + dy * dy + dz * dz) / (radius * radius);
-        float xFrac = (point.x - model.xMin) / model.xRange;
-
+        float dFrac = radius < 1e-3f ? .5f : (dx * dx + dy * dy + dz * dz) / (radius * radius);
+        float xFrac = model.xRange < 1e-3f ? .5f : (point.x - model.xMin) / model.xRange;
+        if (leadProgress <= trailProgress) return false;
+        float position;
         switch (shapeParam.getEnum()) {
-            case ALL:
-                return leadProgress > trailProgress;
-            case XPOS:
-                return leadProgress > xFrac && xFrac > trailProgress;
-            case XNEG:
-                return leadProgress > (1 - xFrac) && (1 - xFrac) > trailProgress;
-            case DISC:
-                return leadProgress > dFrac && dFrac > trailProgress;
-            case HOLE:
-                return leadProgress > (1 - dFrac) && (1 - dFrac) > trailProgress;
+            case XPOS: position = xFrac; break;
+            case XNEG: position = 1 - xFrac; break;
+            case DISC: position = dFrac; break;
+            case HOLE: position = 1 - dFrac; break;
+            default: return true;
         }
-        return false;
+        // On short strips every pixel may be an endpoint.
+        position = Math.max(0, Math.min(1, position));
+        return position >= trailProgress && position <= leadProgress;
     }
 
     protected boolean isSustaining() {

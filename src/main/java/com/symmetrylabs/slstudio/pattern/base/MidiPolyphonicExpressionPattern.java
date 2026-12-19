@@ -58,6 +58,13 @@ public abstract class MidiPolyphonicExpressionPattern<M extends SLModel> extends
         super(lx);
     }
 
+    /** Rebuild geometry-dependent voices, not the input state that owns them. */
+    protected final void retriggerHeldNotes() {
+        for (int pitch = 0; pitch < channels.length; pitch++) {
+            if (channels[pitch] != 0) noteOn(pitch, velocities[pitch]);
+        }
+    }
+
     private Set<Integer> getChannelPitches(int channel) {
         while (pitchChannels.size() <= channel) {
             pitchChannels.add(new HashSet<Integer>());

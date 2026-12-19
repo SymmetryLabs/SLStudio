@@ -105,25 +105,27 @@ public class Balance extends LXPattern {
         float phase = phaseLFO.getValuef();
 
         float crazy_factor = crazyParam.getValuef() / 0.2f;
-        projection.reset()
+        projection.reset().center()
             .rotate(rotationZ.getValuef() * crazy_factor, 0, 1, 0)
             .rotate(rotationX.getValuef() * crazy_factor, 0, 0, 1)
-            .rotate(rotationY.getValuef() * crazy_factor, 0, 1, 0);
+            .rotate(rotationY.getValuef() * crazy_factor, 0, 1, 0)
+            .translate(model.cx, model.cy, model.cz);
 
         StreamSupport.stream(
             Spliterators.spliteratorUnknownSize(projection.iterator(), Spliterator.CONCURRENT),
             true
         ).forEach(p -> {
-            float x_percentage = (p.x - model.xMin) / modelWidth;
-            float y_in_range = heightMod.getValuef() * (2 * p.y - model.yMax - model.yMin) / modelHeight;
+            if (p == null) return;
+            float x_percentage = model.xRange < 1e-3f ? .5f : (p.x - model.xMin) / model.xRange;
+            float y_in_range = model.yRange < 1e-3f ? 0 : heightMod.getValuef() * (2 * p.y - model.yMax - model.yMin) / model.yRange;
             float sin_x = (float) Math.sin(Math.PI / 2 + phase + 2 * Math.PI * x_percentage);
 
             // Color fade near the top of the sin wave
             float v1 = Math.max(0, 100 * (1 - 4 * (float) Math.abs(sin_x - y_in_range)));
 
             float hue_color =
-                palette.getHuef() + hueScale.getValuef() * ((float) Math.abs(p.x - model.xMax / 2f) + (float) Math.abs(p.y - model.yMax / 2f) * .2f + (float) Math
-                    .abs(p.z - model.zMax / 2f) * .5f);
+                palette.getHuef() + hueScale.getValuef() * ((float) Math.abs(p.x - model.cx) + (float) Math.abs(p.y - model.cy) * .2f + (float) Math
+                    .abs(p.z - model.cz) * .5f);
 
             int color = LXColor.hsb(hue_color, 100, v1);
 

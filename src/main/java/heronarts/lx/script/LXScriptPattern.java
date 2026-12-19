@@ -36,6 +36,7 @@ import javax.script.SimpleScriptContext;
 import heronarts.lx.LX;
 import heronarts.lx.LXComponent;
 import heronarts.lx.LXPattern;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.parameter.LXParameter;
 import heronarts.lx.parameter.StringParameter;
 
@@ -122,8 +123,7 @@ public class LXScriptPattern extends LXPattern {
             this.bindings.put("self", this);
             this.bindings.put("lx", this.lx);
             this.bindings.put("palette", this.palette);
-            this.bindings.put("model", this.model);
-            this.bindings.put("colors", this.colors);
+            bindModel();
 
             engine.setContext(this.context);
             engine.eval(IMPORT_JS);
@@ -140,6 +140,17 @@ public class LXScriptPattern extends LXPattern {
             System.err.println("[SCRIPT] " + getLabel() + " (" + this.scriptPath.getString() + ") error: " + x.getLocalizedMessage());
         }
         this.jsInitializing = false;
+    }
+
+    private void bindModel() {
+        this.bindings.put("model", this.model);
+        this.bindings.put("colors", getColors());
+    }
+
+    @Override
+    protected void onModelChanged(LXModel model) {
+        super.onModelChanged(model);
+        if (this.bindings != null) bindModel();
     }
 
     @Override

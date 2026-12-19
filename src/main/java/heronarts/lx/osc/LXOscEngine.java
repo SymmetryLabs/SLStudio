@@ -887,19 +887,11 @@ public class LXOscEngine extends LXComponent {
         }
 
         private void registerComponent(LXComponent component) {
-            for (LXParameter p : component.getParameters()) {
-                if (p instanceof LXListenableParameter) {
-                    ((LXListenableParameter) p).addListener(this);
-                }
-            }
+            component.addParameterListener(this);
         }
 
         private void unregisterComponent(LXComponent component) {
-            for (LXParameter p : component.getParameters()) {
-                if (p instanceof LXListenableParameter) {
-                    ((LXListenableParameter) p).removeListener(this);
-                }
-            }
+            component.removeParameterListener(this);
         }
 
         private final OscMessage oscMessage = new OscMessage("");

@@ -134,8 +134,8 @@ public class ImageProject extends SLPattern<SLModel> {
                 }
             }
             for (LXVector vec : getVectors()) {
-                pointu[vec.index] = (u.dot(vec) - umin) / (umax - umin);
-                pointv[vec.index] = (v.dot(vec) - vmin) / (vmax - vmin);
+                pointu[vec.index] = umax - umin < 1e-3f ? .5f : (u.dot(vec) - umin) / (umax - umin);
+                pointv[vec.index] = vmax - vmin < 1e-3f ? .5f : (v.dot(vec) - vmin) / (vmax - vmin);
             }
             break;
         }

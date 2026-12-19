@@ -13,6 +13,7 @@ import com.symmetrylabs.util.EdgeAStar;
 import com.symmetrylabs.util.StripsTopologyComponents;
 import heronarts.lx.LX;
 import heronarts.lx.color.LXColor;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.model.LXPoint;
 import heronarts.lx.parameter.BooleanParameter;
 import heronarts.lx.parameter.CompoundParameter;
@@ -57,6 +58,20 @@ public class Lightning<T extends Strip> extends SLPattern<StripsModel<T>> {
 
         components = new ArrayList<>();
         strikes = new ArrayList<>();
+        resetTopology();
+    }
+
+    @Override
+    protected void onModelGeometryChanged(LXModel model) {
+        super.onModelGeometryChanged(model);
+        resetTopology();
+    }
+
+    private void resetTopology() {
+        components.clear();
+        strikes.clear();
+        debouncing = false;
+        aStar = null;
 
         topo = model.getTopology();
         if (topo == null) {
@@ -88,7 +103,8 @@ public class Lightning<T extends Strip> extends SLPattern<StripsModel<T>> {
 
     @Override
     public void run(double deltaMs) {
-        if (topo == null) {
+        if (components.isEmpty()) {
+            setColors(LXColor.BLACK);
             return;
         }
         if (trigger.getValueb()) {

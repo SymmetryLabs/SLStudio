@@ -31,6 +31,7 @@ import heronarts.lx.color.LXColor;
 import heronarts.lx.midi.MidiNote;
 import heronarts.lx.midi.MidiNoteOff;
 import heronarts.lx.midi.MidiNoteOn;
+import heronarts.lx.model.LXModel;
 import heronarts.lx.model.LXPoint;
 import heronarts.lx.parameter.BooleanParameter;
 import heronarts.lx.parameter.CompoundParameter;
@@ -39,7 +40,6 @@ import heronarts.lx.parameter.LXParameter;
 import heronarts.lx.transform.LXVector;
 
 public class Infect extends MidiPolyphonicExpressionPattern<StripsModel<? extends Strip>> {
-    List<Bundle> bundles;
     List<Junction> junctions;
     List<Infection> infections;
     Map<Integer, Infection> infectionsByKey;
@@ -67,8 +67,7 @@ public class Infect extends MidiPolyphonicExpressionPattern<StripsModel<? extend
 
     public Infect(LX lx) {
         super(lx);
-        bundles = model.getTopology().bundles;
-        junctions = model.getTopology().junctions;
+        resetTopology();
         infections = new ArrayList<>();
         infectionsByKey = new HashMap<>();
 
@@ -89,6 +88,21 @@ public class Infect extends MidiPolyphonicExpressionPattern<StripsModel<? extend
 
         addParameter(noteLoParam);
         addParameter(noteHiParam);
+    }
+
+    private void resetTopology() {
+        StripsTopology topology = model.getTopology();
+        junctions = topology == null ? Collections.emptyList() : topology.junctions;
+    }
+
+    @Override
+    protected void onModelGeometryChanged(LXModel model) {
+        super.onModelGeometryChanged(model);
+        infections.clear();
+        infectionsByKey.clear();
+        resetTopology();
+        if (triggerParam.isOn()) startInfection(0, model.xMin, model.xMax);
+        retriggerHeldNotes();
     }
 
     @Override
@@ -156,6 +170,7 @@ public class Infect extends MidiPolyphonicExpressionPattern<StripsModel<? extend
     }
 
     protected void startInfection(int key, float xMin, float xMax) {
+        if (junctions.isEmpty()) return;
         Infection inf = new Infection(
             selectOrigin(xMin, xMax), armsParam.getValue(), branchParam.getValue(),
             spreadParam.getValue(), hueParam.getValue(), getPalette());
@@ -400,11 +415,11 @@ public class Infect extends MidiPolyphonicExpressionPattern<StripsModel<? extend
         public final double length;
         public double progress = 0;
         public double xMin = Double.MAX_VALUE;
-        public double xMax = Double.MIN_VALUE;
+        public double xMax = Double.NEGATIVE_INFINITY;
         public double yMin = Double.MAX_VALUE;
-        public double yMax = Double.MIN_VALUE;
+        public double yMax = Double.NEGATIVE_INFINITY;
         public double zMin = Double.MAX_VALUE;
-        public double zMax = Double.MIN_VALUE;
+        public double zMax = Double.NEGATIVE_INFINITY;
 
         public Segment(Bundle bundle, Sign sign) {
             this.bundle = bundle;
