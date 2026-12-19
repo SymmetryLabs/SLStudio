@@ -57,6 +57,37 @@ public class UIDynamicModelingTool extends UI2dContainer {
     /** globalStripIndex → per-column visible input boxes; rebuilt by rebuildContent() */
     private final java.util.Map<Integer, UIDoubleBox[]> visibleStripBoxes = new java.util.HashMap<>();
 
+    /** true while refreshVisibleBoxes() pushes config values into boxes — their onValueChange must not treat those as user edits */
+    private boolean syncingBoxes = false;
+
+    /**
+     * Pushes live config values into the visible numeric boxes that have drifted — e.g. after
+     * the preview transform gizmo moved a strip. Boxes whose value already matches are untouched
+     * (so a user's in-progress box edit is never disturbed: box-driven edits write the same values
+     * into the config, meaning anything the user is actively editing already matches and is skipped).
+     */
+    private void refreshVisibleBoxes() {
+        if (rebuildingUi || syncingBoxes) return;
+        syncingBoxes = true;
+        try {
+            for (java.util.Map.Entry<Integer, UIDoubleBox[]> e : visibleStripBoxes.entrySet()) {
+                DynamicMappingConfig.StripConfig s = stripByGlobalIndex(e.getKey());
+                if (s == null) continue;
+                UIDoubleBox[] boxes = e.getValue();
+                for (int col = 0; col < boxes.length; col++) {
+                    UIDoubleBox box = boxes[col];
+                    if (box == null) continue;
+                    double v = stripColValue(s, col);
+                    if (Math.abs(box.getValue() - v) > 1e-9) {
+                        box.setValue(v);
+                    }
+                }
+            }
+        } finally {
+            syncingBoxes = false;
+        }
+    }
+
     public UIDynamicModelingTool(UI ui, SLStudioLX lx, DynamicMappingController controller, float x, float y, float w) {
         super(x, y, w, 2000);
         this.ui = ui;
@@ -69,8 +100,10 @@ public class UIDynamicModelingTool extends UI2dContainer {
         rebuildContent();
 
         controller.addStructureListener(() -> scheduleUiRebuild());
-        // NOTE: no geometry listener — rebuilding the UI mid-drag would destroy the
-        // UIDoubleBox being dragged. Visible boxes are updated in-place instead.
+        // NOTE: no geometry-driven UI rebuild — rebuilding the UI mid-drag would destroy the
+        // UIDoubleBox being dragged. Visible boxes are updated in-place instead, both for
+        // edits through this panel and for external geometry edits (the preview gizmo).
+        controller.addGeometryListener(() -> refreshVisibleBoxes());
     }
 
     private void scheduleUiRebuild() {
@@ -857,6 +890,7 @@ public class UIDynamicModelingTool extends UI2dContainer {
 
     private void handleStripValueChange(DynamicMappingConfig.StripConfig s, int globalStripIdx, int col, double newValue) {
         if (rebuildingUi) return;
+        if (syncingBoxes) return;  // value came from a config->box refresh, not the user
         double old = stripColValue(s, col);
         double delta = newValue - old;
         setStripColValue(s, col, newValue);
