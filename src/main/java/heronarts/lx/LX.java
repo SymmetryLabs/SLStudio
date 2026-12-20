@@ -707,14 +707,11 @@ public class LX {
 
     public List<Class<? extends LXWarp>> getRegisteredWarps() { return registeredWarps; }
 
-    /**
-     * Register an effect class with the engine
-     *
-     * @param effect
-     * @return this
-     */
+    /** Register each effect class once in the browser, independent of instances on a bus. */
     public LX registerEffect(Class<? extends LXEffect> effect) {
-        this.registeredEffects.add(effect);
+        if (!this.registeredEffects.contains(effect)) {
+            this.registeredEffects.add(effect);
+        }
         return this;
     }
 

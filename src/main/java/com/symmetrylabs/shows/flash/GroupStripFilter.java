@@ -1,5 +1,6 @@
 package com.symmetrylabs.shows.flash;
 
+import com.symmetrylabs.slstudio.component.HiddenComponent;
 import com.symmetrylabs.slstudio.dynamicmapping.DynamicGroupStripFilter;
 import com.symmetrylabs.slstudio.dynamicmapping.DynamicShowBase;
 import com.symmetrylabs.slstudio.dynamicmapping.DynamicStripGroups;
@@ -8,6 +9,7 @@ import heronarts.lx.LX;
 import java.io.File;
 
 /** Backward-compatible class name so saved .lxp projects load cleanly. */
+@HiddenComponent
 public class GroupStripFilter extends DynamicGroupStripFilter {
 
     private static DynamicStripGroups fallbackGroups;

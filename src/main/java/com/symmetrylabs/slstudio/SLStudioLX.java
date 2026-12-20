@@ -22,9 +22,6 @@ import processing.core.PConstants;
 import processing.event.MouseEvent;
 import processing.event.KeyEvent;
 
-import heronarts.lx.effect.BlurEffect;
-import heronarts.lx.effect.DesaturationEffect;
-import heronarts.lx.effect.FlashEffect;
 import heronarts.lx.model.LXModel;
 import heronarts.lx.pattern.IteratorTestPattern;
 import heronarts.p3lx.P3LX;
@@ -879,10 +876,6 @@ public class SLStudioLX extends P3LX {
 
         lx.registerPattern(heronarts.p3lx.pattern.SolidColorPattern.class);
         lx.registerPattern(IteratorTestPattern.class);
-
-        lx.registerEffect(FlashEffect.class);
-        lx.registerEffect(BlurEffect.class);
-        lx.registerEffect(DesaturationEffect.class);
     }
 
     protected void onUIReady(SLStudioLX lx, SLStudioLX.UI ui) { }

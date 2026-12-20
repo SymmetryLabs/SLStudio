@@ -69,7 +69,7 @@ public class ChannelUI {
             UI.labelText("", "Effects");
             for (int i = 0; i < effects.size(); i++) {
                 LXEffect eff = effects.get(i);
-                String effName = String.format("%s##%s/effect/%d", eff.getClass().getSimpleName(), chanName, i);
+                String effName = String.format("%s##%s/effect/%d", eff.getLabel(), chanName, i);
 
                 UI.spacing(5, 5);
                 if (eff.enabled.getValueb()) {

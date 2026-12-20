@@ -150,11 +150,7 @@ public class WEPGrouping {
 
         EffectItem(Class<? extends LXEffect> effect) {
             this.effect = effect;
-            String simple = effect.getSimpleName();
-            if (simple.endsWith("Effect")) {
-                simple = simple.substring(0, simple.length() - "Effect".length());
-            }
-            this.label = simple;
+            this.label = LXEffect.getDefaultLabel(effect);
         }
 
         @Override

@@ -26,6 +26,7 @@ import heronarts.lx.parameter.LXParameterListener;
 import heronarts.p3lx.ui.UI;
 import heronarts.p3lx.ui.UI2dContainer;
 import heronarts.p3lx.ui.UIGlass;
+import heronarts.p3lx.ui.component.UIButton;
 import heronarts.p3lx.ui.component.UIDropMenu;
 import heronarts.p3lx.ui.component.UIItemList;
 import heronarts.p3lx.ui.component.UILabel;
@@ -50,6 +51,7 @@ public class UIPatternBank extends UI2dContainer {
     private final LXChannel channel;
     private final LXPatternBank bank;
     private final UILabel headerLabel;
+    private final UIButton closeButton;
     final UIBankPatternList patternList;
     private boolean selected = false;
     private Runnable selectListener = null;
@@ -67,6 +69,18 @@ public class UIPatternBank extends UI2dContainer {
         this.headerLabel.setTextAlignment(PConstants.CENTER, PConstants.CENTER);
         this.headerLabel.setGlass(UIGlass.Material.LENS).setBorderRounding(7);
         this.headerLabel.addToContainer(this);
+        this.closeButton = new UIButton(BANK_WIDTH - HEADER_HEIGHT, 0, HEADER_HEIGHT, HEADER_HEIGHT) {
+            @Override
+            public void onMouseReleased(processing.event.MouseEvent event, float mx, float my) {
+                super.onMouseReleased(event, mx, my);
+                if (event.getButton() == PConstants.LEFT && mx >= 0 && mx < getWidth() && my >= 0 && my < getHeight()) {
+                    channel.removeBank(bank);
+                }
+            }
+        };
+        closeButton.setLabel("x").setMomentary(true)
+            .setDescription("Delete this bank and its patterns and effects").addToContainer(this);
+        updateCloseButton();
 
         updateSelectedStyle();
 
@@ -86,6 +100,12 @@ public class UIPatternBank extends UI2dContainer {
         bank.label.addListener(p -> headerLabel.setLabel(bank.getLabel()));
     }
 
+    void updateCloseButton() {
+        boolean visible = channel.getBanks().size() > 1;
+        closeButton.setVisible(visible);
+        headerLabel.setWidth(visible ? BANK_WIDTH - HEADER_HEIGHT : BANK_WIDTH);
+    }
+
     public LXPatternBank getBank() {
         return this.bank;
     }
@@ -98,6 +118,9 @@ public class UIPatternBank extends UI2dContainer {
     @Override
     public void onMousePressed(processing.event.MouseEvent mouseEvent, float mx, float my) {
         super.onMousePressed(mouseEvent, mx, my);
+        if (my < HEADER_HEIGHT && mx < headerLabel.getWidth()) {
+            focus();
+        }
         if (this.selectListener != null) {
             this.selectListener.run();
         }
@@ -146,7 +169,11 @@ public class UIPatternBank extends UI2dContainer {
     public void onKeyPressed(KeyEvent keyEvent, char keyChar, int keyCode) {
         super.onKeyPressed(keyEvent, keyChar, keyCode);
         if (!keyEventConsumed()) {
-            if (keyCode == java.awt.event.KeyEvent.VK_UP || keyCode == java.awt.event.KeyEvent.VK_DOWN) {
+            if (hasDirectFocus() && (keyCode == java.awt.event.KeyEvent.VK_BACK_SPACE
+                    || keyCode == java.awt.event.KeyEvent.VK_DELETE)) {
+                consumeKeyEvent();
+                if (!keyEvent.isAutoRepeat()) channel.removeBank(bank);
+            } else if (keyCode == java.awt.event.KeyEvent.VK_UP || keyCode == java.awt.event.KeyEvent.VK_DOWN) {
                 this.patternList.onKeyPressed(keyEvent, keyChar, keyCode);
             }
         }
@@ -287,9 +314,7 @@ public class UIPatternBank extends UI2dContainer {
 
             @Override
             public void onDelete() {
-                if (bank.patterns.size() > 1) {
-                    bank.removePattern(this.pattern);
-                }
+                bank.removePattern(this.pattern);
             }
 
             @Override

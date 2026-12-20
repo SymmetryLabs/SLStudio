@@ -16,6 +16,7 @@ import java.awt.Color;
 import static processing.core.PApplet.lerp;
 
 
+@LXEffect.DisplayName("Strobe (Alpha)")
 public class Strobe extends LXEffect {
 
     public enum Waveshape {

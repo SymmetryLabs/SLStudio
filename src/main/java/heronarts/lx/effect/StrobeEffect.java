@@ -32,6 +32,7 @@ import heronarts.lx.parameter.EnumParameter;
 import heronarts.lx.parameter.FunctionalParameter;
 import heronarts.lx.parameter.LXParameter;
 
+@LXEffect.DisplayName("Strobe (Depth)")
 public class StrobeEffect extends LXEffect {
 
     public enum Waveshape {

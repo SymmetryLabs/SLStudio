@@ -35,7 +35,6 @@ import heronarts.p3lx.ui.UI2dContainer;
 import heronarts.p3lx.ui.component.UIButton;
 import heronarts.p3lx.ui.component.UISlider;
 import heronarts.p3lx.ui.studio.PatternScope;
-import processing.event.KeyEvent;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -195,6 +194,7 @@ class UIChannelDevice extends UIDevice {
     }
 
     private void updateWidth() {
+        for (UIPatternBank view : bankComponents) view.updateCloseButton();
         boolean showLooks = channel.looks.size() > 1 || bankComponents.size() > 1
             || PatternScope.forChannel(channel).getScope() == PatternScope.EffectScope.LOOK;
         lookBank.setVisible(showLooks);
@@ -202,18 +202,6 @@ class UIChannelDevice extends UIDevice {
         setContentWidth(contentWidth);
         setWidth(contentWidth + 2*PADDING + DEVICE_BAR_WIDTH);
         this.banksContainer.setWidth(contentWidth);
-    }
-
-    @Override
-    public void onKeyPressed(KeyEvent keyEvent, char keyChar, int keyCode) {
-        super.onKeyPressed(keyEvent, keyChar, keyCode);
-        if (!keyEventConsumed()) {
-            // Delete/Backspace removes selected bank
-            if ((keyCode == java.awt.event.KeyEvent.VK_DELETE || keyCode == java.awt.event.KeyEvent.VK_BACK_SPACE) && selectedBank != null) {
-                channel.removeBank(selectedBank.getBank());
-                consumeKeyEvent();
-            }
-        }
     }
 
     private void selectBank(UIPatternBank bank) {

@@ -36,6 +36,10 @@ import heronarts.lx.parameter.LXParameterListener;
 import heronarts.lx.parameter.MutableParameter;
 import heronarts.lx.transform.LXVector;
 
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
 import java.util.Iterator;
 import java.util.List;
 
@@ -47,6 +51,18 @@ import static heronarts.lx.PolyBuffer.Space.SRGB8;
  * frame. Only the current frame is provided at runtime.
  */
 public abstract class LXEffect extends LXBusComponent implements LXComponent.Renamable, LXMidiListener, LXOscComponent, LXUtils.IndexedElement {
+
+    /** Optional label for the effect browser and new instances; saved labels still take precedence. */
+    @Retention(RetentionPolicy.RUNTIME)
+    @Target(ElementType.TYPE)
+    public @interface DisplayName {
+        String value();
+    }
+
+    public static String getDefaultLabel(Class<? extends LXEffect> effect) {
+        DisplayName name = effect.getAnnotation(DisplayName.class);
+        return name != null ? name.value() : effect.getSimpleName().replaceFirst("Effect$", "");
+    }
 
     public final BooleanParameter enabled =
         new BooleanParameter("Enabled", false)
@@ -84,7 +100,7 @@ public abstract class LXEffect extends LXBusComponent implements LXComponent.Ren
     protected LXEffect(LX lx) {
         super(lx);
         this.label.setDescription("The name of this effect");
-        this.label.setValue(getClass().getSimpleName().replaceAll("Effect$", ""));
+        this.label.setValue(getDefaultLabel(getClass()));
 
         this.enabled.addListener(new LXParameterListener() {
             public void onParameterChanged(LXParameter parameter) {

@@ -15,6 +15,7 @@ import java.util.function.Supplier;
  * Group-strip filter effect driven by a live DynamicStripGroups supplier.
  * Works for both 12-group and 14-group shows.
  */
+@LXEffect.DisplayName("Group Strip Filter")
 public class DynamicGroupStripFilter extends LXEffect {
 
     public final BooleanParameter[] groups;
@@ -31,7 +32,6 @@ public class DynamicGroupStripFilter extends LXEffect {
         super(lx);
         this.groupsSupplier = groupsSupplier;
         int numGroups = groupsSupplier.get() != null ? groupsSupplier.get().numGroups : 12;
-        this.label.setValue("Group Strip Filter");
         groups = new BooleanParameter[numGroups];
         for (int g = 0; g < numGroups; g++) {
             groups[g] = new BooleanParameter("g" + (g + 1), false);
