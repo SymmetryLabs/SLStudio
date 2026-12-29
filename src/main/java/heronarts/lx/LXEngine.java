@@ -357,7 +357,13 @@ public class LXEngine extends LXComponent implements LXOscComponent, LXModulatio
 
     private static final long INIT_RUN = -1;
     private long lastMillis = INIT_RUN;
-    long nowMillis = System.currentTimeMillis();
+    /*
+     * Time of day at startup, moved on by a timer that never jumps. Reading the
+     * time of day every frame let a Windows clock correction skip or rewind the show.
+     */
+    private final long startMillis = System.currentTimeMillis();
+    private final long startNanos = System.nanoTime();
+    long nowMillis = startMillis;
 
     LXEngine(final LX lx) {
         super(lx, LXComponent.ID_ENGINE, "Engine");
@@ -944,7 +950,7 @@ public class LXEngine extends LXComponent implements LXOscComponent, LXModulatio
         long runStart = System.nanoTime();
 
         // Compute elapsed time
-        this.nowMillis = System.currentTimeMillis();
+        this.nowMillis = this.startMillis + (System.nanoTime() - this.startNanos) / 1_000_000;
         if (this.lastMillis == INIT_RUN) {
             // Initial frame is arbitrarily 16 milliseconds (~60 fps)
             this.lastMillis = this.nowMillis - 16;

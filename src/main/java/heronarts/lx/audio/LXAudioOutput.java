@@ -78,7 +78,16 @@ public class LXAudioOutput extends LXAudioComponent implements LXOscComponent, L
         return "/lx/audio/output";
     }
 
+    /*
+     * How much sound is kept ready to play. This was 46 ms, so any longer stall
+     * in the program made the music pause.
+     */
+    private static final int LINE_BUFFER_SIZE = STEREO_FRAME_SIZE * (SAMPLE_RATE / 4);
+
     private OutputThread outputThread = null;
+
+    /* Frames sent to the sound card since the song last started from the top. */
+    private volatile long framesWritten = 0;
 
     private class OutputThread extends Thread {
 
@@ -92,6 +101,7 @@ public class LXAudioOutput extends LXAudioComponent implements LXOscComponent, L
         private OutputThread(SourceDataLine line) {
             super("LXAudioEngine Output Thread");
             this.line = line;
+            setPriority(Thread.MAX_PRIORITY);
         }
 
         @Override
@@ -115,6 +125,9 @@ public class LXAudioOutput extends LXAudioComponent implements LXOscComponent, L
                     }
 
                     if (this.trigger) {
+                        // Drop what is left of the old sound so the song starts now
+                        line.flush();
+                        framesWritten = 0;
                         if (inputStream.markSupported()) {
                             inputStream.reset();
                         } else {
@@ -149,7 +162,7 @@ public class LXAudioOutput extends LXAudioComponent implements LXOscComponent, L
 
                     // Write to the output line
                     try {
-                        line.write(this.buffer, 0, len);
+                        framesWritten += line.write(this.buffer, 0, len) / STEREO_FRAME_SIZE;
                         com.symmetrylabs.slstudio.health.FlowHealthStats.audioWritten(this.buffer, len);
                     } catch (Exception x) {
                         com.symmetrylabs.slstudio.health.FlowHealthStats.audioFailed(x);
@@ -303,7 +316,7 @@ public class LXAudioOutput extends LXAudioComponent implements LXOscComponent, L
                 this.line = (SourceDataLine) AudioSystem.getLine(STEREO_SOURCE_LINE);
                 this.line.addLineListener(this);
                 this.closed = false;
-                this.line.open(this.format, 4*STEREO_BUFFER_SIZE);
+                this.line.open(this.format, LINE_BUFFER_SIZE);
                 this.stopped = true;
                 if (this.play.isOn()) {
                     this.stopped = false;
@@ -333,6 +346,21 @@ public class LXAudioOutput extends LXAudioComponent implements LXOscComponent, L
             this.stopped = true;
             this.line.stop();
         }
+    }
+
+    /**
+     * Position in the song of the sound being heard now, in milliseconds: what has
+     * been sent to the sound card, less what is still waiting in its buffer.
+     * Negative if nothing is playing or the song is just being restarted.
+     */
+    public double getPositionMillis() {
+        SourceDataLine line = this.line;
+        OutputThread thread = this.outputThread;
+        if (line == null || thread == null || thread.trigger || this.stopped || this.closed || !this.play.isOn()) {
+            return -1;
+        }
+        long waiting = (line.getBufferSize() - line.available()) / STEREO_FRAME_SIZE;
+        return Math.max(0, (this.framesWritten - waiting) * 1000. / SAMPLE_RATE);
     }
 
     public boolean isPlayable() {

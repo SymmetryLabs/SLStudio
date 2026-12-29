@@ -139,6 +139,9 @@ public class LXAutomationRecorder extends LXRunnableComponent implements LXEngin
     private int cursor = 0;
     private volatile double elapsedMillis = 0;
 
+    /* Keeps the cues in step with the song that is really being heard. */
+    private final CueClock cueClock = new CueClock();
+
     private FinishAutomationEvent lastDuration = null;
 
     /**
@@ -433,6 +436,7 @@ public class LXAutomationRecorder extends LXRunnableComponent implements LXEngin
             if (looping.isOn()) {
                 elapsedMillis = 0;
                 cursor = 0;
+                cueClock.reset();
                 // Restart the song together with the lights.
                 if (startedAudio) {
                     engine.audio.output.trigger.setValue(true);
@@ -579,6 +583,7 @@ public class LXAutomationRecorder extends LXRunnableComponent implements LXEngin
     protected void onStart() {
         this.elapsedMillis = 0;
         this.cursor = 0;
+        this.cueClock.reset();
         if (this.armRecord.isOn()) {
             initialize();
             // Snapshot of every control at time 0, so playback always starts
@@ -620,7 +625,12 @@ public class LXAutomationRecorder extends LXRunnableComponent implements LXEngin
 
     @Override
     protected void run(double deltaMs) {
-        this.elapsedMillis += deltaMs;
+        if (this.armRecord.isOn() || !this.startedAudio) {
+            this.elapsedMillis += deltaMs;
+        } else {
+            this.elapsedMillis = this.cueClock.advance(
+                this.elapsedMillis, deltaMs, engine.audio.output.getPositionMillis());
+        }
         if (!this.armRecord.isOn()) {
             if (isEmpty()) {
                 stop();
