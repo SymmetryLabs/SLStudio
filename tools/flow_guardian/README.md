@@ -88,6 +88,10 @@ acknowledged). Fixes send a low-priority "Resolved".
 Maintenance: create `GUARDIAN-PAUSED.txt` in the SL Studio folder (Guardian
 stops relaunching and alerting), delete it when done.
 
+Daily restart: SL Studio is closed and reopened at 16:30 (`daily.restartTime`, or
+`off`) so it is fresh for the show. It is skipped in show hours, while recording,
+and while paused. Unsaved project changes are lost, so save before then.
+
 Logs: `tools/flow_guardian/logs/` (guardian-YYYY-MM.log, sl-*.log for each
 launch, crashes/ with hs_err and Event Log details).
 

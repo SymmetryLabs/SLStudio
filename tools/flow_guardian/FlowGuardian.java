@@ -24,6 +24,7 @@ import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
@@ -137,6 +138,7 @@ public class FlowGuardian {
     final Deque<String> events = new ArrayDeque<>();
     String overall = "STARTING";
     LocalDateTime lastDailyReport = null;
+    LocalDate lastDailyRestart = null;
 
     volatile Pixlite pixlite = new Pixlite();
 
@@ -410,7 +412,55 @@ public class FlowGuardian {
             handleExit("SL Studio killed after freezing");
             return;
         }
+        if (!paused && dailyRestartDue(b, now)) {
+            dailyRestart(now);
+            return;
+        }
         evaluate(b, now, paused);
+    }
+
+    /**
+     * True once a day, in the 15 minutes from daily.restartTime, if nothing would be
+     * interrupted: not in show hours, not recording, and SL Studio up over an hour.
+     */
+    boolean dailyRestartDue(Map<String, Object> b, long now) {
+        String at = str("daily.restartTime", "16:30").trim();
+        if (at.isEmpty() || at.equalsIgnoreCase("off")) {
+            return false;
+        }
+        LocalDateTime t = LocalDateTime.now();
+        LocalDateTime due;
+        try {
+            due = t.toLocalDate().atTime(LocalTime.parse(at));
+        } catch (Exception e) {
+            return false;
+        }
+        if (t.isBefore(due) || t.isAfter(due.plusMinutes(15)) || t.toLocalDate().equals(lastDailyRestart)) {
+            return false;
+        }
+        long upSince = asLong(b.get("jvmStart"), 0) > 0 ? asLong(b.get("jvmStart"), 0) : launchAt;
+        return !litHoursOverride().orElse(asBool(b.get("showTime"))) && !asBool(b.get("armRecord"))
+            && now - upSince > num("daily.restartMinUptimeMin", 60) * 60_000L;
+    }
+
+    /** Planned restart so the show never runs on a days-old SL Studio. Not a crash, so no alert. */
+    void dailyRestart(long now) {
+        lastDailyRestart = LocalDate.now();
+        event("info", "Daily restart: closing SL Studio pid " + slPid + " and starting it fresh");
+        ProcessHandle.of(slPid).ifPresent(ProcessHandle::destroyForcibly);
+        if (gradle != null) {
+            gradle.destroyForcibly();
+        }
+        sleep(3000);
+        gradle = null;
+        slPid = -1;
+        slEverBeat = false;
+        beat = null;
+        launchAt = 0;
+        milestones.clear();
+        readyAnnounced = false;
+        relaunchNotBefore = now + num("relaunch.delaySec", 10) * 1000L;
+        setOverall("RELAUNCHING");
     }
 
     void adopt(long pid, long jvmStart, String how) {
