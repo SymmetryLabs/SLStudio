@@ -113,7 +113,10 @@ public class LXAudioOutput extends LXAudioComponent implements LXOscComponent, L
                     }
                     try {
                         synchronized (this) {
-                            wait();
+                            // Checked again under the lock, so a start() can't be missed
+                            if (stopped && !closed) {
+                                wait();
+                            }
                         }
                     } catch (InterruptedException ix) {}
                 }
@@ -144,9 +147,15 @@ public class LXAudioOutput extends LXAudioComponent implements LXOscComponent, L
                     // Reached the end of the file...
                     if (len <= 0) {
                         line.drain();
-                        this.trigger = true;
-                        if (!looping.isOn()) {
-                            play.setValue(false);
+                        synchronized (this) {
+                            // If the show restarted the song while its last sound was
+                            // playing out, let it restart instead of stopping it.
+                            if (!this.trigger) {
+                                this.trigger = true;
+                                if (!looping.isOn()) {
+                                    play.setValue(false);
+                                }
+                            }
                         }
                         continue;
                     }
@@ -291,8 +300,13 @@ public class LXAudioOutput extends LXAudioComponent implements LXOscComponent, L
         } else if (p == this.trigger) {
             if (this.trigger.isOn()) {
                 if (this.line != null) {
-                    this.play.setValue(true);
-                    this.outputThread.trigger = true;
+                    synchronized (this.outputThread) {
+                        this.play.setValue(true);
+                        this.outputThread.trigger = true;
+                        if (this.stopped) {
+                            start();
+                        }
+                    }
                 }
                 this.trigger.setValue(false);
             }
@@ -376,7 +390,9 @@ public class LXAudioOutput extends LXAudioComponent implements LXOscComponent, L
             System.out.println("LXAudioOuput START");
         } else if (type == LineEvent.Type.STOP) {
             System.out.println("LXAudioOuput STOP");
-            if (this.line == event.getLine()) {
+            // This message can arrive late, after the song was already started
+            // again. Believe it only if the song is meant to be stopped.
+            if (this.line == event.getLine() && !this.play.isOn()) {
                 this.stopped = true;
             }
         } else if (type == LineEvent.Type.CLOSE) {
