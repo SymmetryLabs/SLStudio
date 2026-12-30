@@ -55,16 +55,21 @@ public class Droplet extends SLPattern<StripsModel<Strip>> {
         .setDescription("Drops land on their own at Rate; off = only when Drop is fired");
     public final BooleanParameter drop = new BooleanParameter("Drop", false)
         .setDescription("Lands one drop now (fires when switched on)");
+    public final BooleanParameter both = new BooleanParameter("Both", false)
+        .setDescription("On: every drop is a pair, one in each half, and the last pair fades away as it lands");
     private boolean dropRequested = false;
 
     private static final int STRING_MIN_POINTS = 20;
     private static final int MAX_DROPS = 6;
+    private static final double RELEASE_S = 0.8;   // Both: how long the last pair takes to fade
 
     private final double[] dx = new double[MAX_DROPS];
     private final double[] dy = new double[MAX_DROPS];
     private final double[] dz = new double[MAX_DROPS];
     private final double[] age = new double[MAX_DROPS];   // seconds; < 0 = slot free
     private final double[] dHue = new double[MAX_DROPS];
+    private final double[] release = new double[MAX_DROPS];   // 1 = full, falling to 0 once a new pair lands
+    private final boolean[] leaving = new boolean[MAX_DROPS];
     private double t = 0;
     private double untilNext = 0;
     private final java.util.Random rnd = new java.util.Random();
@@ -87,6 +92,7 @@ public class Droplet extends SLPattern<StripsModel<Strip>> {
         addParameter(strings);
         addParameter(auto);
         addParameter(drop);
+        addParameter(both);
         drop.addListener(p -> {
             if (drop.isOn()) dropRequested = true;
         });
@@ -99,12 +105,47 @@ public class Droplet extends SLPattern<StripsModel<Strip>> {
         return outer / speed.getValue();
     }
 
-    private void spawn(int slot) {
+    /** Lands one drop, or a pair (one in each half) when Both is on. */
+    private void land(int maxAlive) {
+        if (both.isOn() && maxAlive >= 2) {
+            for (int i = 0; i < MAX_DROPS; i++) leaving[i] = age[i] >= 0;
+            spawn(freeSlot(MAX_DROPS), -1);
+            spawn(freeSlot(MAX_DROPS), 1);
+        } else {
+            spawn(freeSlot(maxAlive), 0);
+        }
+    }
+
+    /** A free slot, or else the oldest drop makes way for the new one. */
+    private int freeSlot(int maxAlive) {
+        int slot = 0;
+        double oldest = -1;
+        for (int i = 0; i < maxAlive; i++) {
+            if (age[i] < 0) return i;
+            if (age[i] > oldest) {
+                oldest = age[i];
+                slot = i;
+            }
+        }
+        return slot;
+    }
+
+    /** side: 0 = anywhere, -1 = well inside the south half, 1 = well inside the north half. */
+    private void spawn(int slot, int side) {
         // Try a few random spots on the model and keep the one farthest from
         // drops already rippling, so drops spread along the whole alley.
         LXVector best = null;
         double bestScore = -1;
         java.util.List<LXVector> pts = getVectorList();
+        if (side != 0) {
+            double len = model.yMax - model.yMin;
+            double centre = model.yMin + len * (side < 0 ? 0.25 : 0.75);
+            java.util.List<LXVector> half = new java.util.ArrayList<>();
+            for (LXVector p : pts) {
+                if (Math.abs(p.y - centre) < 0.15 * len) half.add(p);
+            }
+            if (!half.isEmpty()) pts = half;
+        }
         if (pts.isEmpty()) return;
         for (int c = 0; c < 6; c++) {
             LXVector p = pts.get(rnd.nextInt(pts.size()));
@@ -123,6 +164,8 @@ public class Droplet extends SLPattern<StripsModel<Strip>> {
         dy[slot] = best.y;
         dz[slot] = best.z;
         age[slot] = 0;
+        release[slot] = 1;
+        leaving[slot] = false;
         dHue[slot] = (rnd.nextDouble() - 0.5) * 30;
     }
 
@@ -139,36 +182,19 @@ public class Droplet extends SLPattern<StripsModel<Strip>> {
         for (int i = 0; i < MAX_DROPS; i++) {
             if (age[i] < 0) continue;
             age[i] += dt;
-            if (age[i] > lifeS || i >= maxAlive) age[i] = -1;
-            else alive++;
+            if (leaving[i]) release[i] -= dt / RELEASE_S;
+            if (age[i] > lifeS || release[i] <= 0 || (i >= maxAlive && !both.isOn())) age[i] = -1;
+            else if (!leaving[i]) alive++;
         }
 
         if (dropRequested) {
             dropRequested = false;
-            // A free slot, or else the oldest drop makes way for the new one
-            int slot = -1;
-            double oldest = -1;
-            for (int i = 0; i < maxAlive; i++) {
-                if (age[i] < 0) {
-                    slot = i;
-                    break;
-                }
-                if (age[i] > oldest) {
-                    oldest = age[i];
-                    slot = i;
-                }
-            }
-            if (slot >= 0) spawn(slot);
+            land(maxAlive);
         }
 
         untilNext -= dt;
         if (auto.isOn() && untilNext <= 0 && alive < maxAlive) {
-            for (int i = 0; i < maxAlive; i++) {
-                if (age[i] < 0) {
-                    spawn(i);
-                    break;
-                }
-            }
+            land(maxAlive);
             // Slightly irregular timing so drops don't land like a clock
             double mean = 60.0 / rate.getValue();
             untilNext = mean * (0.5 + rnd.nextDouble());
@@ -198,11 +224,12 @@ public class Droplet extends SLPattern<StripsModel<Strip>> {
                     double ex = v.x - dx[i], ey = v.y - dy[i], ez = v.z - dz[i];
                     double d = Math.sqrt(ex * ex + ey * ey + ez * ez);
                     double front = sp * age[i];
+                    double rel = release[i] * release[i] * (3 - 2 * release[i]);
 
                     // Splash: a soft flash at the landing spot that fades quickly
                     if (spl > 0 && age[i] < 1.5) {
                         double fs = d / (w * 2.5);
-                        double f = spl * Math.exp(-fs * fs) * Math.exp(-age[i] * 3);
+                        double f = spl * Math.exp(-fs * fs) * Math.exp(-age[i] * 3) * rel;
                         bright += f;
                         hueSum += f * (h0 + dHue[i]);
                         hueW += f;
@@ -217,7 +244,7 @@ public class Droplet extends SLPattern<StripsModel<Strip>> {
                         double fade = Math.max(0, 1 - r / rch);
                         fade *= fade;
                         double layer = 1 - 0.18 * k;
-                        double ring = Math.exp(-u * u) * fade * layer;
+                        double ring = Math.exp(-u * u) * fade * layer * rel;
                         bright += ring;
                         double hk = h0 + dHue[i] + hShift * (nRings > 1 ? k / (double) (nRings - 1) : 0);
                         hueSum += ring * hk;
