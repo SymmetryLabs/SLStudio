@@ -28,6 +28,7 @@ import heronarts.lx.midi.MidiNoteOn;
 import heronarts.lx.midi.MidiPitchBend;
 import heronarts.lx.midi.MidiProgramChange;
 import heronarts.lx.midi.LXShortMessage;
+import heronarts.lx.color.ColorParameter;
 import heronarts.lx.parameter.BooleanParameter;
 import heronarts.lx.parameter.StringParameter;
 import heronarts.lx.parameter.LXListenableParameter;
@@ -548,6 +549,12 @@ public class LXAutomationRecorder extends LXRunnableComponent implements LXEngin
     }
 
     private LXAutomationRecorder registerParameter(String path, LXListenableParameter parameter) {
+        // A colour is one packed number that does not survive being saved (it
+        // comes back as black, which turned the FLOW spots off). Its hue,
+        // saturation and brightness are separate parameters and are recorded.
+        if (parameter instanceof ColorParameter) {
+            return this;
+        }
         // Each parameter is registered (and listened to) exactly once.
         if (this.parameterToPath.containsKey(parameter) || this.pathToParameter.containsKey(path)) {
             return this;

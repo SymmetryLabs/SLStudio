@@ -40,6 +40,8 @@ public class Sweep extends SLPattern<StripsModel<Strip>> {
         .setDescription("Brightness of the sparks the wave throws onto the strings");
     public final CompoundParameter every = new CompoundParameter("Every", 0, 0, 120)
         .setDescription("Fire automatically every N seconds (0 = only when fired)");
+    public final BooleanParameter ends = new BooleanParameter("Ends", false)
+        .setDescription("On: start at both ends at once and meet in the middle (Origin is ignored)");
 
     private static final int STRING_MIN_POINTS = 20;
     private static final double SIDE_SPLIT = 100;     // cm
@@ -84,6 +86,7 @@ public class Sweep extends SLPattern<StripsModel<Strip>> {
         addParameter(sat);
         addParameter(strings);
         addParameter(every);
+        addParameter(ends);
         fire.addListener(p -> {
             if (fire.isOn()) fireRequested = true;
         });
@@ -157,20 +160,24 @@ public class Sweep extends SLPattern<StripsModel<Strip>> {
         pending.add(hit);
     }
 
-    /** Same ripple as Volley's chorus, starting now from the Origin point. */
+    /** Same ripple as Volley's chorus, starting now from the Origin point, or from both ends. */
     private void startSweep() {
-        double startY = model.yMin + origin.getValue() * (model.yMax - model.yMin);
+        final double middle = (model.yMin + model.yMax) / 2;
+        final boolean both = ends.isOn();
+        final double from = model.yMin + origin.getValue() * (model.yMax - model.yMin);
         double h = hue.getValue();
         double spd = speed.getValue();
         for (int s = 0; s < 2; s++) {
             List<Bar> l = sides.get(s);
             for (int i = 0; i < l.size(); i++) {
+                double startY = both ? (l.get(i).y < middle ? model.yMin : model.yMax) : from;
                 double d = Math.abs(l.get(i).y - startY);
                 addHit(t + d / spd, s, i, l.get(i).y, h, l.get(i).y > startY ? 1 : -1);
             }
         }
         if (stringY.length > 0) {
             for (double y = model.yMin; y <= model.yMax; y += 200) {
+                double startY = both ? (y < middle ? model.yMin : model.yMax) : from;
                 if (stringsNear(y)) addHit(t + Math.abs(y - startY) / spd, 2, -1, y, h, 1);
             }
         }
