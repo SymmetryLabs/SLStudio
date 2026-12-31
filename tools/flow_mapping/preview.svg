@@ -129,72 +129,6 @@
 <circle cx="313.8" cy="596.1" r="2.2" fill="#2e7d32"/>
 <circle cx="313.8" cy="609.4" r="4" fill="none" stroke="#000"/>
 <text x="323.8" y="612.4" font-size="9" fill="#2e7d32" text-anchor="start">SE3 #27</text>
-<circle cx="110.6" cy="903.4" r="2.2" fill="#9e9e9e"/>
-<circle cx="110.6" cy="903.4" r="4" fill="none" stroke="#000"/>
-<text x="106.6" y="896.4" font-size="9" fill="#9e9e9e">PIXLITE 1-1?</text>
-<circle cx="151.3" cy="903.4" r="2.2" fill="#9e9e9e"/>
-<circle cx="151.3" cy="903.4" r="4" fill="none" stroke="#000"/>
-<circle cx="191.9" cy="903.4" r="2.2" fill="#9e9e9e"/>
-<circle cx="191.9" cy="903.4" r="4" fill="none" stroke="#000"/>
-<circle cx="232.6" cy="903.4" r="2.2" fill="#9e9e9e"/>
-<circle cx="232.6" cy="903.4" r="4" fill="none" stroke="#000"/>
-<circle cx="273.2" cy="903.4" r="2.2" fill="#9e9e9e"/>
-<circle cx="273.2" cy="903.4" r="4" fill="none" stroke="#000"/>
-<circle cx="110.6" cy="835.7" r="2.2" fill="#9e9e9e"/>
-<circle cx="110.6" cy="835.7" r="4" fill="none" stroke="#000"/>
-<text x="106.6" y="828.7" font-size="9" fill="#9e9e9e">PIXLITE 1-2?</text>
-<circle cx="151.3" cy="835.7" r="2.2" fill="#9e9e9e"/>
-<circle cx="151.3" cy="835.7" r="4" fill="none" stroke="#000"/>
-<circle cx="191.9" cy="835.7" r="2.2" fill="#9e9e9e"/>
-<circle cx="191.9" cy="835.7" r="4" fill="none" stroke="#000"/>
-<circle cx="232.6" cy="835.7" r="2.2" fill="#9e9e9e"/>
-<circle cx="232.6" cy="835.7" r="4" fill="none" stroke="#000"/>
-<circle cx="273.2" cy="835.7" r="2.2" fill="#9e9e9e"/>
-<circle cx="273.2" cy="835.7" r="4" fill="none" stroke="#000"/>
-<circle cx="110.6" cy="767.9" r="2.2" fill="#9e9e9e"/>
-<circle cx="110.6" cy="767.9" r="4" fill="none" stroke="#000"/>
-<text x="106.6" y="760.9" font-size="9" fill="#9e9e9e">PIXLITE 1-3?</text>
-<circle cx="151.3" cy="767.9" r="2.2" fill="#9e9e9e"/>
-<circle cx="151.3" cy="767.9" r="4" fill="none" stroke="#000"/>
-<circle cx="191.9" cy="767.9" r="2.2" fill="#9e9e9e"/>
-<circle cx="191.9" cy="767.9" r="4" fill="none" stroke="#000"/>
-<circle cx="232.6" cy="767.9" r="2.2" fill="#9e9e9e"/>
-<circle cx="232.6" cy="767.9" r="4" fill="none" stroke="#000"/>
-<circle cx="273.2" cy="767.9" r="2.2" fill="#9e9e9e"/>
-<circle cx="273.2" cy="767.9" r="4" fill="none" stroke="#000"/>
-<circle cx="110.6" cy="700.1" r="2.2" fill="#9e9e9e"/>
-<circle cx="110.6" cy="700.1" r="4" fill="none" stroke="#000"/>
-<text x="106.6" y="693.1" font-size="9" fill="#9e9e9e">PIXLITE 1-4?</text>
-<circle cx="151.3" cy="700.1" r="2.2" fill="#9e9e9e"/>
-<circle cx="151.3" cy="700.1" r="4" fill="none" stroke="#000"/>
-<circle cx="191.9" cy="700.1" r="2.2" fill="#9e9e9e"/>
-<circle cx="191.9" cy="700.1" r="4" fill="none" stroke="#000"/>
-<circle cx="232.6" cy="700.1" r="2.2" fill="#9e9e9e"/>
-<circle cx="232.6" cy="700.1" r="4" fill="none" stroke="#000"/>
-<circle cx="273.2" cy="700.1" r="2.2" fill="#9e9e9e"/>
-<circle cx="273.2" cy="700.1" r="4" fill="none" stroke="#000"/>
-<circle cx="110.6" cy="632.3" r="2.2" fill="#9e9e9e"/>
-<circle cx="110.6" cy="632.3" r="4" fill="none" stroke="#000"/>
-<text x="106.6" y="625.3" font-size="9" fill="#9e9e9e">PIXLITE 2-1?</text>
-<circle cx="151.3" cy="632.3" r="2.2" fill="#9e9e9e"/>
-<circle cx="151.3" cy="632.3" r="4" fill="none" stroke="#000"/>
-<circle cx="191.9" cy="632.3" r="2.2" fill="#9e9e9e"/>
-<circle cx="191.9" cy="632.3" r="4" fill="none" stroke="#000"/>
-<circle cx="232.6" cy="632.3" r="2.2" fill="#9e9e9e"/>
-<circle cx="232.6" cy="632.3" r="4" fill="none" stroke="#000"/>
-<circle cx="273.2" cy="632.3" r="2.2" fill="#9e9e9e"/>
-<circle cx="273.2" cy="632.3" r="4" fill="none" stroke="#000"/>
-<circle cx="110.6" cy="564.5" r="2.2" fill="#9e9e9e"/>
-<circle cx="110.6" cy="564.5" r="4" fill="none" stroke="#000"/>
-<text x="106.6" y="557.5" font-size="9" fill="#9e9e9e">PIXLITE 2-2?</text>
-<circle cx="151.3" cy="564.5" r="2.2" fill="#9e9e9e"/>
-<circle cx="151.3" cy="564.5" r="4" fill="none" stroke="#000"/>
-<circle cx="191.9" cy="564.5" r="2.2" fill="#9e9e9e"/>
-<circle cx="191.9" cy="564.5" r="4" fill="none" stroke="#000"/>
-<circle cx="232.6" cy="564.5" r="2.2" fill="#9e9e9e"/>
-<circle cx="232.6" cy="564.5" r="4" fill="none" stroke="#000"/>
-<circle cx="273.2" cy="564.5" r="2.2" fill="#9e9e9e"/>
-<circle cx="273.2" cy="564.5" r="4" fill="none" stroke="#000"/>
 <polyline points="151.9,662.7 151.9,666.7 151.9,670.7 151.9,674.7 151.9,678.7 151.9,682.7 151.9,686.7 151.9,690.7 151.9,694.7 151.9,698.7 151.9,702.7 151.9,706.7 151.9,710.7 151.9,714.7 151.9,718.7 151.9,722.7 151.9,726.7 151.9,730.7 151.9,734.7 151.9,738.7 151.9,742.7 151.9,746.7 151.9,750.7 151.9,754.7 151.9,758.7" fill="none" stroke="#bfa600" stroke-width="2"/>
 <circle cx="151.9" cy="662.7" r="2.2" fill="#bfa600"/>
 <circle cx="151.9" cy="666.7" r="2.2" fill="#bfa600"/>
@@ -305,83 +239,15 @@
 <circle cx="231.9" cy="839.7" r="2.2" fill="#f032e6"/>
 <circle cx="231.9" cy="843.7" r="2.2" fill="#f032e6"/>
 <circle cx="231.9" cy="747.7" r="4" fill="none" stroke="#000"/>
-<circle cx="110.6" cy="496.7" r="2.2" fill="#9e9e9e"/>
-<circle cx="110.6" cy="496.7" r="4" fill="none" stroke="#000"/>
-<text x="106.6" y="489.7" font-size="9" fill="#9e9e9e">PIXLITE 3-1?</text>
-<circle cx="151.3" cy="496.7" r="2.2" fill="#9e9e9e"/>
-<circle cx="151.3" cy="496.7" r="4" fill="none" stroke="#000"/>
-<circle cx="191.9" cy="496.7" r="2.2" fill="#9e9e9e"/>
-<circle cx="191.9" cy="496.7" r="4" fill="none" stroke="#000"/>
-<circle cx="232.6" cy="496.7" r="2.2" fill="#9e9e9e"/>
-<circle cx="232.6" cy="496.7" r="4" fill="none" stroke="#000"/>
-<circle cx="273.2" cy="496.7" r="2.2" fill="#9e9e9e"/>
-<circle cx="273.2" cy="496.7" r="4" fill="none" stroke="#000"/>
-<circle cx="110.6" cy="428.9" r="2.2" fill="#9e9e9e"/>
-<circle cx="110.6" cy="428.9" r="4" fill="none" stroke="#000"/>
-<text x="106.6" y="421.9" font-size="9" fill="#9e9e9e">PIXLITE 3-2?</text>
-<circle cx="151.3" cy="428.9" r="2.2" fill="#9e9e9e"/>
-<circle cx="151.3" cy="428.9" r="4" fill="none" stroke="#000"/>
-<circle cx="191.9" cy="428.9" r="2.2" fill="#9e9e9e"/>
-<circle cx="191.9" cy="428.9" r="4" fill="none" stroke="#000"/>
-<circle cx="232.6" cy="428.9" r="2.2" fill="#9e9e9e"/>
-<circle cx="232.6" cy="428.9" r="4" fill="none" stroke="#000"/>
-<circle cx="273.2" cy="428.9" r="2.2" fill="#9e9e9e"/>
-<circle cx="273.2" cy="428.9" r="4" fill="none" stroke="#000"/>
-<circle cx="110.6" cy="361.1" r="2.2" fill="#9e9e9e"/>
-<circle cx="110.6" cy="361.1" r="4" fill="none" stroke="#000"/>
-<text x="106.6" y="354.1" font-size="9" fill="#9e9e9e">PIXLITE 3-3?</text>
-<circle cx="151.3" cy="361.1" r="2.2" fill="#9e9e9e"/>
-<circle cx="151.3" cy="361.1" r="4" fill="none" stroke="#000"/>
-<circle cx="191.9" cy="361.1" r="2.2" fill="#9e9e9e"/>
-<circle cx="191.9" cy="361.1" r="4" fill="none" stroke="#000"/>
-<circle cx="232.6" cy="361.1" r="2.2" fill="#9e9e9e"/>
-<circle cx="232.6" cy="361.1" r="4" fill="none" stroke="#000"/>
-<circle cx="273.2" cy="361.1" r="2.2" fill="#9e9e9e"/>
-<circle cx="273.2" cy="361.1" r="4" fill="none" stroke="#000"/>
-<circle cx="110.6" cy="293.4" r="2.2" fill="#9e9e9e"/>
-<circle cx="110.6" cy="293.4" r="4" fill="none" stroke="#000"/>
-<text x="106.6" y="286.4" font-size="9" fill="#9e9e9e">PIXLITE 3-4?</text>
-<circle cx="151.3" cy="293.4" r="2.2" fill="#9e9e9e"/>
-<circle cx="151.3" cy="293.4" r="4" fill="none" stroke="#000"/>
-<circle cx="191.9" cy="293.4" r="2.2" fill="#9e9e9e"/>
-<circle cx="191.9" cy="293.4" r="4" fill="none" stroke="#000"/>
-<circle cx="232.6" cy="293.4" r="2.2" fill="#9e9e9e"/>
-<circle cx="232.6" cy="293.4" r="4" fill="none" stroke="#000"/>
-<circle cx="273.2" cy="293.4" r="2.2" fill="#9e9e9e"/>
-<circle cx="273.2" cy="293.4" r="4" fill="none" stroke="#000"/>
-<circle cx="110.6" cy="225.6" r="2.2" fill="#9e9e9e"/>
-<circle cx="110.6" cy="225.6" r="4" fill="none" stroke="#000"/>
-<text x="106.6" y="218.6" font-size="9" fill="#9e9e9e">PIXLITE 4-1?</text>
-<circle cx="151.3" cy="225.6" r="2.2" fill="#9e9e9e"/>
-<circle cx="151.3" cy="225.6" r="4" fill="none" stroke="#000"/>
-<circle cx="191.9" cy="225.6" r="2.2" fill="#9e9e9e"/>
-<circle cx="191.9" cy="225.6" r="4" fill="none" stroke="#000"/>
-<circle cx="232.6" cy="225.6" r="2.2" fill="#9e9e9e"/>
-<circle cx="232.6" cy="225.6" r="4" fill="none" stroke="#000"/>
-<circle cx="273.2" cy="225.6" r="2.2" fill="#9e9e9e"/>
-<circle cx="273.2" cy="225.6" r="4" fill="none" stroke="#000"/>
-<circle cx="110.6" cy="157.8" r="2.2" fill="#9e9e9e"/>
-<circle cx="110.6" cy="157.8" r="4" fill="none" stroke="#000"/>
-<text x="106.6" y="150.8" font-size="9" fill="#9e9e9e">PIXLITE 4-2?</text>
-<circle cx="151.3" cy="157.8" r="2.2" fill="#9e9e9e"/>
-<circle cx="151.3" cy="157.8" r="4" fill="none" stroke="#000"/>
-<circle cx="191.9" cy="157.8" r="2.2" fill="#9e9e9e"/>
-<circle cx="191.9" cy="157.8" r="4" fill="none" stroke="#000"/>
-<circle cx="232.6" cy="157.8" r="2.2" fill="#9e9e9e"/>
-<circle cx="232.6" cy="157.8" r="4" fill="none" stroke="#000"/>
-<circle cx="273.2" cy="157.8" r="2.2" fill="#9e9e9e"/>
-<circle cx="273.2" cy="157.8" r="4" fill="none" stroke="#000"/>
-<circle cx="110.6" cy="90.0" r="2.2" fill="#9e9e9e"/>
-<circle cx="110.6" cy="90.0" r="4" fill="none" stroke="#000"/>
-<text x="106.6" y="83.0" font-size="9" fill="#9e9e9e">PIXLITE 4-3?</text>
-<circle cx="151.3" cy="90.0" r="2.2" fill="#9e9e9e"/>
-<circle cx="151.3" cy="90.0" r="4" fill="none" stroke="#000"/>
-<circle cx="191.9" cy="90.0" r="2.2" fill="#9e9e9e"/>
-<circle cx="191.9" cy="90.0" r="4" fill="none" stroke="#000"/>
-<circle cx="232.6" cy="90.0" r="2.2" fill="#9e9e9e"/>
-<circle cx="232.6" cy="90.0" r="4" fill="none" stroke="#000"/>
-<circle cx="273.2" cy="90.0" r="2.2" fill="#9e9e9e"/>
-<circle cx="273.2" cy="90.0" r="4" fill="none" stroke="#000"/>
+<circle cx="118.8" cy="75.0" r="2.2" fill="#9e9e9e"/>
+<circle cx="118.8" cy="75.0" r="4" fill="none" stroke="#000"/>
+<text x="114.8" y="68.0" font-size="9" fill="#9e9e9e">PIXLITE 4-1 spots</text>
+<circle cx="167.5" cy="75.0" r="2.2" fill="#9e9e9e"/>
+<circle cx="167.5" cy="75.0" r="4" fill="none" stroke="#000"/>
+<circle cx="216.3" cy="75.0" r="2.2" fill="#9e9e9e"/>
+<circle cx="216.3" cy="75.0" r="4" fill="none" stroke="#000"/>
+<circle cx="265.1" cy="75.0" r="2.2" fill="#9e9e9e"/>
+<circle cx="265.1" cy="75.0" r="4" fill="none" stroke="#000"/>
 <polyline points="231.9,276.7 231.9,272.7 231.9,268.7 231.9,264.7 231.9,260.7 231.9,256.7 231.9,252.7 231.9,248.7 231.9,244.7 231.9,240.7 231.9,236.7 231.9,232.7 231.9,228.7 231.9,224.7 231.9,220.7 231.9,216.7 231.9,212.7 231.9,208.7 231.9,204.7 231.9,200.7 231.9,196.7 231.9,192.7 231.9,188.7 231.9,184.7 231.9,180.7" fill="none" stroke="#4363d8" stroke-width="2"/>
 <circle cx="231.9" cy="276.7" r="2.2" fill="#4363d8"/>
 <circle cx="231.9" cy="272.7" r="2.2" fill="#4363d8"/>
@@ -441,6 +307,6 @@
 <rect x="393.84000000000003" y="86" width="10" height="10" fill="#4363d8"/><text x="408.84000000000003" y="95">Maumee, PIXLITE 4-4</text>
 <rect x="393.84000000000003" y="102" width="10" height="10" fill="#f032e6"/><text x="408.84000000000003" y="111">St Mary, PIXLITE 2-4</text>
 <rect x="393.84000000000003" y="118" width="10" height="10" fill="#bfa600"/><text x="408.84000000000003" y="127">St Joe, PIXLITE 2-3</text>
-<rect x="393.84000000000003" y="134" width="10" height="10" fill="#9e9e9e"/><text x="408.84000000000003" y="143">5-px spot placeholders</text>
+<rect x="393.84000000000003" y="134" width="10" height="10" fill="#9e9e9e"/><text x="408.84000000000003" y="143">North spots, PIXLITE 4-1</text>
 <text x="393.84000000000003" y="166" fill="#666">○ = pixel 1</text>
 </svg>

@@ -42,13 +42,15 @@ Y_END = Y_NORTH + NORTH_LEN
 BAR_LEN, BAR_PX = 100.0, 3
 BAR_D = BAR_LEN / BAR_PX
 STRING_PX, STRING_D = 25, 20.0
-SPOT_PLACEHOLDER_PX = 5
+SPOT_COUNT = 4            # one pixel each, across the north entrance (site, 2026-12-30)
+SPOT_OUTPUT = 13          # PIXLITE 4-1; the only real spots (site, 2026-12-29)
+SPOT_Y = Y_END - 25       # just north of the Maumee strings
 NORTH, SOUTH = -90.0, 90.0          # az: data runs +y / -y
 UNIVERSE_COUNT = 23
 PARK = (0.0, 0.0, 0.0)
 
-GROUP_NAMES = ["North spots", "HVAC spots", "N W bars", "S E bars",
-               "S W bars", "Maumee strings", "St Mary strings", "St Joe strings"]
+GROUP_NAMES = ["(empty)", "(empty)", "N W bars", "S E bars",
+               "S W bars", "North spots", "Maumee strings", "St Mary + St Joe strings"]
 
 
 def strip(x, y, z, az, px, d, group, name):
@@ -121,8 +123,8 @@ def u1_bars():
 BARS = u1_bars()
 
 # ── Strings ──────────────────────────────────────────────────────────────────
-maumee = string_run(+50.0, bar_ends(north_bars[3])[0], NORTH, 5, "Maumee")      # south side of N bar 4
-st_mary = string_run(+50.0, E[4][0] - 0.75 * BAR_LEN, SOUTH, 6, "St Mary")    # 3/4 through E bar 4
+maumee = string_run(+50.0, bar_ends(north_bars[3])[0], NORTH, 6, "Maumee")      # south side of N bar 4
+st_mary = string_run(+50.0, E[4][0] - 0.75 * BAR_LEN, SOUTH, 7, "St Mary")    # 3/4 through E bar 4
 st_joe = string_run(-50.0, w_in[0] - 0.5 * BAR_LEN, SOUTH, 7, "St Joe")       # halfway along W bar 1
 
 STRINGS = {7: ("ST JOE", st_joe), 8: ("ST MARY", st_mary), 16: ("MAUMEE", maumee)}
@@ -137,10 +139,6 @@ def pixlite(output):
 
 
 def build():
-    placeholder_outputs = [o for o in range(1, 17) if o not in STRINGS]
-    step = (Y_END - 200) / (len(placeholder_outputs) - 1)
-    spot_y = {o: 100 + i * step for i, o in enumerate(placeholder_outputs)}
-
     counts, rows, labels, groups, info = [], [], [], [], []
     for slot in range(UNIVERSE_COUNT):
         output = slot                                   # U(n+1) = output n
@@ -149,11 +147,14 @@ def build():
         elif output in STRINGS:
             name, run = STRINGS[output]
             label, kind = f"{pixlite(output)} {name} STRINGS", "string"
-        elif output <= 16:
-            gap = WIDTH / (SPOT_PLACEHOLDER_PX + 1)
-            run = [strip(WEST_X + gap * (k + 1), spot_y[output], 0.0, 0.0, 1, 1.0, None, f"out {output} spot {k + 1}")
-                   for k in range(SPOT_PLACEHOLDER_PX)]
-            label, kind = f"{pixlite(output)} SPOTS?", "spot"
+        elif output == SPOT_OUTPUT:
+            gap = WIDTH / (SPOT_COUNT + 1)
+            run = [strip(WEST_X + gap * (k + 1), SPOT_Y, 0.0, 0.0, 1, 1.0, 5, f"North spot {k + 1}")
+                   for k in range(SPOT_COUNT)]
+            label, kind = f"{pixlite(output)} NORTH SPOTS", "spot"
+        elif output <= 16:                              # nothing connected: one parked pixel
+            run = [strip(*PARK, 0.0, 1, 1.0, None, "unused")]
+            label, kind = f"{pixlite(output)} UNUSED", "spare"
         else:
             run = [strip(*PARK, 0.0, 1, 1.0, None, "spare")]
             label, kind = EXTRA_LABELS[slot - 17], "spare"
@@ -219,13 +220,13 @@ def write_svg(info, path):
             o.append(f'<text x="{a + off:.1f}" y="{b + 3:.1f}" font-size="9" fill="{c}" text-anchor="{"end" if off < 0 else "start"}">{txt}</text>')
         elif output not in labelled:
             labelled.add(output)
-            tag = f"{pixlite(output)} {s['name'].split()[0]}" if kind == "string" else f"{pixlite(output)}?"
+            tag = f"{pixlite(output)} {s['name'].split()[0]}" if kind == "string" else f"{pixlite(output)} spots"
             ty = b + 3 if kind == "string" else b - 7
             tx = a + 8 if kind == "string" else a - 4
             o.append(f'<text x="{tx:.1f}" y="{ty:.1f}" font-size="9" fill="{c}">{tag}</text>')
     lx = pad + WIDTH * sx + 80
     for i, (c, t) in enumerate((("#2e7d32", "DMX bars (U1)"), ("#4363d8", "Maumee, PIXLITE 4-4"), ("#f032e6", "St Mary, PIXLITE 2-4"),
-                                ("#bfa600", "St Joe, PIXLITE 2-3"), ("#9e9e9e", "5-px spot placeholders"))):
+                                ("#bfa600", "St Joe, PIXLITE 2-3"), ("#9e9e9e", "North spots, PIXLITE 4-1"))):
         o.append(f'<rect x="{lx}" y="{pad + i * 16}" width="10" height="10" fill="{c}"/><text x="{lx + 15}" y="{pad + 9 + i * 16}">{t}</text>')
     o.append(f'<text x="{lx}" y="{pad + 96}" fill="#666">○ = pixel 1</text>')
     o.append('</svg>')
