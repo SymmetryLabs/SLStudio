@@ -17,11 +17,11 @@ import heronarts.lx.parameter.CompoundParameter;
  */
 public class PaletteFlow extends SLPattern<StripsModel<Strip>> {
 
-    private static final String[] NAMES = {
+    static final String[] NAMES = {
         "Lagoon", "Moon", "Holy warm", "Holy icy", "Meadow", "Midwinter", "Neon", "Dusk", "Night", "Sunrise", "Reef"
     };
     /** Holy, Midwinter and Neon are the colours of those songs in the Xmas show. */
-    private static final int[][] SETS = {
+    static final int[][] SETS = {
         {0x0050FF, 0x00B8D0, 0x20E08A, 0xFFD040, 0x00C8A0},   // Lagoon: aquatic, with a touch of gold
         {0x1848FF, 0x58B8FF, 0xFFE0A0, 0x30D8D0},             // Moon: blues with pale gold moonlight
         {0xF0B830, 0xF0609C, 0xF09858, 0xFFB8D0},             // O Holy Night: gold, pink, peach
@@ -34,7 +34,7 @@ public class PaletteFlow extends SLPattern<StripsModel<Strip>> {
         {0xFFC830, 0xFF8040, 0xFFE890, 0x40C8FF, 0x3070FF},   // Sunrise: gold opening out of blue
         {0x0068F0, 0x00C0D0, 0xFFD040, 0xFF8868, 0x7040E0},   // Reef: blue and turquoise with gold and coral
     };
-    private static final int LUT = 96;
+    static final int LUT = 96;
 
     private final CompoundParameter set = new CompoundParameter("Set", 0, 0, SETS.length - 1)
         .setDescription("Palette: Lagoon, Moon, Holy warm, Holy icy, Meadow, Midwinter, Neon, Dusk, Night, Sunrise, Reef");
@@ -75,7 +75,7 @@ public class PaletteFlow extends SLPattern<StripsModel<Strip>> {
      * Fills a ring of colours. Strong neighbours blend the short way round the colour wheel, so they never go grey.
      * Next to a pale colour they blend directly, so blue into pale gold passes through white and not through green.
      */
-    private static void fill(int[] pal, float[][] out) {
+    static void fill(int[] pal, float[][] out) {
         for (int i = 0; i < LUT; i++) {
             float at = (float) i / LUT * pal.length;
             int a = pal[(int) at], b = pal[((int) at + 1) % pal.length];
